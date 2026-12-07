@@ -1,0 +1,20 @@
+{
+  "name": "dax-ai-v11",
+  "version": "11.9.1",
+  "private": true,
+  "description": "Dax AI V11.9 - 350 online feature workflows and 260 additional offline encyclopedia topics",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "pg": "^8.13.1",
+    "ws": "^8.18.0"
+  }
+}

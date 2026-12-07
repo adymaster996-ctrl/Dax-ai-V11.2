@@ -1,0 +1,166 @@
+{
+  "language": "German",
+  "code": "de",
+  "phrases": [
+    [
+      "hello",
+      "hallo"
+    ],
+    [
+      "good morning",
+      "guten Morgen"
+    ],
+    [
+      "good evening",
+      "guten Abend"
+    ],
+    [
+      "goodbye",
+      "auf Wiedersehen"
+    ],
+    [
+      "please",
+      "bitte"
+    ],
+    [
+      "thank you",
+      "danke"
+    ],
+    [
+      "thank you very much",
+      "vielen Dank"
+    ],
+    [
+      "yes",
+      "ja"
+    ],
+    [
+      "no",
+      "nein"
+    ],
+    [
+      "sorry",
+      "entschuldigung"
+    ],
+    [
+      "how are you",
+      "wie geht es dir"
+    ],
+    [
+      "i am fine",
+      "mir geht es gut"
+    ],
+    [
+      "what is your name",
+      "wie heißt du"
+    ],
+    [
+      "my name is",
+      "ich heiße"
+    ],
+    [
+      "where is the bathroom",
+      "wo ist die Toilette"
+    ],
+    [
+      "how much does this cost",
+      "was kostet das"
+    ],
+    [
+      "i do not understand",
+      "ich verstehe nicht"
+    ],
+    [
+      "can you speak more slowly",
+      "können Sie bitte langsamer sprechen"
+    ],
+    [
+      "water",
+      "Wasser"
+    ],
+    [
+      "bread",
+      "Brot"
+    ],
+    [
+      "school",
+      "Schule"
+    ],
+    [
+      "teacher",
+      "Lehrer"
+    ],
+    [
+      "student",
+      "Schüler"
+    ],
+    [
+      "book",
+      "Buch"
+    ],
+    [
+      "friend",
+      "Freund"
+    ],
+    [
+      "house",
+      "Haus"
+    ],
+    [
+      "cat",
+      "Katze"
+    ],
+    [
+      "dog",
+      "Hund"
+    ],
+    [
+      "red",
+      "rot"
+    ],
+    [
+      "blue",
+      "blau"
+    ],
+    [
+      "green",
+      "grün"
+    ],
+    [
+      "one",
+      "eins"
+    ],
+    [
+      "two",
+      "zwei"
+    ],
+    [
+      "three",
+      "drei"
+    ],
+    [
+      "four",
+      "vier"
+    ],
+    [
+      "five",
+      "fünf"
+    ],
+    [
+      "ten",
+      "zehn"
+    ],
+    [
+      "today",
+      "heute"
+    ],
+    [
+      "tomorrow",
+      "morgen"
+    ],
+    [
+      "night",
+      "Nacht"
+    ]
+  ]
+}
