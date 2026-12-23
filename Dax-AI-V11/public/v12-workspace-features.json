@@ -15,9 +15,9 @@
     "description": "Work through complex tasks in structured stages."
   },
   {
-    "name": "Multi-Model Intelligence",
+    "name": "Unified Dax Intelligence",
     "category": "Intelligence & Reasoning",
-    "description": "Route supported tasks to configured AI providers."
+    "description": "Dax AI coordinates its own capabilities through the currently configured Gemini engine; it does not require other AI providers."
   },
   {
     "name": "Self-Evaluation",
@@ -432,7 +432,7 @@
   {
     "name": "Smart Model Routing",
     "category": "Performance & Reliability",
-    "description": "Choose a configured provider based on task type and availability; do not imply unconfigured models are available."
+    "description": "Route tasks to the appropriate Dax workflow while using Gemini as the sole configured AI engine."
   },
   {
     "name": "Lazy Loading",
@@ -467,12 +467,12 @@
   {
     "name": "Automatic Failover",
     "category": "Performance & Reliability",
-    "description": "Use a configured backup provider when the primary provider fails and the task is supported."
+    "description": "Recover from temporary Gemini failures with bounded retries and clear status; do not switch to another AI provider."
   },
   {
     "name": "API Health Monitoring",
     "category": "Performance & Reliability",
-    "description": "Inspect configured provider and server health signals without exposing credentials."
+    "description": "Monitor the Dax server and configured Gemini API availability without exposing credentials."
   },
   {
     "name": "Rate Limit Management",
@@ -557,7 +557,7 @@
   {
     "name": "Multi-Step Task Execution",
     "category": "Intelligence & Reasoning",
-    "description": "Plan a task as ordered steps, track progress and request approval before sensitive or external actions."
+    "description": "Plan tasks as ordered steps, track progress and request approval before sensitive or external actions, using Dax tools and Gemini."
   },
   {
     "name": "Long-Context Processing",
@@ -617,12 +617,12 @@
   {
     "name": "Technical Reasoning",
     "category": "Intelligence & Reasoning",
-    "description": "Use a configured reasoning-capable provider for programming, maths and technical problem solving."
+    "description": "Use Dax's Gemini-powered route for programming, mathematics and technical problem solving."
   },
   {
     "name": "Unified Task Workflows",
     "category": "Intelligence & Reasoning",
-    "description": "Combine research, file analysis and output creation into one workflow with progress and approval checkpoints."
+    "description": "Combine research, file analysis and output creation in one Dax workflow powered by Gemini and built-in tools."
   },
   {
     "name": "Google Ecosystem Integration",
