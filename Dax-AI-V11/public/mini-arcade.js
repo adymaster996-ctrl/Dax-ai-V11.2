@@ -164,8 +164,38 @@
     draw();
   }
 
+  function arcadeStyle() {
+    if (document.getElementById('daxArcadeSkin')) return;
+    const style = document.createElement('style');
+    style.id = 'daxArcadeSkin';
+    style.textContent = `
+      #offlineToolWorkspace.dax-arcade{--arcade-ink:#f7f4ff;--arcade-muted:#b7b2cc;color:var(--arcade-ink);padding:clamp(14px,3vw,24px);border-radius:22px;background:radial-gradient(ellipse at 12% 0%,#43316e 0,transparent 42%),radial-gradient(ellipse at 95% 8%,#174a59 0,transparent 38%),linear-gradient(145deg,#111322,#19172b 62%,#101b28);border:1px solid #51476d;box-shadow:0 18px 55px #0005;overflow:hidden}
+      #offlineToolWorkspace.dax-arcade h3{font-size:clamp(22px,4vw,30px);letter-spacing:-.7px;margin:4px 0 8px;color:#fff}
+      #offlineToolWorkspace.dax-arcade>p{color:var(--arcade-muted);line-height:1.55}
+      #offlineToolWorkspace.dax-arcade .hub-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:18px 0}
+      #offlineToolWorkspace.dax-arcade .hub-row>button,#offlineToolWorkspace.dax-arcade [data-game]{position:relative;min-height:76px;text-align:left;padding:15px;border:1px solid #514b70;border-radius:16px;background:linear-gradient(145deg,#292640,#1b2638);color:#f6f2ff;box-shadow:0 7px 18px #0002;transition:transform .16s,border-color .16s,background .16s}
+      #offlineToolWorkspace.dax-arcade .hub-row>button:active,#offlineToolWorkspace.dax-arcade [data-game]:active{transform:scale(.98)}
+      #offlineToolWorkspace.dax-arcade .hub-row>button:hover,#offlineToolWorkspace.dax-arcade [data-game]:hover{border-color:#b7a3ff;background:linear-gradient(145deg,#39305c,#20394b)}
+      #offlineToolWorkspace.dax-arcade .hub-row b{display:block;font-size:14px;margin-bottom:5px}
+      #offlineToolWorkspace.dax-arcade .hub-row small{color:#c1badb;font-size:11px;line-height:1.4}
+      #offlineToolWorkspace.dax-arcade .tool-result{margin:14px 0;padding:13px 15px;border:1px solid #4a4667;border-radius:13px;background:#111827;color:#e7e3ff;line-height:1.5}
+      #offlineToolWorkspace.dax-arcade button:not(.ttt-cell):not([data-sq]):not([data-ck]){border-radius:11px}
+      #offlineToolWorkspace.dax-arcade input{max-width:100%;min-height:42px;padding:9px 12px;border:1px solid #615a7c;border-radius:10px;background:#101522;color:#fff;margin:5px}
+      #offlineToolWorkspace.dax-arcade .ttt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;max-width:340px}
+      #offlineToolWorkspace.dax-arcade .ttt-cell{aspect-ratio:1;border:1px solid #655b8b;border-radius:14px;background:linear-gradient(145deg,#383052,#1d3142);color:#fff;font-size:clamp(30px,8vw,48px);font-weight:800}
+      #offlineToolWorkspace.dax-arcade .mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;max-width:420px}
+      #offlineToolWorkspace.dax-arcade .mem-cell{aspect-ratio:1;border:1px solid #625a82;border-radius:14px;background:linear-gradient(145deg,#3b315e,#1d3a4a);color:#fff;font-size:clamp(22px,6vw,34px)}
+      #offlineToolWorkspace.dax-arcade [data-sq],#offlineToolWorkspace.dax-arcade [data-ck]{border:1px solid #ffffff20;box-shadow:inset 0 0 10px #0002}
+      #offlineToolWorkspace.dax-arcade .tool-actions{margin-top:18px}
+      #offlineToolWorkspace.dax-arcade .tool-actions button,#offlineToolWorkspace.dax-arcade #agNew{padding:10px 14px;border:1px solid #71668f;background:#302b49;color:#fff}
+      @media(prefers-reduced-motion:no-preference){#offlineToolWorkspace.dax-arcade .hub-row>button{animation:arcadeRise .35s both}#offlineToolWorkspace.dax-arcade .hub-row>button:nth-child(2n){animation-delay:.04s}@keyframes arcadeRise{from{opacity:.5;transform:translateY(7px)}to{opacity:1;transform:none}}}
+      @media(max-width:420px){#offlineToolWorkspace.dax-arcade{padding:12px;border-radius:16px}#offlineToolWorkspace.dax-arcade .hub-row{grid-template-columns:1fr 1fr;gap:8px}#offlineToolWorkspace.dax-arcade .hub-row>button{padding:12px;min-height:72px}}
+    `;
+    document.head.appendChild(style);
+  }
+
   function menu() {
-    return `<h3>🎮 Dax Mini Arcade</h3><p>Offline games – no Wi-Fi required.</p>
+    return `<div class="arcade-hero"><div style="font-size:12px;letter-spacing:2px;color:#b9a9ff;font-weight:800">DAX ARCADE · OFFLINE PLAY</div><h3>🎮 Choose your game</h3><p>12 games, quick rounds and local play — no Wi-Fi required.</p></div>
       <div class="hub-row">
         <button type="button" data-game="guess"><b>Guess the Number</b><br><small>Guess the secret number.</small></button>
         <button type="button" data-game="ttt"><b>Tic-Tac-Toe</b><br><small>Play against Dax.</small></button>
@@ -183,6 +213,7 @@
   }
   function openGame(name) {
     const w = $('offlineToolWorkspace'); if (!w) return;
+    arcadeStyle(); w.classList.add('dax-arcade');
     const back = `<div class="tool-actions"><button type="button" data-game="menu">← Back to arcade</button></div>`;
     if (name === 'guess') {
       let secret = Math.floor(Math.random() * 50) + 1, tries = 0;
@@ -293,14 +324,15 @@
   }
 
   function open() {
+    arcadeStyle();
     const btn = $('offlineToolsBtn'); if (btn) btn.click();
-    setTimeout(() => { const w = $('offlineToolWorkspace'); if (w) { w.innerHTML = menu(); bind(); } }, 200);
+    setTimeout(() => { const w = $('offlineToolWorkspace'); if (w) { arcadeStyle(); w.classList.add('dax-arcade'); w.innerHTML = menu(); bind(); } }, 200);
   }
   function bind() {
     const w = $('offlineToolWorkspace');
     if (!w || w.dataset.arcadeBound) return;
     w.dataset.arcadeBound = '1';
-    w.addEventListener('click', e => { const b = e.target.closest('[data-game]'); if (!b) return; if (b.dataset.game === 'menu') { w.innerHTML = menu(); return; } openGame(b.dataset.game); });
+    w.addEventListener('click', e => { const b = e.target.closest('[data-game]'); if (!b) return; if (b.dataset.game === 'menu') { w.classList.add('dax-arcade'); w.innerHTML = menu(); return; } openGame(b.dataset.game); });
   }
   function install() {
     const panel = $('offlineToolsPanel'); if (!panel || panel.dataset.arcadeInstalled) return;
@@ -309,7 +341,7 @@
     const b = document.createElement('button'); b.type = 'button'; b.dataset.arcade = '1';
     b.innerHTML = '🎮<b>Mini Arcade</b><small>Twelve games, no Wi-Fi needed</small>';
     grid.append(b);
-    grid.addEventListener('click', e => { if (e.target.closest('[data-arcade]')) setTimeout(() => { const w = $('offlineToolWorkspace'); if (w) { w.innerHTML = menu(); bind(); } }, 0); });
+    grid.addEventListener('click', e => { if (e.target.closest('[data-arcade]')) setTimeout(() => { const w = $('offlineToolWorkspace'); if (w) { arcadeStyle(); w.classList.add('dax-arcade'); w.innerHTML = menu(); bind(); } }, 0); });
   }
   // Also show Mini Arcade in the + menu next to the message bar.
   function installPlus() {
