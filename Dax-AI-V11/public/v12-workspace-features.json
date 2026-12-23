@@ -543,5 +543,110 @@
     "name": "API Tester",
     "category": "Developer Tools",
     "description": "Test Dax's own supported health endpoint and show status and response details without exposing secret keys."
+  },
+  {
+    "name": "Data Analysis",
+    "category": "Analysis & Productivity",
+    "description": "Analyse supplied datasets, calculate summaries and explain trends; advanced processing depends on available tools."
+  },
+  {
+    "name": "File Analysis",
+    "category": "Document Tools",
+    "description": "Read and analyse supported uploaded files, extract key information and answer questions about their contents."
+  },
+  {
+    "name": "Multi-Step Task Execution",
+    "category": "Intelligence & Reasoning",
+    "description": "Plan a task as ordered steps, track progress and request approval before sensitive or external actions."
+  },
+  {
+    "name": "Long-Context Processing",
+    "category": "Intelligence & Reasoning",
+    "description": "Work with long supported prompts and documents while preserving relevant context within model limits."
+  },
+  {
+    "name": "Audio Understanding",
+    "category": "Voice & Audio Intelligence",
+    "description": "Analyse supported audio for speech, sounds and meaning using a configured audio-capable provider."
+  },
+  {
+    "name": "Long-Document Analysis",
+    "category": "Document Tools",
+    "description": "Review lengthy documents, organise sections and extract themes, evidence and key details."
+  },
+  {
+    "name": "Code Generation & Review",
+    "category": "Developer Tools",
+    "description": "Generate code, explain changes and review supplied code for likely bugs and maintainability."
+  },
+  {
+    "name": "Project Understanding",
+    "category": "Intelligence & Reasoning",
+    "description": "Use supplied project files and notes to understand structure, decisions and outstanding work."
+  },
+  {
+    "name": "Structured Output Generation",
+    "category": "Creative Studio",
+    "description": "Produce validated structured outputs such as tables, JSON and reusable document layouts."
+  },
+  {
+    "name": "Research Comparison",
+    "category": "Research & Information",
+    "description": "Compare findings across sources, identify agreements and disagreements and link conclusions to evidence."
+  },
+  {
+    "name": "Spreadsheet Analysis",
+    "category": "Analysis & Productivity",
+    "description": "Inspect supported spreadsheets, explain formulas and summarise data or trends."
+  },
+  {
+    "name": "Email Workflows",
+    "category": "Analysis & Productivity",
+    "description": "Draft and organise email workflows; sending requires a connected provider and explicit approval."
+  },
+  {
+    "name": "Mathematics Assistance",
+    "category": "Intelligence & Reasoning",
+    "description": "Explain mathematical methods and solve supported calculations with checkable steps."
+  },
+  {
+    "name": "Social Discussion Analysis",
+    "category": "Research & Information",
+    "description": "Summarise publicly accessible discussions and distinguish individual opinions from verified facts."
+  },
+  {
+    "name": "Technical Reasoning",
+    "category": "Intelligence & Reasoning",
+    "description": "Use a configured reasoning-capable provider for programming, maths and technical problem solving."
+  },
+  {
+    "name": "Unified Task Workflows",
+    "category": "Intelligence & Reasoning",
+    "description": "Combine research, file analysis and output creation into one workflow with progress and approval checkpoints."
+  },
+  {
+    "name": "Google Ecosystem Integration",
+    "category": "Connected Services",
+    "description": "Work with supported Google services only when the relevant connection is configured and authorised."
+  },
+  {
+    "name": "Interactive Content Creation",
+    "category": "Creative Studio",
+    "description": "Create interactive learning materials, prototypes and visual content using supported tools."
+  },
+  {
+    "name": "Current Information Exploration",
+    "category": "Research & Information",
+    "description": "Investigate current topics using available web sources and show publication dates and citations."
+  },
+  {
+    "name": "Source-Backed Answers",
+    "category": "Research & Information",
+    "description": "Support factual answers with source links and clearly separate evidence from inference."
+  },
+  {
+    "name": "Presentation Assistance",
+    "category": "Creative Studio",
+    "description": "Plan, draft and improve presentation content and slides using supported file-generation tools."
   }
 ]
