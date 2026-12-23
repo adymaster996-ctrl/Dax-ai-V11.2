@@ -423,5 +423,125 @@
     "name": "Design Improvement",
     "category": "Creative Studio",
     "description": "Review a design and suggest practical improvements."
+  },
+  {
+    "name": "Response Caching",
+    "category": "Performance & Reliability",
+    "description": "Reuse a previous answer only when the request and context match; avoid caching private, changing or attachment-based requests."
+  },
+  {
+    "name": "Smart Model Routing",
+    "category": "Performance & Reliability",
+    "description": "Choose a configured provider based on task type and availability; do not imply unconfigured models are available."
+  },
+  {
+    "name": "Lazy Loading",
+    "category": "Performance & Reliability",
+    "description": "Load optional tools and large resources only when opened, reducing initial page work."
+  },
+  {
+    "name": "Background Processing",
+    "category": "Performance & Reliability",
+    "description": "Plan lengthy tasks so progress can be shown while the interface remains responsive; long-running server jobs need backend support."
+  },
+  {
+    "name": "Request Batching",
+    "category": "Performance & Reliability",
+    "description": "Identify compatible independent requests that could be grouped to reduce overhead."
+  },
+  {
+    "name": "Connection Reuse",
+    "category": "Performance & Reliability",
+    "description": "Reuse HTTP connections where supported by the runtime to reduce connection setup overhead."
+  },
+  {
+    "name": "Progressive Loading",
+    "category": "Performance & Reliability",
+    "description": "Show available results and progress in stages instead of waiting for every optional detail."
+  },
+  {
+    "name": "Automatic Retry",
+    "category": "Performance & Reliability",
+    "description": "Retry temporary network or service failures with limits and backoff; do not blindly repeat non-idempotent actions."
+  },
+  {
+    "name": "Automatic Failover",
+    "category": "Performance & Reliability",
+    "description": "Use a configured backup provider when the primary provider fails and the task is supported."
+  },
+  {
+    "name": "API Health Monitoring",
+    "category": "Performance & Reliability",
+    "description": "Inspect configured provider and server health signals without exposing credentials."
+  },
+  {
+    "name": "Rate Limit Management",
+    "category": "Performance & Reliability",
+    "description": "Respect provider quota responses, slow repeated requests and explain when a quota is exhausted."
+  },
+  {
+    "name": "Error Recovery",
+    "category": "Performance & Reliability",
+    "description": "Preserve drafts and recover supported interrupted work where possible."
+  },
+  {
+    "name": "Secure Key Vault",
+    "category": "Security & Reliability",
+    "description": "Explain safe server-side secret storage and check configuration without displaying API key values; this is not a replacement for a dedicated secrets manager."
+  },
+  {
+    "name": "Permission Controls",
+    "category": "Security & Reliability",
+    "description": "Identify sensitive actions and require clear user confirmation before any supported action is performed."
+  },
+  {
+    "name": "Input Validation",
+    "category": "Security & Reliability",
+    "description": "Check uploaded data, URLs, lengths and request fields before processing."
+  },
+  {
+    "name": "Output Validation",
+    "category": "Security & Reliability",
+    "description": "Check generated data and files for expected format and size before presenting them."
+  },
+  {
+    "name": "Automatic Backups",
+    "category": "Security & Reliability",
+    "description": "Use Dax's existing local browser snapshot and recovery feature; cloud and cross-device backups require persistent server storage and secure user separation."
+  },
+  {
+    "name": "Task Recovery",
+    "category": "Security & Reliability",
+    "description": "Help resume a task from saved drafts and chat context after a supported interruption."
+  },
+  {
+    "name": "Smart Search",
+    "category": "Research & Information",
+    "description": "Search across available chat history, indexed offline knowledge and connected web search where available."
+  },
+  {
+    "name": "Storage Analyzer",
+    "category": "System Tools",
+    "description": "Review browser storage usage and identify large local Dax data; browser APIs may limit exact totals."
+  },
+  {
+    "name": "Document Comparison",
+    "category": "Document Tools",
+    "description": "Compare two supplied documents and report additions, removals, changed facts and conflicting sections."
+  },
+  {
+    "name": "Source Reliability Checker",
+    "category": "Research & Information",
+    "description": "Assess source authorship, evidence, date, citations and possible bias; explain that reliability is not a guarantee."
+  },
+  {
+    "name": "Network Diagnostics",
+    "category": "System Tools",
+    "description": "Check browser connectivity and Dax server reachability, then explain likely connection issues."
+  },
+  {
+    "name": "API Tester",
+    "category": "Developer Tools",
+    "description": "Test Dax's own supported health endpoint and show status and response details without exposing secret keys."
   }
 ]
