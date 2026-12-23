@@ -351,34 +351,27 @@ async function openChat(id) {
 
 // ---------- Who / limits ----------
 function renderWho() {
-  const prefix = me.type === "guest" ? "Guest · " : "";
-  $("whoText").textContent = `${prefix}Unlimited Dax messages`;
-  $("logoutBtn").textContent = me.type === "guest" ? "Sign up / Log in" : "Log out";
-  $("whoEmail").textContent = me.email ? `Signed in as ${me.email}` : "";
-}
-// Keep a scrambled copy of the account on this device so it can be restored if the server forgets it.
-async function rememberAccount() {
-  if (me.type !== "user" || !me.email || !isOnline()) return;
-  try { const r = await fetch("/api/account-record"); if (r.ok) lsSet("dax_account:" + me.email, await r.json()); } catch {}
+  $("whoText").textContent = "No account required · Unlimited Dax messages";
+  $("whoEmail").textContent = "";
 }
 async function loadMe() {
   try {
     if (forceOffline) throw new Error("offline mode");
     const r = await fetch("/api/me");
-    if (r.status === 401) { location.href = "/login"; return; }
-    me = await r.json(); renderWho(); lsSet(ME_CACHE, me);
-    if (me.email) $("whoText").title = me.email;
+    if (!r.ok) throw new Error("session unavailable");
+    me = await r.json();
   } catch {
-    const c = lsGet(ME_CACHE, null);
-    if (c) { me = c; renderWho(); }
+    me = { type: "guest", email: null, remaining: null, unlimited: true };
   }
+  renderWho();
+  lsSet(ME_CACHE, me);
 }
 
 async function checkHealth() {
   try {
     if (forceOffline) throw new Error("offline mode");
     const r = await fetch("/api/health");
-    if (r.status === 401) { location.href = "/login"; return; }
+    
     const d = await r.json();
     const ready = Boolean(d.configured?.gemini);
     ["gemini"].forEach(key => { const e = $("dot-" + key); if (e) e.classList.toggle("ready", Boolean(d.configured?.[key])); });
@@ -564,7 +557,7 @@ async function sendMessage(raw, photo, file) {
   let sent = false;
   try {
     const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal, body: chatBody(text, historyBefore, photo, file) });
-    if (response.status === 401) { location.href = "/login"; return false; }
+    
     if (response.status >= 502 && response.status <= 504) throw new TypeError("Server unavailable");   // server asleep or restarting
     const data = await response.json();
     loading.remove();
@@ -723,7 +716,7 @@ async function regenerate(i, instruction = "") {
   const history = current.messages.slice(0, i - 1).slice(-10).map(x => ({ role: x.role, content: x.content }));
   try {
     const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal, body: chatBody(u.content + (instruction ? "\n\nRewrite instruction: " + instruction : ""), history, att.photo, att.file) });
-    if (response.status === 401) { location.href = "/login"; return; }
+    
     const data = await response.json();
     if (response.ok && data.combined) {
       current.messages[i] = { id: a.id, role: "assistant", content: data.combined, warning: data.synthesisWarning || undefined };
@@ -977,7 +970,10 @@ function openHistory({ search = false, pinned = false } = {}) {
 }
 $("sidebarBackdrop").addEventListener("click", closeSidebar);
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeSidebar(); });
-$("logoutBtn").addEventListener("click", async () => { await fetch("/api/logout", { method: "POST" }); location.href = "/login"; });
+$("logoutBtn")?.addEventListener("click", async () => {
+  await fetch("/api/logout", { method: "POST" }).catch(() => {});
+  location.reload();
+});
 
 // ---------- Welcome message (once per browser session) ----------
 function netStatusText() { return isOnline() ? "🟢 You're online." : forceOffline ? "⚪ Offline mode is on." : "🟠 You're offline."; }
@@ -1077,7 +1073,7 @@ $("offlineSwitch").addEventListener("click", async () => {
 paintNet();
 
 // ---------- Start ----------
-(async () => { const probe = probeConnection(); checkHealth(); await loadMe(); await probe; paintNet(); rememberAccount(); await refreshList(); renderConversation(); renderTimetable(); showWelcome(); })();
+(async () => { const probe = probeConnection(); checkHealth(); await loadMe(); await probe; paintNet(); await refreshList(); renderConversation(); renderTimetable(); showWelcome(); })();
 
 
 // ---------- Dax AI V9 feature pack ----------
