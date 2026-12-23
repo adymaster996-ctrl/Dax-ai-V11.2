@@ -92,7 +92,7 @@ function lsSave(arr) {
 
 const LOCKED_CHATS_KEY = "dax_locked_chats_v1";
 const lockedChatsAll = () => { const a = lsGet(LOCKED_CHATS_KEY, []); return Array.isArray(a) ? a : []; };
-const lockedChatsSave = a => lsSet(LOCKED_CHATS_KEY, a);
+const lockedChatsSave = a => { try { localStorage.setItem(LOCKED_CHATS_KEY, JSON.stringify(a)); return true; } catch { return false; } };
 const lockSession = { id: null, pin: null };
 async function deriveChatKey(pin, salt) {
   const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]);
@@ -123,7 +123,7 @@ async function lockChat(id) {
   if (!/^\\d{4,12}$/.test(pin)) return toast("Use a PIN containing 4–12 digits.");
   try {
     const encrypted = await encryptLockedChat(chat, pin);
-    lockedChatsSave([encrypted, ...lockedChatsAll().filter(x => x.id !== id)]);
+    if (!lockedChatsSave([encrypted, ...lockedChatsAll().filter(x => x.id !== id)])) throw new Error("Device storage is full; the original chat was kept.");
     lsSave(lsAll().filter(x => x.id !== id));
     if (current.id === id) { current = newChat(); renderConversation(); }
     await refreshList(); toast("Chat encrypted and moved to Locked Chats.");
@@ -193,7 +193,7 @@ function cleanChat(c) {
   return { id: c.id, title: String(c.title || "Chat").slice(0, 80), updated: Number(c.updated) || Date.now(), messages, ...(c.pinned === true ? { pinned: true } : {}), ...(typeof c.folder === "string" ? { folder: c.folder.slice(0,40) } : {}) };
 }
 function saveBackup() {
-  const data = { app: "dax-ai", version: 6, exported: new Date().toISOString(), email: me.email || null, account: me.email ? lsGet("dax_account:" + me.email, null) : null, chats: lsAll(), memory: window.daxMemory?.facts?.() || [], preferences, tasks: readTasks(), timetable: readTimetable(), assistants: (() => { try { return JSON.parse(localStorage.getItem("dax_v10_custom_assistants") || "[]"); } catch { return []; } })(), activeAssistant: localStorage.getItem("dax_v10_active_assistant") || "" };
+  const data = { app: "dax-ai", version: 7, exported: new Date().toISOString(), email: me.email || null, account: me.email ? lsGet("dax_account:" + me.email, null) : null, chats: lsAll(), lockedChats: lockedChatsAll(), memory: window.daxMemory?.facts?.() || [], preferences, tasks: readTasks(), timetable: readTimetable(), assistants: (() => { try { return JSON.parse(localStorage.getItem("dax_v10_custom_assistants") || "[]"); } catch { return []; } })(), activeAssistant: localStorage.getItem("dax_v10_active_assistant") || "" };
   const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
   const a = el("a"); a.href = url; a.download = `dax-ai-backup-${new Date().toISOString().slice(0, 10)}.json`;
   document.body.appendChild(a); a.click(); a.remove();
@@ -215,6 +215,11 @@ async function loadBackup(file) {
       if (!old || c.updated > old.updated) { byId.set(c.id, c); added++; }
     }
     lsSave([...byId.values()].sort((a, b) => b.updated - a.updated));
+    if (Array.isArray(data.lockedChats)) {
+      const lockedById = new Map(lockedChatsAll().map(c => [c.id, c]));
+      for (const c of data.lockedChats) if (c && typeof c.id === "string" && typeof c.title === "string" && typeof c.salt === "string" && typeof c.iv === "string" && typeof c.ciphertext === "string") lockedById.set(c.id, c);
+      lockedChatsSave([...lockedById.values()]);
+    }
     if (Array.isArray(data.memory)) { for (const fact of data.memory.slice(0, 50)) window.daxMemory?.saveFact?.(fact); }
     if (data.preferences && typeof data.preferences === "object") {
       for (const key of ["personality", "responseDetail", "theme", "textSize"]) if (typeof data.preferences[key] === "string") preferences[key] = data.preferences[key];
