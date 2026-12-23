@@ -118,7 +118,7 @@ SPEED: Lead with the answer. No filler openings, no restating the question, no n
 function runtimeFacts(style) {
   const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
   const grounding = (process.env.GEMINI_GROUNDING || "true").toLowerCase() === "true";
-  return `RUNTIME FACTS (true right now): app = Dax AI V11.9.1; model = ${model}; Google Search grounding = ${grounding ? "on" : "off"}; storage = ${pool ? "postgres" : "files"}; current response style = ${style}; built-in tools = personal tutor, offline encyclopedia and dictionary, website reader, image creation, voice chat, AI studio assistants.`;
+  return `RUNTIME FACTS (true right now): app = Dax AI V12.2; model = ${model}; Google Search grounding = ${grounding ? "on" : "off"}; storage = ${pool ? "postgres" : "files"}; current response style = ${style}; built-in tools = personal tutor, offline encyclopedia and dictionary, website reader, image creation, voice chat, AI studio assistants.`;
 }
 const LEARN_RE = /\b(teach me|learn(ing)? (how )?to|i want to (learn|get good)|tutor|in 4 hours|crash course|train me|how do i get good at)\b/i;
 const FAST_STYLES = new Set(["fast", "quick", "simple"]);
