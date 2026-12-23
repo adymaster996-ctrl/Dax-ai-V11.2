@@ -164,7 +164,7 @@
       <label>Describe the image<textarea id="imagePrompt" rows="4" maxlength="4000" placeholder="A futuristic island city at sunset, cinematic lighting…" required></textarea></label>
       <div class="image-options"><label>Style<select id="imageStyle"><option value="">Automatic</option><option>Photorealistic</option><option>Digital illustration</option><option>Anime</option><option>3D render</option><option>Watercolour</option><option>Pixel art</option><option>Comic book</option><option>Minimalist</option></select></label><label>Shape<select id="imageAspect"><option>1:1</option><option>3:2</option><option>2:3</option><option>16:9</option><option>9:16</option></select></label></div>
       <button class="primary" id="imageGenerateBtn" type="submit">✨ Generate image</button>
-      <p id="imageCreatorStatus" class="tool-help-note" role="status">Image generation needs an internet connection and an image-capable Gemini model configured on the server.</p>
+      <p id="imageCreatorStatus" class="tool-help-note" role="status">Uses Gemini image generation on the server. Requires internet, a GEMINI_API_KEY, and access to the configured image model.</p>
       <div id="imageCreatorResult" class="image-creator-result" hidden></div>
     </form>
   </div>
