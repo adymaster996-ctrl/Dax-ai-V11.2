@@ -1,0 +1,427 @@
+[
+  {
+    "name": "Advanced AI Conversations",
+    "category": "Intelligence & Reasoning",
+    "description": "Rich multi-turn conversations with relevant chat context."
+  },
+  {
+    "name": "Long-Term Memory",
+    "category": "Intelligence & Reasoning",
+    "description": "Use saved conversation facts where the user has enabled memory."
+  },
+  {
+    "name": "Deep Reasoning",
+    "category": "Intelligence & Reasoning",
+    "description": "Work through complex tasks in structured stages."
+  },
+  {
+    "name": "Multi-Model Intelligence",
+    "category": "Intelligence & Reasoning",
+    "description": "Route supported tasks to configured AI providers."
+  },
+  {
+    "name": "Self-Evaluation",
+    "category": "Intelligence & Reasoning",
+    "description": "Review a draft answer for gaps and possible errors."
+  },
+  {
+    "name": "Fact Verification",
+    "category": "Intelligence & Reasoning",
+    "description": "Check claims against available sources and label uncertainty."
+  },
+  {
+    "name": "Confidence Indicators",
+    "category": "Intelligence & Reasoning",
+    "description": "Show calibrated confidence and explain limitations."
+  },
+  {
+    "name": "Adaptive Intelligence",
+    "category": "Intelligence & Reasoning",
+    "description": "Adjust explanation depth and format to the task."
+  },
+  {
+    "name": "Predictive Assistance",
+    "category": "Intelligence & Reasoning",
+    "description": "Suggest relevant next steps from the current task."
+  },
+  {
+    "name": "Personalisation Engine",
+    "category": "Intelligence & Reasoning",
+    "description": "Apply saved tone, format and workflow preferences."
+  },
+  {
+    "name": "Deep Research",
+    "category": "Intelligence & Reasoning",
+    "description": "Organise multi-source research with evidence notes."
+  },
+  {
+    "name": "Source Citations",
+    "category": "Intelligence & Reasoning",
+    "description": "Attach source links to supported factual claims."
+  },
+  {
+    "name": "Contradiction Detection",
+    "category": "Intelligence & Reasoning",
+    "description": "Flag conflicts between supplied sources or statements."
+  },
+  {
+    "name": "Complex Problem Solving",
+    "category": "Intelligence & Reasoning",
+    "description": "Break large problems into smaller verifiable parts."
+  },
+  {
+    "name": "Decision Assistance",
+    "category": "Intelligence & Reasoning",
+    "description": "Compare options, trade-offs and consequences."
+  },
+  {
+    "name": "Persistent Project Memory",
+    "category": "Intelligence & Reasoning",
+    "description": "Keep project notes and decisions together."
+  },
+  {
+    "name": "Image Understanding",
+    "category": "Vision & Image Intelligence",
+    "description": "Answer questions about uploaded images."
+  },
+  {
+    "name": "Image Generation",
+    "category": "Vision & Image Intelligence",
+    "description": "Create images when a configured image model is available."
+  },
+  {
+    "name": "Image Editing",
+    "category": "Vision & Image Intelligence",
+    "description": "Prepare edits for supported image-editing services."
+  },
+  {
+    "name": "Object Recognition",
+    "category": "Vision & Image Intelligence",
+    "description": "Describe visible objects without identifying people."
+  },
+  {
+    "name": "Scene Understanding",
+    "category": "Vision & Image Intelligence",
+    "description": "Summarise visible scene elements and relationships."
+  },
+  {
+    "name": "Facial Feature Description",
+    "category": "Vision & Image Intelligence",
+    "description": "Describe visible, non-sensitive facial features without identity recognition."
+  },
+  {
+    "name": "Screenshot Analysis",
+    "category": "Vision & Image Intelligence",
+    "description": "Explain visible UI, errors and screenshot content."
+  },
+  {
+    "name": "Handwriting Recognition",
+    "category": "Vision & Image Intelligence",
+    "description": "Read handwriting when a compatible OCR engine is available."
+  },
+  {
+    "name": "Document Scanning",
+    "category": "Vision & Image Intelligence",
+    "description": "Extract and organise text from document images."
+  },
+  {
+    "name": "Optical Character Recognition",
+    "category": "Vision & Image Intelligence",
+    "description": "Convert supported image text into editable text."
+  },
+  {
+    "name": "Image Comparison",
+    "category": "Vision & Image Intelligence",
+    "description": "Compare two images and describe visible differences."
+  },
+  {
+    "name": "Visual Question Answering",
+    "category": "Vision & Image Intelligence",
+    "description": "Answer questions grounded in an uploaded image."
+  },
+  {
+    "name": "Chart Recognition",
+    "category": "Vision & Image Intelligence",
+    "description": "Interpret chart labels, series and trends."
+  },
+  {
+    "name": "Diagram Understanding",
+    "category": "Vision & Image Intelligence",
+    "description": "Explain diagrams, flowcharts and visual relationships."
+  },
+  {
+    "name": "Visual Search",
+    "category": "Vision & Image Intelligence",
+    "description": "Find likely matches using supported visual-search providers."
+  },
+  {
+    "name": "Camera-Based Assistance",
+    "category": "Vision & Image Intelligence",
+    "description": "Offer live visual help where camera access is supported."
+  },
+  {
+    "name": "Image Enhancement",
+    "category": "Vision & Image Intelligence",
+    "description": "Suggest or apply supported clarity and quality improvements."
+  },
+  {
+    "name": "Background Removal",
+    "category": "Vision & Image Intelligence",
+    "description": "Remove image backgrounds using a compatible editor."
+  },
+  {
+    "name": "Image-to-Text Conversion",
+    "category": "Vision & Image Intelligence",
+    "description": "Extract text and structured information from images."
+  },
+  {
+    "name": "Image Classification",
+    "category": "Vision & Image Intelligence",
+    "description": "Sort images into broad visual categories."
+  },
+  {
+    "name": "Video Uploads",
+    "category": "Video Intelligence",
+    "description": "Upload supported video files for analysis; no video generation."
+  },
+  {
+    "name": "Video Understanding",
+    "category": "Video Intelligence",
+    "description": "Summarise what is visible and audible in a supported clip."
+  },
+  {
+    "name": "Video Summarisation",
+    "category": "Video Intelligence",
+    "description": "Create concise summaries from uploaded video content."
+  },
+  {
+    "name": "Scene Detection",
+    "category": "Video Intelligence",
+    "description": "Identify scene changes in supported video analysis."
+  },
+  {
+    "name": "Video Transcription",
+    "category": "Video Intelligence",
+    "description": "Transcribe speech when audio processing is available."
+  },
+  {
+    "name": "Timestamped Questions",
+    "category": "Video Intelligence",
+    "description": "Ask about a moment using timestamps or selected frames."
+  },
+  {
+    "name": "Video Object Tracking",
+    "category": "Video Intelligence",
+    "description": "Track visible objects across frames without identifying people."
+  },
+  {
+    "name": "Video Content Search",
+    "category": "Video Intelligence",
+    "description": "Search a clip for described visual events."
+  },
+  {
+    "name": "Subtitle Generation",
+    "category": "Video Intelligence",
+    "description": "Create subtitle text from supported transcription."
+  },
+  {
+    "name": "Video-to-Notes Conversion",
+    "category": "Video Intelligence",
+    "description": "Turn an analysed clip into structured notes."
+  },
+  {
+    "name": "Frame Analysis",
+    "category": "Video Intelligence",
+    "description": "Inspect selected frames and explain their contents."
+  },
+  {
+    "name": "Video Comparison",
+    "category": "Video Intelligence",
+    "description": "Compare uploaded clips or selected frames."
+  },
+  {
+    "name": "Audio Extraction",
+    "category": "Video Intelligence",
+    "description": "Extract an audio track where browser and file support allow."
+  },
+  {
+    "name": "Video Translation",
+    "category": "Video Intelligence",
+    "description": "Translate supported transcript text."
+  },
+  {
+    "name": "Video Chapter Generation",
+    "category": "Video Intelligence",
+    "description": "Create chapters with timestamps from an analysed clip."
+  },
+  {
+    "name": "Voice Conversations",
+    "category": "Voice & Audio Intelligence",
+    "description": "Talk with Dax using supported speech services."
+  },
+  {
+    "name": "Speech Recognition",
+    "category": "Voice & Audio Intelligence",
+    "description": "Convert spoken input to text."
+  },
+  {
+    "name": "Text-to-Speech",
+    "category": "Voice & Audio Intelligence",
+    "description": "Read responses aloud using available voices."
+  },
+  {
+    "name": "Multiple Voice Options",
+    "category": "Voice & Audio Intelligence",
+    "description": "Choose from voices exposed by the device or provider."
+  },
+  {
+    "name": "Voice Transcription",
+    "category": "Voice & Audio Intelligence",
+    "description": "Turn recordings into editable transcripts where supported."
+  },
+  {
+    "name": "Language Identification",
+    "category": "Voice & Audio Intelligence",
+    "description": "Detect the likely language of supported audio."
+  },
+  {
+    "name": "Speech Translation",
+    "category": "Voice & Audio Intelligence",
+    "description": "Translate recognised speech into another language."
+  },
+  {
+    "name": "Audio Summarisation",
+    "category": "Voice & Audio Intelligence",
+    "description": "Summarise supported audio recordings."
+  },
+  {
+    "name": "Noise Reduction",
+    "category": "Voice & Audio Intelligence",
+    "description": "Clean audio using a compatible processing service."
+  },
+  {
+    "name": "Speaker Identification",
+    "category": "Voice & Audio Intelligence",
+    "description": "Separate speaker turns where supported; do not identify real-world identity."
+  },
+  {
+    "name": "Voice Command Recognition",
+    "category": "Voice & Audio Intelligence",
+    "description": "Trigger approved Dax actions from recognised commands."
+  },
+  {
+    "name": "Offline Speech Recognition",
+    "category": "Voice & Audio Intelligence",
+    "description": "Use offline recognition only when a compatible local engine is installed."
+  },
+  {
+    "name": "Audio Question Answering",
+    "category": "Voice & Audio Intelligence",
+    "description": "Answer questions about uploaded supported audio."
+  },
+  {
+    "name": "Pronunciation Coaching",
+    "category": "Voice & Audio Intelligence",
+    "description": "Give feedback on language pronunciation using supported speech tools."
+  },
+  {
+    "name": "Conversational Voice Mode",
+    "category": "Voice & Audio Intelligence",
+    "description": "Combine speech input and spoken responses in a conversation."
+  },
+  {
+    "name": "Logo Creation",
+    "category": "Creative Studio",
+    "description": "Plan and create logos with supported image tools."
+  },
+  {
+    "name": "Poster Creation",
+    "category": "Creative Studio",
+    "description": "Design poster layouts and artwork."
+  },
+  {
+    "name": "Website Creation",
+    "category": "Creative Studio",
+    "description": "Generate website structure, styling and starter code."
+  },
+  {
+    "name": "App Prototyping",
+    "category": "Creative Studio",
+    "description": "Build interactive app concepts and prototype code."
+  },
+  {
+    "name": "Game Prototyping",
+    "category": "Creative Studio",
+    "description": "Create small playable game prototypes."
+  },
+  {
+    "name": "Story Writing",
+    "category": "Creative Studio",
+    "description": "Develop original stories, characters and plots."
+  },
+  {
+    "name": "Presentation Creation",
+    "category": "Creative Studio",
+    "description": "Create slide outlines and presentation files."
+  },
+  {
+    "name": "Diagram Creation",
+    "category": "Creative Studio",
+    "description": "Turn ideas into flowcharts and diagrams."
+  },
+  {
+    "name": "Infographic Creation",
+    "category": "Creative Studio",
+    "description": "Organise facts into infographic layouts."
+  },
+  {
+    "name": "UI/UX Design Assistance",
+    "category": "Creative Studio",
+    "description": "Plan interfaces, user flows and accessible layouts."
+  },
+  {
+    "name": "3D Model Assistance",
+    "category": "Creative Studio",
+    "description": "Design simple 3D concepts and exportable geometry."
+  },
+  {
+    "name": "Animation Creation",
+    "category": "Creative Studio",
+    "description": "Create frame-based animations and motion plans."
+  },
+  {
+    "name": "Original Music Composition",
+    "category": "Creative Studio",
+    "description": "Compose original music ideas, not copies of existing songs."
+  },
+  {
+    "name": "Character Design",
+    "category": "Creative Studio",
+    "description": "Develop original character concepts and reference sheets."
+  },
+  {
+    "name": "Concept Art",
+    "category": "Creative Studio",
+    "description": "Explore original visual concepts and art directions."
+  },
+  {
+    "name": "Colour Palette Generation",
+    "category": "Creative Studio",
+    "description": "Create coordinated colour palettes with contrast guidance."
+  },
+  {
+    "name": "Brand Identity Design",
+    "category": "Creative Studio",
+    "description": "Build brand guidelines, logo direction and visual systems."
+  },
+  {
+    "name": "Creative Brainstorming",
+    "category": "Creative Studio",
+    "description": "Generate and refine original ideas."
+  },
+  {
+    "name": "Design Improvement",
+    "category": "Creative Studio",
+    "description": "Review a design and suggest practical improvements."
+  }
+]
