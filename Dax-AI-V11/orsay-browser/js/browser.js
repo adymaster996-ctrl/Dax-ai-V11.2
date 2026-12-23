@@ -24,6 +24,7 @@ function back(){if(browserScreen.style.display==="none"){showHome();return;}try{
 function forward(){if(historyIndex<historyItems.length-1){historyIndex++;navigate(historyItems[historyIndex],false);}else{try{page.contentWindow.history.forward();}catch(e){}}}
 function reloadPage(){if(page.src){page.src=page.src;setStatus("RELOADING");}}
 function openFull(){if(address.value)window.location.href=cleanUrl(address.value);}
+function addBookmark(){var url=address.value,i;if(!url)return;for(i=0;i<bookmarks.length;i++)if(bookmarks[i].url===url){setStatus("ALREADY BOOKMARKED");return;}bookmarks.unshift({url:url});if(bookmarks.length>40)bookmarks.pop();saveStore(BK,bookmarks);setStatus("BOOKMARK SAVED");}
 function showList(which){
  var items=which==="history"?historyItems.slice(0).reverse():bookmarks,box=byId("listItems"),i,b;
  box.innerHTML="";byId("listTitle").innerHTML=which==="history"?"Browsing history":"Bookmarks";
@@ -37,7 +38,7 @@ function init(){
  address=byId("address");search=byId("search");page=byId("page");homeScreen=byId("homeScreen");browserScreen=byId("browserScreen");listScreen=byId("listScreen");status=byId("status");pageLabel=byId("pageLabel");
  bookmarks=readStore(BK);historyItems=readStore(HK);historyIndex=historyItems.length-1;
  byId("go").onclick=function(){navigate(address.value);};byId("searchGo").onclick=doSearch;
- byId("back").onclick=back;byId("forward").onclick=forward;byId("reload").onclick=reloadPage;byId("home").onclick=showHome;
+ byId("back").onclick=back;byId("forward").onclick=forward;byId("reload").onclick=reloadPage;byId("bookmarkCurrent").onclick=addBookmark;byId("home").onclick=showHome;
  byId("bookmarks").onclick=function(){showList("bookmarks");};byId("history").onclick=function(){showList("history");};byId("listClose").onclick=showHome;byId("openFull").onclick=openFull;
  address.onkeydown=function(e){e=e||window.event;if((e.keyCode||e.which)===13)navigate(address.value);};
  search.onkeydown=function(e){e=e||window.event;if((e.keyCode||e.which)===13)doSearch();};
