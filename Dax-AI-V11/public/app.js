@@ -421,10 +421,10 @@ async function checkHealth() {
     if (forceOffline) throw new Error("offline mode");
     const r = await fetch("/api/health");
     const d = await r.json();
-    const ready = Boolean(d.configured?.gemini);
+    const ready = Boolean(d.configured?.gemini || d.configured?.backupAI);
     ["gemini"].forEach(key => { const e = $("dot-" + key); if (e) e.classList.toggle("ready", Boolean(d.configured?.[key])); });
     if ($("statusTitle")) $("statusTitle").textContent = ready ? "Dax AI connected" : "AI not configured";
-    if ($("statusText")) $("statusText").textContent = ready ? "Gemini ready" : "Add your Gemini key to the server";
+    if ($("statusText")) $("statusText").textContent = d.configured?.gemini ? (d.configured?.backupAI ? "Gemini primary · backup AI ready" : "Gemini ready") : d.configured?.backupAI ? "Backup AI ready · Gemini not configured" : "Add an AI provider key to the server";
     document.querySelector(".status-light")?.classList.toggle("ready", ready);
   } catch {
     if ($("statusTitle")) $("statusTitle").textContent = forceOffline ? "Offline mode is on" : navigator.onLine ? "Can't reach Dax's server" : "You're offline";
@@ -615,7 +615,7 @@ async function sendMessage(raw, photo, file) {
   }
   if (!isOnline()) return offlineTurn(turn, text, photo, file, uid, aid);
   const loading = el("div", "loading"); loading.innerHTML = "<span></span><span></span><span></span>";
-  loading.appendChild(document.createTextNode(" Asking your AI team…"));
+  loading.appendChild(document.createTextNode(" Dax is thinking…"));
   turn.appendChild(loading); scrollEnd();
   setBusy(true);
   const ctl = abortCtl = new AbortController();
