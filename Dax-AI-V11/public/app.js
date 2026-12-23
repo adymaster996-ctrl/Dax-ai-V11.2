@@ -120,7 +120,7 @@ async function lockChat(id) {
   if (!chat) return;
   const pin = prompt("Create a PIN for this chat (4–12 digits). Keep it safe; Dax cannot recover it.");
   if (pin === null) return;
-  if (!/^\\d{4,12}$/.test(pin)) return toast("Use a PIN containing 4–12 digits.");
+  if (!/^\d{4,12}$/.test(pin)) return toast("Use a PIN containing 4–12 digits.");
   try {
     const encrypted = await encryptLockedChat(chat, pin);
     if (!lockedChatsSave([encrypted, ...lockedChatsAll().filter(x => x.id !== id)])) throw new Error("Device storage is full; the original chat was kept.");
