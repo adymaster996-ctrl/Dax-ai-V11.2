@@ -90,9 +90,49 @@ function lsSave(arr) {
   catch { alert("This device's storage is full, so the chat could not be saved. Use Save backup, then delete some old chats."); return false; }
 }
 
+const LOCKED_CHATS_KEY = "dax_locked_chats_v1";
+const lockedChatsAll = () => { const a = lsGet(LOCKED_CHATS_KEY, []); return Array.isArray(a) ? a : []; };
+const lockedChatsSave = a => lsSet(LOCKED_CHATS_KEY, a);
+const lockSession = { id: null, pin: null };
+async function deriveChatKey(pin, salt) {
+  const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name:"PBKDF2", salt, iterations:250000, hash:"SHA-256" }, material, { name:"AES-GCM", length:256 }, false, ["encrypt","decrypt"]);
+}
+async function encryptLockedChat(chat, pin, previous = null) {
+  if (!crypto.subtle) throw new Error("Secure encryption is unavailable in this browser.");
+  const salt = previous ? Uint8Array.from(atob(previous.salt), c => c.charCodeAt(0)) : crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12)), key = await deriveChatKey(pin, salt);
+  const bytes = new TextEncoder().encode(JSON.stringify(chat));
+  const encrypted = await crypto.subtle.encrypt({ name:"AES-GCM", iv }, key, bytes);
+  const b64 = bytes => btoa(String.fromCharCode(...bytes));
+  return { id:chat.id, title:String(chat.title || "Locked chat").slice(0,80), updated:Number(chat.updated)||Date.now(), salt:b64(salt), iv:b64(iv), ciphertext:b64(new Uint8Array(encrypted)) };
+}
+async function decryptLockedChat(record, pin) {
+  const from64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const key = await deriveChatKey(pin, from64(record.salt));
+  const plain = await crypto.subtle.decrypt({ name:"AES-GCM", iv:from64(record.iv) }, key, from64(record.ciphertext));
+  const chat = JSON.parse(new TextDecoder().decode(plain));
+  if (!chat || chat.id !== record.id || !Array.isArray(chat.messages)) throw new Error("Locked chat data is invalid.");
+  return chat;
+}
+async function lockChat(id) {
+  const chat = lsAll().find(c => c.id === id);
+  if (!chat) return;
+  const pin = prompt("Create a PIN for this chat (4–12 digits). Keep it safe; Dax cannot recover it.");
+  if (pin === null) return;
+  if (!/^\\d{4,12}$/.test(pin)) return toast("Use a PIN containing 4–12 digits.");
+  try {
+    const encrypted = await encryptLockedChat(chat, pin);
+    lockedChatsSave([encrypted, ...lockedChatsAll().filter(x => x.id !== id)]);
+    lsSave(lsAll().filter(x => x.id !== id));
+    if (current.id === id) { current = newChat(); renderConversation(); }
+    await refreshList(); toast("Chat encrypted and moved to Locked Chats.");
+  } catch (e) { toast("Could not lock chat: " + e.message); }
+}
 async function listChats() {
-  return lsAll().map(c => ({ id: c.id, title: c.title, updated: c.updated, pinned: !!c.pinned, folder: c.folder || "", blob: (c.title + " " + (c.messages || []).map(m => m.content).join(" ")).toLowerCase().slice(0, 30000) }))
-    .sort((a, b) => (b.pinned - a.pinned) || (b.updated - a.updated));
+  const regular = lsAll().map(c => ({ id:c.id, title:c.title, updated:c.updated, pinned:!!c.pinned, folder:c.folder||"", locked:false, blob:(c.title+" "+(c.messages||[]).map(m=>m.content).join(" ")).toLowerCase().slice(0,30000) }));
+  const locked = lockedChatsAll().map(c => ({ id:c.id, title:c.title, updated:c.updated, pinned:false, folder:"", locked:true, blob:(c.title+" locked chat").toLowerCase() }));
+  return [...regular,...locked].sort((a,b)=>(Number(b.pinned)-Number(a.pinned))||(b.updated-a.updated));
 }
 async function togglePin(id) {
   const all = lsAll(), c = all.find(x => x.id === id); if (!c) return;
@@ -101,7 +141,21 @@ async function togglePin(id) {
   toast(c.pinned ? "Chat pinned." : "Chat unpinned.");
   await refreshList();
 }
-async function loadChat(id) { window.daxTemporaryChat = false; return lsAll().find(c => c.id === id) || null; }
+async function loadChat(id) {
+  window.daxTemporaryChat = false;
+  const locked = lockedChatsAll().find(c => c.id === id);
+  if (locked) {
+    const pin = prompt("Enter the PIN to unlock this chat:");
+    if (pin === null) return null;
+    try {
+      const chat = await decryptLockedChat(locked, pin);
+      lockSession.id = id; lockSession.pin = pin; chat.__locked = true;
+      return chat;
+    } catch { toast("Incorrect PIN or locked chat data could not be decrypted."); return null; }
+  }
+  lockSession.id = null; lockSession.pin = null;
+  return lsAll().find(c => c.id === id) || null;
+}
 const privateChatKey = () => "dax_private_chat_v1:" + (me.type === "guest" ? "guest" : (me.email || "user"));
 async function saveChat(chat, opts = {}) {
   if (window.daxTemporaryChat) return;
@@ -112,10 +166,22 @@ async function saveChat(chat, opts = {}) {
     catch { toast("Private chat could not be saved: device storage is full."); }
     return;
   }
+  if (chat.__locked && lockSession.id === chat.id && lockSession.pin) {
+    try {
+      const previous = lockedChatsAll().find(c => c.id === chat.id);
+      const encrypted = await encryptLockedChat(chat, lockSession.pin, previous);
+      lockedChatsSave([encrypted, ...lockedChatsAll().filter(c => c.id !== chat.id)]);
+    } catch { toast("Locked chat could not be updated. Check device storage."); }
+    return;
+  }
   const all = lsAll().filter(c => c.id !== chat.id);
   all.unshift(chat); lsSave(all);
 }
-async function deleteChat(id) { lsSave(lsAll().filter(c => c.id !== id)); }
+async function deleteChat(id) {
+  lsSave(lsAll().filter(c => c.id !== id));
+  lockedChatsSave(lockedChatsAll().filter(c => c.id !== id));
+  if (lockSession.id === id) { lockSession.id = null; lockSession.pin = null; }
+}
 const saveChatSafe = saveChat;
 
 // ---------- Backup: download all chats as a file, or load them back ----------
@@ -195,8 +261,16 @@ function renderList() {
   const addRow = c => {
     const row = el("div", "chat-item" + (c.id === current.id ? " active" : "") + (c.pinned ? " pinned" : ""));
     if (c.folder) row.title = "Folder: " + c.folder;
-    const open = el("button", "open", c.title); open.type = "button"; open.title = c.title;
+    const open = el("button", "open", (c.locked ? "🔒 " : "") + c.title); open.type = "button"; open.title = c.locked ? "Locked chat · enter PIN to open" : c.title;
     open.addEventListener("click", () => openChat(c.id));
+    if (c.locked) {
+      const delLocked = el("button", "del", "✕"); delLocked.type = "button"; delLocked.title = "Delete locked chat";
+      delLocked.addEventListener("click", async e => { e.stopPropagation(); if (!confirm("Permanently delete this locked chat?")) return; await deleteChat(c.id); if (current.id === c.id) { current = newChat(); renderConversation(); } await refreshList(); toast("Locked chat deleted."); });
+      row.append(open, delLocked); list.appendChild(row); return;
+    }
+    const lock = el("button", "lock", "🔒"); lock.type = "button"; lock.title = "Lock this chat with a PIN";
+    lock.setAttribute("aria-label", "Lock chat");
+    lock.addEventListener("click", e => { e.stopPropagation(); lockChat(c.id); });
     const pin = el("button", "pin"); pin.type = "button"; pin.setAttribute("aria-pressed", String(!!c.pinned));
     pin.setAttribute("aria-label", c.pinned ? "Unpin chat" : "Pin chat"); pin.title = c.pinned ? "Unpin chat" : "Pin chat";
     pin.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7"/></svg>';
@@ -213,7 +287,7 @@ function renderList() {
     rename.addEventListener("click", e => { e.stopPropagation(); const next = prompt("Rename this chat:", c.title); if (next === null) return; const title = next.trim().slice(0, 80); if (!title) return toast("Chat name cannot be empty."); const all = lsAll(), target = all.find(x => x.id === c.id); if (target) { target.title = title; lsSave(all); } if (current.id === c.id) current.title = title; refreshList(); toast("Chat renamed."); });
     const folderBtn = el("button", "act", "▣"); folderBtn.type = "button"; folderBtn.title = "Move to folder";
     folderBtn.addEventListener("click", e => { e.stopPropagation(); const f = prompt("Folder name (e.g. School, Work, Personal, Projects). Leave blank to remove:", c.folder || ""); if (f === null) return; const all = lsAll(), target = all.find(x => x.id === c.id); if (target) { target.folder = f.trim().slice(0,40); if (!target.folder) delete target.folder; lsSave(all); } refreshList(); toast(f.trim() ? "Chat moved to " + f.trim() : "Chat removed from folder"); });
-    row.append(open, rename, folderBtn, pin, del); list.appendChild(row);
+    row.append(open, rename, folderBtn, lock, pin, del); list.appendChild(row);
   };
   const pinned = shown.filter(c => c.pinned), rest = shown.filter(c => !c.pinned);
   if (pinned.length && !pinnedOnly) list.appendChild(el("div", "list-label", "PINNED"));

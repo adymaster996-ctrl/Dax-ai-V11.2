@@ -524,3 +524,5 @@ body[data-theme="light"] .answer-content{color:var(--chat-assistant-text, #30344
 .learning-launchers .suggestion{justify-content:flex-start;gap:12px;min-height:76px;padding:13px 16px}
 .learning-launchers .suggestion>span:first-child{flex:0 0 34px;width:34px;text-align:center;font-size:20px}
 .learning-launchers .suggestion>span:nth-child(2){flex:1;min-width:0}
+
+.chat-item .lock{background:transparent;border:0;color:#a9a2d8;font-size:13px;padding:6px 5px;border-radius:8px;opacity:.85}.chat-item .lock:hover{background:#343047;opacity:1}.chat-item .open{overflow:hidden;text-overflow:ellipsis}
