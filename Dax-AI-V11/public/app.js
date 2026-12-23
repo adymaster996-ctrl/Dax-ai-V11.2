@@ -1039,7 +1039,7 @@ function setNet(v) {
   netOnline = v; paintNet();
   if (!changed) return;
   if (forceOffline) return;
-  if (v) { toast("Back online."); checkHealth(); loadMe().then(rememberAccount); }
+  if (v) { toast("Back online."); checkHealth(); loadMe(); }
   else { if ($("statusTitle")) $("statusTitle").textContent = navigator.onLine ? "Can't reach Dax's server" : "You're offline"; if ($("statusText")) $("statusText").textContent = "Basic replies still work"; toast("You're offline. Dax's basic offline tools still work."); }
 }
 async function hasInternet() {
@@ -1072,7 +1072,7 @@ $("offlineSwitch").addEventListener("click", async () => {
   try { localStorage.setItem("dax_force_offline", forceOffline ? "1" : "0"); } catch {}
   paintNet();
   if (forceOffline) { if ($("statusTitle")) $("statusTitle").textContent = "Offline mode is on"; if ($("statusText")) $("statusText").textContent = "Basic replies still work"; toast("Offline mode on. Dax uses only its built-in offline tools."); }
-  else { toast("Offline mode off. Going online…"); netOnline = navigator.onLine; probing = false; paintNet(); await probeConnection(); paintNet(); if (isOnline()) { checkHealth(); loadMe().then(rememberAccount); } }
+  else { toast("Offline mode off. Going online…"); netOnline = navigator.onLine; probing = false; paintNet(); await probeConnection(); paintNet(); if (isOnline()) { checkHealth(); loadMe(); } }
 });
 paintNet();
 

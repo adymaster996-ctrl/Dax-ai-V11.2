@@ -49,7 +49,7 @@
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
           <span class="lbl">Settings</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
         </button>
-        <button class="side-row" id="saveAllBtn" type="button" title="Download all your chats and account as a file">
+        <button class="side-row" id="saveAllBtn" type="button" title="Download all your chats and settings as a file">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
           <span class="lbl">Save Data</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
         </button>
@@ -342,14 +342,14 @@
     <div class="settings-inner">
       <div class="dialog-head"><div><span class="eyebrow">DAX AI</span><h2>Settings</h2></div><button class="close" id="closeSettings" aria-label="Close settings">×</button></div>
       <div class="settings-section">
-        <div class="side-label">ACCOUNT</div>
+        <div class="side-label">LOCAL SESSION</div>
         <small id="whoText" class="who"></small>
         <small id="whoEmail" class="who"></small>
       </div>
       
       <div class="settings-section">
         <div class="side-label">YOUR DATA</div>
-        <small class="who">Chats and your account are saved on this device, so you can log in again with all your chats even if the server resets. The saved file has your chats, photo thumbnails and a scrambled copy of your account. Keep it private.</small>
+        <small class="who">Your chats, preferences and saved memories are stored on this device. Save a backup file to move them to another device.</small>
         <button class="settings-btn" id="backupSave" title="Download all your chats as a file">💾 Save all my data</button>
         <button class="settings-btn" id="backupLoad" title="Load chats from a backup file">⬆ Load saved data</button>
         <input type="file" id="backupFile" accept="application/json,.json" hidden>
@@ -421,7 +421,7 @@
         <div class="side-label">MORE</div>
         <button class="settings-btn install-btn" id="installBtn" hidden>⬇ Install app</button>
         <button class="settings-btn" id="setupBtn">❓ Setup guide</button>
-        <button class="settings-btn danger" id="logoutBtn">Log out</button>
+        
       </div>
       <small class="settings-foot">Dax AI V10 · Online + Offline</small>
     </div>

@@ -18,13 +18,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 app.set("trust proxy", 1);
 app.use(express.json({ limit: "12mb" }));
 
-// ---------- Accounts: sign up / log in / guest ----------
+// ---------- Anonymous sessions: no login or sign-up ----------
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "data");
-const USERS_FILE = path.join(DATA_DIR, "users.json");
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString("hex");
-if (!process.env.SESSION_SECRET) console.warn("NOTE: SESSION_SECRET is not set. Logins will reset whenever the server restarts.");
-const ALLOW_GUEST = (process.env.ALLOW_GUEST || "true").toLowerCase() !== "false";
-const ALLOW_SIGNUP = (process.env.ALLOW_SIGNUP || "true").toLowerCase() !== "false";
 const SESSION_DAYS = 30;
 const COOKIE = "dax_ai_session";
 
@@ -42,9 +38,6 @@ if (DATABASE_URL) {
     ssl: local || /sslmode=disable/.test(DATABASE_URL) ? false : { rejectUnauthorized: false }
   });
   await pool.query(`
-    CREATE TABLE IF NOT EXISTS users (
-      email TEXT PRIMARY KEY, salt TEXT NOT NULL, hash TEXT NOT NULL, created TEXT NOT NULL
-    );
     CREATE TABLE IF NOT EXISTS chats (
       owner TEXT NOT NULL, id TEXT NOT NULL, title TEXT NOT NULL, updated BIGINT NOT NULL, messages JSONB NOT NULL,
       PRIMARY KEY (owner, id)
@@ -52,23 +45,6 @@ if (DATABASE_URL) {
   console.log("Storage: Postgres (DATABASE_URL)");
 } else {
   console.log(`Storage: files in ${DATA_DIR} (set DATABASE_URL to keep data across host restarts)`);
-}
-
-let users = {};
-if (pool) {
-  for (const r of (await pool.query("SELECT email, salt, hash, created FROM users")).rows) users[r.email] = { salt: r.salt, hash: r.hash, created: r.created };
-} else {
-  try { users = JSON.parse(fs.readFileSync(USERS_FILE, "utf8")); } catch { users = {}; }
-}
-async function saveUser(email) {
-  if (pool) {
-    const u = users[email];
-    await pool.query("INSERT INTO users (email, salt, hash, created) VALUES ($1,$2,$3,$4) ON CONFLICT (email) DO NOTHING", [email, u.salt, u.hash, u.created]);
-    return;
-  }
-  const tmp = USERS_FILE + ".tmp";
-  fs.writeFileSync(tmp, JSON.stringify(users));
-  fs.renameSync(tmp, USERS_FILE);
 }
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
@@ -94,96 +70,31 @@ function readCookie(req, name) {
 function setSession(req, res, payload) {
   res.cookie(COOKIE, makeToken(payload), { httpOnly: true, sameSite: "lax", secure: req.secure, maxAge: SESSION_DAYS * 864e5, path: "/" });
 }
-function hashPassword(password, salt = crypto.randomBytes(16).toString("hex")) {
-  return { salt, hash: crypto.scryptSync(password, salt, 64).toString("hex") };
-}
-function checkPassword(password, rec) {
-  const a = Buffer.from(hashPassword(password, rec.salt).hash, "hex"), b = Buffer.from(rec.hash, "hex");
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
-}
-
-const attempts = new Map();
-function tooManyAttempts(ip) {
-  const now = Date.now();
-  const rec = (attempts.get(ip) || []).filter(t => now - t < 15 * 60e3);
-  attempts.set(ip, rec);
-  return rec.length >= 10;
-}
-const noteAttempt = (ip) => attempts.get(ip)?.push(Date.now());
-
 // V10: no Dax-imposed daily message quotas. Provider-side availability and billing rules still apply.
 const remaining = (_req) => null;
 
-app.get("/api/options", (_req, res) => res.json({ guest: ALLOW_GUEST, signup: ALLOW_SIGNUP, unlimited: true }));
-
-app.post("/api/signup", async (req, res) => {
-  if (!ALLOW_SIGNUP) return res.status(403).json({ error: "Sign-ups are turned off." });
-  if (tooManyAttempts(req.ip)) return res.status(429).json({ error: "Too many attempts. Try again in 15 minutes." });
-  noteAttempt(req.ip);
-  const email = String(req.body?.email || "").trim().toLowerCase();
-  const password = String(req.body?.password || "");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) return res.status(400).json({ error: "Enter a valid email." });
-  if (password.length < 8 || password.length > 200) return res.status(400).json({ error: "Password must be at least 8 characters." });
-  if (users[email]) return res.status(409).json({ error: "That email already has an account. Log in instead." });
-  users[email] = { ...hashPassword(password), created: new Date().toISOString() };
-  try { await saveUser(email); }
-  catch (e) { delete users[email]; console.error("saveUser failed:", e.message); return res.status(500).json({ error: "Couldn't save your account. Try again." }); }
-  setSession(req, res, { t: "u", id: email });
+// Create an anonymous browser session automatically. No account or login screen.
+function anonymousSession(req, res, next) {
+  const existing = readToken(readCookie(req, COOKIE));
+  if (existing?.t === "g" && typeof existing.id === "string" && existing.id.length >= 12) {
+    req.session = existing;
+    return next();
+  }
+  const fresh = { t: "g", id: crypto.randomBytes(16).toString("hex") };
+  setSession(req, res, fresh);
+  req.session = fresh;
+  next();
+}
+app.use(anonymousSession);
+app.get("/api/options", (_req, res) => res.json({ guest: true, signup: false, login: false, unlimited: true }));
+app.get("/api/me", (_req, res) => res.json({ type: "guest", email: null, remaining: null, unlimited: true }));
+app.post("/api/logout", (req, res) => {
+  const fresh = { t: "g", id: crypto.randomBytes(16).toString("hex") };
+  setSession(req, res, fresh);
+  req.session = fresh;
   res.json({ ok: true });
 });
 
-app.post("/api/login", (req, res) => {
-  if (tooManyAttempts(req.ip)) return res.status(429).json({ error: "Too many attempts. Try again in 15 minutes." });
-  const email = String(req.body?.email || "").trim().toLowerCase();
-  const password = String(req.body?.password || "");
-  const rec = users[email];
-  if (!rec || !checkPassword(password, rec)) { noteAttempt(req.ip); return res.status(401).json({ error: "Wrong email or password." }); }
-  setSession(req, res, { t: "u", id: email });
-  res.json({ ok: true });
-});
-
-// Recreates an account that was wiped from the server (e.g. a Render restart). The browser sends back the
-// scrambled password record it saved after sign-in; the typed password must still match it.
-app.post("/api/restore", async (req, res) => {
-  if (!ALLOW_SIGNUP) return res.status(403).json({ error: "Sign-ups are turned off." });
-  if (tooManyAttempts(req.ip)) return res.status(429).json({ error: "Too many attempts. Try again in 15 minutes." });
-  noteAttempt(req.ip);
-  const email = String(req.body?.email || "").trim().toLowerCase();
-  const password = String(req.body?.password || "");
-  const salt = String(req.body?.salt || ""), hash = String(req.body?.hash || "");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) return res.status(400).json({ error: "Enter a valid email." });
-  if (users[email] || !/^[a-f0-9]{32}$/.test(salt) || !/^[a-f0-9]{128}$/.test(hash) || password.length > 200 || !checkPassword(password, { salt, hash }))
-    return res.status(401).json({ error: "Wrong email or password." });
-  const created = Number.isFinite(Date.parse(req.body?.created)) ? new Date(req.body.created).toISOString() : new Date().toISOString();
-  users[email] = { salt, hash, created };
-  try { await saveUser(email); }
-  catch (e) { delete users[email]; console.error("restore failed:", e.message); return res.status(500).json({ error: "Couldn't restore your account. Try again." }); }
-  setSession(req, res, { t: "u", id: email });
-  res.json({ ok: true });
-});
-
-app.post("/api/guest", (req, res) => {
-  if (!ALLOW_GUEST) return res.status(403).json({ error: "Guest mode is turned off." });
-  setSession(req, res, { t: "g", id: crypto.randomBytes(8).toString("hex") });
-  res.json({ ok: true });
-});
-app.post("/api/logout", (_req, res) => { res.clearCookie(COOKIE, { path: "/" }); res.json({ ok: true }); });
-
-const PUBLIC_PATHS = new Set(["/login", "/login.html", "/manifest.webmanifest", "/sw.js", "/api/options", "/api/restore"]);
-app.use((req, res, next) => {
-  if (PUBLIC_PATHS.has(req.path) || req.path.startsWith("/icons/")) return next();
-  const session = readToken(readCookie(req, COOKIE));
-  if (session && (session.t === "g" ? ALLOW_GUEST : users[session.id])) { req.session = session; return next(); }
-  if (req.path.startsWith("/api/")) return res.status(401).json({ error: "Please log in." });
-  res.redirect("/login");
-});
-app.get("/login", (_req, res) => res.sendFile(path.join(__dirname, "public", "login.html")));
-app.get("/api/account-record", (req, res) => {
-  if (req.session.t !== "u" || !users[req.session.id]) return res.status(404).json({ error: "No account." });
-  const { salt, hash, created } = users[req.session.id];
-  res.json({ email: req.session.id, salt, hash, created });
-});
-app.get("/api/me", (req, res) => res.json({ type: req.session.t === "g" ? "guest" : "user", email: req.session.t === "u" ? req.session.id : null, remaining: null, unlimited: true }));
 app.use(express.static(path.join(__dirname, "public"), {
   etag: true,
   setHeaders: (res, file) => {
@@ -380,7 +291,7 @@ function cleanMessages(msgs) {
   }).filter(Boolean);
 }
 function needAccount(req, res) {
-  if (req.session.t === "g") { res.status(403).json({ error: "Log in to save chats on the server." }); return true; }
+  if (req.session.t === "g") { res.status(403).json({ error: "Server chat sync is unavailable in account-free mode. Your chats are saved on this device." }); return true; }
   return false;
 }
 const storageError = (res, e) => { console.error("Storage error:", e.message); res.status(500).json({ error: "Couldn't reach storage. Try again." }); };
@@ -639,7 +550,7 @@ server.on("upgrade", (req, socket, head) => {
     if (origin && new URL(origin).host !== (req.headers["x-forwarded-host"] || req.headers.host)) return deny("403 Forbidden");
   } catch { return deny("403 Forbidden"); }
   const session = readToken(readCookie(req, COOKIE));
-  if (!session || !(session.t === "g" ? ALLOW_GUEST : users[session.id])) return deny("401 Unauthorized");
+  if (!session || session.t !== "g" || typeof session.id !== "string") return deny("401 Unauthorized");
   req.session = session; req.ip = clientIp(req);
   liveWss.handleUpgrade(req, socket, head, (ws) => startLive(ws, req));
 });
