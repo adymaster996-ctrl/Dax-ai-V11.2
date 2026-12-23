@@ -1332,7 +1332,7 @@ $("conversationSummaryBtn")?.addEventListener("click",()=>{
       label:"🧠 "+item.name,
       search:(item.name+" "+(item.category||"")+" "+(item.description||"")).toLowerCase(),
       run:()=>{
-        input.value="Help me use the "+item.name+" workflow. "+(item.description||"")+"\\n\\nMy request: ";
+        input.value="Help me use the "+item.name+" workflow. "+(item.description||"")+"\n\nMy request: ";
         input.focus();
         input.dispatchEvent(new Event('input',{bubbles:true}));
       }
