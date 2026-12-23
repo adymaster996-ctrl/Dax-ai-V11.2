@@ -731,7 +731,7 @@ async function sendMessage(raw, photo, file) {
     scrollEnd();
     return true;
   }
-  const imageRequest = !photo && !file ? text.match(/^(?:\\/image|\\/imagine|generate(?: an)? image|create(?: an)? image|make(?: me)? (?:an )?image|draw)\\s*[:,-]?\\s*(.+)$/i) : null;
+  const imageRequest = !photo && !file ? text.match(/^(?:\/image|\/imagine|generate(?: an)? image|create(?: an)? image|make(?: me)? (?:an )?image|draw)\s*[:,-]?\s*(.+)$/i) : null;
   if (imageRequest && isOnline()) {
     const prompt = imageRequest[1].trim();
     if (!prompt) { appendAnswer(turn, { content: "Describe the picture you want me to create.", error: true }); return false; }
@@ -751,7 +751,7 @@ async function sendMessage(raw, photo, file) {
       loading.remove(); appendAnswer(turn, reply);
       current.messages.push({ id: uid, role: "user", content: text }, reply);
       addEditButton(turn, uid);
-      if (current.title === "New chat") current.title = text.replace(/\\s+/g, " ").slice(0, 40);
+      if (current.title === "New chat") current.title = text.replace(/\s+/g, " ").slice(0, 40);
       await saveChatSafe(current);
       try { await refreshList(); } catch {}
       scrollEnd();
