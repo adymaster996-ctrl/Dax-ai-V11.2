@@ -53,14 +53,35 @@
     const apply = (b, m) => { const nb = b.map(r => r.slice()); let p = nb[m.from[0]][m.from[1]]; nb[m.from[0]][m.from[1]] = null; if (p[1] === 'P' && (m.to[0] === 0 || m.to[0] === 7)) p = p[0] + 'Q'; nb[m.to[0]][m.to[1]] = p; return nb; };
     const legal = (b, col) => { const out = []; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { if (!b[r][c] || b[r][c][0] !== col) continue; for (const [tr, tc] of pseudo(b, r, c)) { const m = { from: [r, c], to: [tr, tc] }; if (!inCheck(apply(b, m), col)) out.push(m); } } return out; };
     const score = b => { let s = 0; for (const row of b) for (const p of row) if (p) s += (p[0] === 'b' ? 1 : -1) * VAL[p[1]]; return s; };
+    const evaluate = b => {
+      let s = score(b);
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const p = b[r][c]; if (!p) continue;
+        const advance = p[0] === 'b' ? r : 7 - r;
+        const center = 3.5 - (Math.abs(3.5-r) + Math.abs(3.5-c)) / 2;
+        const bonus = p[1] === 'P' ? advance * .07 : (p[1] === 'N' || p[1] === 'B' ? center * .12 : 0);
+        s += p[0] === 'b' ? bonus : -bonus;
+      }
+      return s;
+    };
+    const search = (b, turn, depth, alpha, beta) => {
+      const moves = legal(b, turn);
+      if (!moves.length) return inCheck(b, turn) ? (turn === 'b' ? -1000-depth : 1000+depth) : 0;
+      if (!depth) return evaluate(b);
+      const maximizing = turn === 'b'; let best = maximizing ? -Infinity : Infinity;
+      for (const m of moves) {
+        const value = search(apply(b, m), maximizing ? 'w' : 'b', depth - 1, alpha, beta);
+        best = maximizing ? Math.max(best, value) : Math.min(best, value);
+        if (maximizing) alpha = Math.max(alpha, best); else beta = Math.min(beta, best);
+        if (beta <= alpha) break;
+      }
+      return best;
+    };
     const daxMove = b => {
       let best = null, bestS = -Infinity;
       for (const m of legal(b, 'b')) {
-        const nb = apply(b, m); const replies = legal(nb, 'w');
-        let s;
-        if (!replies.length) s = inCheck(nb, 'w') ? 1000 : 0;
-        else s = Math.min(...replies.map(r => score(apply(nb, r))));
-        if (s > bestS || (s === bestS && Math.random() < 0.3)) { bestS = s; best = m; }
+        const s = search(apply(b, m), 'w', 2, -Infinity, Infinity);
+        if (s > bestS || (s === bestS && Math.random() < .2)) { bestS = s; best = m; }
       }
       return best;
     };
@@ -115,13 +136,35 @@
     };
     const legal = (b, color) => { const all = []; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (b[r][c] && b[r][c].c === color) gen(b, r, c, b[r][c], [[r, c]], [], all); const caps = all.filter(m => m.caps.length); return caps.length ? caps : all; };
     const apply = (b, m) => { const nb = b.map(r => r.map(p => p ? { ...p } : null)); const p = { ...nb[m.path[0][0]][m.path[0][1]] }; nb[m.path[0][0]][m.path[0][1]] = null; for (const [r, c] of m.caps) nb[r][c] = null; const [er, ec] = m.path[m.path.length - 1]; if ((p.c === 'r' && er === 0) || (p.c === 'b' && er === 7)) p.k = true; nb[er][ec] = p; return nb; };
-    const score = b => { let s = 0; for (const row of b) for (const p of row) if (p) { const v = p.k ? 1.6 : 1; s += p.c === 'b' ? v : -v; } return s; };
+    const score = b => {
+      let s = 0;
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const p = b[r][c]; if (!p) continue;
+        const v = p.k ? 1.8 : 1;
+        const advance = p.c === 'b' ? r : 7-r;
+        const center = 3.5 - (Math.abs(3.5-r) + Math.abs(3.5-c)) / 2;
+        s += (p.c === 'b' ? 1 : -1) * (v + advance*.035 + center*.045);
+      }
+      return s;
+    };
+    const search = (b, turn, depth, alpha, beta) => {
+      const moves = legal(b, turn);
+      if (!moves.length) return turn === 'b' ? -100-depth : 100+depth;
+      if (!depth) return score(b);
+      const max = turn === 'b'; let best = max ? -Infinity : Infinity;
+      for (const m of moves) {
+        const v = search(apply(b, m), max ? 'r' : 'b', depth-1, alpha, beta);
+        best = max ? Math.max(best,v) : Math.min(best,v);
+        if (max) alpha = Math.max(alpha,best); else beta = Math.min(beta,best);
+        if (beta <= alpha) break;
+      }
+      return best;
+    };
     const daxMove = b => {
       let best = null, bestS = -Infinity;
       for (const m of legal(b, 'b')) {
-        const nb = apply(b, m); const replies = legal(nb, 'r');
-        const s = replies.length ? Math.min(...replies.map(x => score(apply(nb, x)))) : 100;
-        if (s > bestS || (s === bestS && Math.random() < 0.3)) { bestS = s; best = m; }
+        const s = search(apply(b,m), 'r', 2, -Infinity, Infinity);
+        if (s > bestS || (s === bestS && Math.random() < .2)) { bestS = s; best = m; }
       }
       return best;
     };
