@@ -193,7 +193,7 @@ Brand Identity Design|Creative Studio|Build brand guidelines, logo direction and
 Creative Brainstorming|Creative Studio|Generate and refine original ideas.
 Design Improvement|Creative Studio|Review a design and suggest practical improvements.
 `;
-const requestedFeatures = requestedRaw.trim().split('\\n').map((line,i)=>{const [name,category,description]=line.split('|');return {id:200+i,name,category,description};});
+const requestedFeatures = requestedRaw.trim().split(/\r?\n/).map((line,i)=>{const [name,category,description]=line.split('|');return {id:200+i,name,category,description};});
 features.push(...requestedFeatures);
 const icon={ 'Intelligent AI':'🧠','Offline Intelligence':'📚','Productivity':'⚡','Creative Studios':'🎨','Education':'🎓','Developer Tools':'🧑‍💻','Personalisation':'💬','Advanced Workflows':'🔁','Security':'🔐','Advanced Systems':'🛰️','New V12 Additions':'📱','New V12 Upgrades':'🚀','Knowledge & Memory':'🧠','Communication':'🎙️','Device Tools':'📱','Diagnostics':'🧪'};
 function openHub(){ $('v13Hub')?.showModal(); render(); }
