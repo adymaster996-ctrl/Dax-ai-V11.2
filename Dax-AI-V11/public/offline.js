@@ -51,6 +51,50 @@
   window.daxMemory = { remember, recall, facts:getFacts, saveFact, deleteFact, editFact,
     context(query=""){const a=recall(query);return a.length?"Relevant saved memory from previous chats on this device (use only when it helps; ask if unclear):\n- "+a.join("\n- "):"";},
     export(){return getFacts().slice();}, import(items){if(!Array.isArray(items))return false;saveFacts([...items,...getFacts()]);return true;}, clear(){saveFacts([]);} };
+
+  // Offline encyclopedia: load the matching A-Z pack only when requested.
+  // The service worker caches each successful response for later offline use.
+  const encyclopediaCache = new Map();
+  async function findEncyclopediaTopic(query) {
+    let q = clean(query).toLowerCase().replace(/[^a-z0-9 ]/g, " ").trim();
+    if (!q) return null;
+    const follow = /^(?:what about|tell me about|explain|give me) (?:its|their|the) (history|background|characteristics|examples|definition)$/.exec(q);
+    if (follow) {
+      try { const last = localStorage.getItem("dax_offline_last_topic"); if (last) q = last.toLowerCase(); } catch {}
+    }
+    const first = (q.match(/[a-z]/) || [""])[0];
+    if (!first) return null;
+    const candidates = [first, "general", "extra"];
+    let best = null, bestScore = 0;
+    for (const letter of candidates) {
+      let topics = encyclopediaCache.get(letter);
+      if (!topics) {
+        try {
+          const r = await fetch(`/encyclopedia-${letter}.json`);
+          if (!r.ok) continue;
+          const data = await r.json(); topics = Array.isArray(data.topics) ? data.topics : [];
+          encyclopediaCache.set(letter, topics);
+        } catch { continue; }
+      }
+      for (const item of topics) {
+        const title = clean(item.title).toLowerCase(), keys = clean(item.keywords).toLowerCase();
+        const words = q.split(/\\s+/).filter(w => w.length > 2);
+        const overlap = words.length ? words.filter(w => title.includes(w) || keys.includes(w)).length / words.length : 0;
+        const score = q === title ? 100 : title.startsWith(q) ? 70 : title.includes(q) ? 45 : keys.includes(q) ? 30 : overlap >= 0.75 ? 20 + overlap * 8 : 0;
+        if (score > bestScore) { best = item; bestScore = score; }
+      }
+      if (bestScore >= 100) break;
+    }
+    if (!best) return null;
+    try { localStorage.setItem("dax_offline_last_topic", best.title); } catch {}
+    const details = [best.text, best.longText, best.detailedText,
+      best.history ? "Background / history: " + best.history : "",
+      best.characteristics ? "Characteristics: " + best.characteristics : "",
+      best.examples ? "Examples: " + best.examples : ""].filter(Boolean);
+    return `**${best.title}**\n\n${details.join("\n\n")}`.slice(0, 9000);
+  }
+  window.daxFindEncyclopediaTopic = findEncyclopediaTopic;
+
   window.daxOfflineSummary = summary;
   window.daxOfflineReply = function(raw, hasAttachment, history=[]) {
     if (hasAttachment) return "I can't inspect photos or files offline. They stay on your device; send them again when you're online.";
@@ -73,7 +117,7 @@
     if (/^(save|remember) fact[: ]/i.test(raw)) { const v=clean(raw.replace(/^(save|remember) fact[: ]/i,"")); if(v){const a=getFacts();a.unshift(v);saveFacts(a);} return "Saved that fact on this device for future chats."; }
     if (/^(check spelling|spell check|spelling)[: ]/i.test(raw)) { let count=0;const fixed=raw.replace(/^(check spelling|spell check|spelling)[: ]/i,"").replace(/\b[a-z]+\b/gi,w=>{if(!spell[w.toLowerCase()])return w;count++;const f=spell[w.toLowerCase()];return w[0]===w[0].toUpperCase()?f[0].toUpperCase()+f.slice(1):f;});return count?`Suggested correction:\n${fixed}\n\nFixed ${count} common spelling mistake(s).` : "I didn't find any mistakes in my small offline spelling list."; }
     if (/^(help me study|study|teach me)\b/i.test(t)) { const topic=t.replace(/^(help me study|study|teach me)\s*/,"");for(const k of Object.keys(study))if(topic.includes(k))return study[k]+"\n\nTry explaining it back in your own words.";return "Offline study helper supports fractions, area, volume, percentages, algebra, photosynthesis and food chains."; }
-    if (/^(explain|what is|what are|define)\b/i.test(t) && !/^(what is|what's|whats) the date\b/i.test(t) && !/\d/.test(t.replace(/^(explain|what is|what are|define)\s*/,"").replace(/\b(fractions?|percentages?)\b/g,"")) ) { const topic=t.replace(/^(explain|what is|what are|define)\s*/,"").replace(/\?$/,"");for(const k of Object.keys(study))if(topic.includes(k))return study[k];return `I don't have a saved offline explanation for “${topic}” yet. Reconnect for a fuller answer.`; }
+    if (/^(explain|what is|what are|define)\b/i.test(t) && !/^(what is|what's|whats) the date\b/i.test(t) && !/\d/.test(t.replace(/^(explain|what is|what are|define)\s*/,"").replace(/\b(fractions?|percentages?)\b/g,"")) ) { const topic=t.replace(/^(explain|what is|what are|define)\s*/,"").replace(/\?$/,"");for(const k of Object.keys(study))if(topic.includes(k))return study[k];return `I don't have a verified encyclopedia entry for “${topic}” in the offline library yet. I won't guess; try a related keyword or use the online model when available.`; }
     const n=math(raw);if(n!==null)return `That's ${n}.`;
     if (/\b(what time|current time|time is it)\b/.test(t)) return `It's ${new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})} on your device.`;
     if (/\b(what date|what day|what is the date|what's the date|whats the date|today's date|todays date)\b/.test(t)) return `Today is ${new Date().toLocaleDateString([], {weekday:"long",year:"numeric",month:"long",day:"numeric"})}.`;
@@ -94,6 +138,6 @@
     if (/^(lol|lmao|haha+|😂+)$/.test(chatText)) return "😂 What's so funny?";
     if (/^(nice|cool|awesome|okay|ok|alright)$/.test(chatText)) return "Alright! Just let me know what you need.";
     if (/\b(help|what can you do)\b/.test(t)) return "Offline I can do maths, time/date, simple explanations, study help, common spelling checks, chat summaries and saved facts. No Render or API is needed.";
-    return "I'm offline right now, so I can't look up new information. But I'm still here! Try asking me to calculate something, explain a school topic, convert units, check spelling, or find one of your saved notes.";
+    return "I can answer using my built-in offline tools and saved knowledge. I don't have a verified answer for that request in the offline library, so I won't invent one. Try a calculation, a saved topic, a spelling check, or a note search.";
   };
 })();

@@ -35,10 +35,12 @@
  }
  function render(){
   ensureDiagnostics();
-  const q=($('v11ToolSearch')?.value||'').toLowerCase();
-  const matches=features.filter(x=>x.name.toLowerCase().includes(q));
+  const q=($('v11ToolSearch')?.value||'').trim().toLowerCase();
+  const matches=features.filter(x=>(x.name+' '+(x.category||'')).toLowerCase().includes(q));
+  const shown=matches.slice(0,100);
   const tutorCard=(!q||'smart tutor learn any skill 4 hours'.includes(q)||q.includes('tutor'))?'<button type="button" class="v11-tool-card" data-tutor="1"><b>🎓 Smart Tutor</b><small>Learn any skill in 4 hours</small></button>':'';
-  grid.innerHTML=tutorCard+matches.map(x=>`<button type="button" class="v11-tool-card" data-name="${esc(x.name)}"><b>${esc(x.name)}</b><small>Prepare this workflow in chat</small></button>`).join('')||(tutorCard?'':'<p>No matching features.</p>');
+  const count=`<p class="muted" style="font-size:12px">Showing ${shown.length} of ${matches.length} matching guided workflows · ${features.length} total. Search by name or category.</p>`;
+  grid.innerHTML=count+tutorCard+shown.map(x=>`<button type="button" class="v11-tool-card" data-name="${esc(x.name)}"><b>${esc(x.name)}</b><small>${esc(x.category||'Dax AI workflow')} · Prepare in chat</small></button>`).join('')||(tutorCard?'':'<p>No matching features.</p>');
  }
  $('v11ToolsBtn')?.addEventListener('click',()=>{render();dialog.showModal();});
  $('closeV11Tools')?.addEventListener('click',()=>dialog.close());

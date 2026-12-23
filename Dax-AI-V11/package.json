@@ -1,8 +1,8 @@
 {
   "name": "dax-ai-v11",
-  "version": "11.9.1",
+  "version": "12.2.0",
   "private": true,
-  "description": "Dax AI V11.9 - 350 online feature workflows and 260 additional offline encyclopedia topics",
+  "description": "Dax AI V12.2 additive merge on V11 base; offline-first, account-free assistant",
   "type": "module",
   "scripts": {
     "start": "node server.js",
@@ -15,6 +15,7 @@
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "pg": "^8.13.1",
-    "ws": "^8.18.0"
+    "ws": "^8.18.0",
+    "compression": "^1.7.4"
   }
 }

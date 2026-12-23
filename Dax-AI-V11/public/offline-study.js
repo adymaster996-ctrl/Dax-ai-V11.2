@@ -1,6 +1,6 @@
 // Dax AI offline study tools. Everything runs on this device with no internet.
 // Thesaurus, subject libraries (filtered from the encyclopedia), formula library,
-// flashcards, quiz, revision notes, a basic grammar checker and a simple maths solver.
+// flashcards, quiz, revision notes and a basic grammar checker.
 (() => {
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -23,7 +23,6 @@
     ['flashcards', '🃏', 'Flashcards', 'Make and review cards'],
     ['quizgen', '❓', 'Quiz maker', 'Test yourself with your cards'],
     ['grammar', '✏️', 'Grammar checker', 'Basic spelling and grammar rules'],
-    ['solver', '🧮', 'Maths solver', 'Step-by-step simple maths']
   ];
 
   // Subject libraries: filter the encyclopedia by subject keywords.
@@ -42,31 +41,6 @@
     return [...built, ...((pack.topics || []).map(x => ({ title: x.title, text: x.text, kw: x.keywords || '' })))];
   };
 
-  // Maths solver: linear equations with steps, and simple arithmetic.
-  function solve(input) {
-    const raw = input.replace(/\s+/g, '');
-    let m = raw.match(/^([+-]?\d*\.?\d*)\*?x([+-]\d+\.?\d*)?=([+-]?\d+\.?\d*)$/);
-    if (m) {
-      let a = m[1] === '' || m[1] === '+' ? 1 : m[1] === '-' ? -1 : parseFloat(m[1]);
-      const b = m[2] ? parseFloat(m[2]) : 0, c = parseFloat(m[3]);
-      if (a === 0) return 'The number in front of x cannot be zero.';
-      const steps = [`Start: ${a}x ${b >= 0 ? '+' : '-'} ${Math.abs(b)} = ${c}`];
-      if (b !== 0) steps.push(`Take away ${b >= 0 ? b : '(' + b + ')'} from both sides: ${a}x = ${c - b}`);
-      steps.push(`Divide both sides by ${a}: x = ${(c - b) / a}`);
-      return steps.join('\n');
-    }
-    if (/^[\d\s+\-*/().]+$/.test(input) && /\d/.test(input)) {
-      try {
-        const expr = input.replace(/\s+/g, '');
-        if (/\/0(?!\.)/.test(expr)) return 'You cannot divide by zero.';
-        const val = Function('"use strict";return (' + expr + ')')();
-        if (!Number.isFinite(val)) return 'The answer is not a finite number.';
-        const order = /[*/]/.test(expr) && /[+-]/.test(expr) ? '\nDo the × and ÷ first, then + and −.' : '';
-        return `${expr} = ${Math.round(val * 1e9) / 1e9}${order}`;
-      } catch { return 'I could not read that sum. Use numbers, + − × ÷ and brackets.'; }
-    }
-    return 'Try a sum like 12 + 7 × 2, or an equation like 2x + 3 = 11.';
-  }
 
   // Grammar checker: simple rules, not a full checker.
   function grammar(text) {
@@ -156,11 +130,6 @@
       shell('Grammar checker', { steps: ['Paste or type your text.', 'Tap Check to see the problems and a corrected version.', 'This checks basic rules only. It is not a full grammar checker.'] }, `<textarea id="stText" rows="5" placeholder="Type or paste your text"></textarea><button type="button" id="stGo">Check</button><div id="stOut" class="tool-result"></div>`);
       $('stGo').onclick = () => { const t = $('stText').value; if (!t.trim()) { $('stOut').textContent = 'Type some text first.'; return; } const r = grammar(t); $('stOut').textContent = (r.issues.length ? 'Things to check:\n• ' + r.issues.join('\n• ') : 'No basic problems found.') + '\n\nCorrected text:\n' + r.fixed; };
     }
-    if (id === 'solver') {
-      shell('Maths solver', { steps: ['Type a sum such as 12 + 7 × 2 or an equation such as 2x + 3 = 11.', 'Tap Solve to see each step.'] }, `<input id="stQ" placeholder="e.g. 2x + 3 = 11 or 12 + 7 × 2"><button type="button" id="stGo">Solve</button><div id="stOut" class="tool-result"></div>`);
-      const go = () => { $('stOut').textContent = solve($('stQ').value.trim()); };
-      $('stGo').onclick = go; $('stQ').onkeydown = e => { if (e.key === 'Enter') go(); };
-    }
   }
   function bind(w) { w.querySelectorAll('.hub-row').forEach(() => { }); }
 
@@ -172,5 +141,5 @@
     grid.addEventListener('click', e => { const b = e.target.closest('[data-study-tool]'); if (b) render(b.dataset.studyTool); });
   }
   new MutationObserver(install).observe(document.body, { childList: true, subtree: true });
-  window.daxStudy = { solve, grammar };
+  window.daxStudy = { grammar };
 })();

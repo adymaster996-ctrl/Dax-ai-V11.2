@@ -1,14 +1,14 @@
-// Dax AI V10 service worker. Keep the app shell small and cache knowledge files
-// individually as the encyclopedia/dictionary are opened, avoiding one huge
-// addAll() operation that can fail on mobile browsers' cache quotas.
-const CACHE = 'dax-ai-v11-9-tutor-2026-12-10';
+// Dax AI V12 service worker. The A-Z encyclopedia packs are cached during install
+// so the offline knowledge base is ready without needing a first online lookup.
+const CACHE = 'dax-ai-v12-15-2026-12-23-fix1';
 const SHELL = [
   '/', '/styles.css', '/offline.js', '/offline-tools.js', '/extra-tools.js',
-  '/offline-hub.js', '/offline-language.js', '/packs/german.json',
-  '/offline-study.js', '/online-advanced.js', '/mini-arcade.js',
-  '/offline-live.js', '/thesaurus.json', '/formulas.json', '/app.js',
-  '/v9-features.js', '/v11-features.json', '/dax-self-awareness.json', '/v11-tools.js', '/tutor.js', '/ai-studio.js', '/image-creator.js', '/v114-features.js', '/file-editor.js', '/voice.js', '/manifest.webmanifest',
-  '/icons/icon-192.png', '/icons/icon-512.png', '/encyclopedia-extra.json'
+  '/offline-hub.js', '/offline-language.js', 
+  '/offline-study.js', '/online-advanced.js', '/mini-arcade.js', '/offline-live.js',
+'/thesaurus.json', '/formulas.json', '/app.js',
+  '/v9-features.js', '/v11-features.json', '/dax-self-awareness.json', '/v11-tools.js', '/tutor.js', '/language-teacher.js', '/ai-studio.js', '/image-creator.js', '/face-tracker.js', '/v114-features.js', '/file-editor.js', '/voice.js', '/manifest.webmanifest',
+  '/icons/dax-icon.svg', '/encyclopedia-extra.json', '/v12-standalone-tools.js','/v12-feature-hub.js','/v12-upgrade-pack.js','/v10-custom-theme.js','/chat-colours.js','/encyclopedia.json',
+  '/encyclopedia-a.json', '/encyclopedia-b.json', '/encyclopedia-c.json', '/encyclopedia-d.json', '/encyclopedia-e.json', '/encyclopedia-f.json', '/encyclopedia-g.json', '/encyclopedia-h.json', '/encyclopedia-i.json', '/encyclopedia-j.json', '/encyclopedia-k.json', '/encyclopedia-l.json', '/encyclopedia-m.json', '/encyclopedia-n.json', '/encyclopedia-o.json', '/encyclopedia-p.json', '/encyclopedia-q.json', '/encyclopedia-r.json', '/encyclopedia-s.json', '/encyclopedia-t.json', '/encyclopedia-u.json', '/encyclopedia-v.json', '/encyclopedia-w.json', '/encyclopedia-x.json', '/encyclopedia-y.json', '/encyclopedia-z.json'
 ];
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -25,7 +25,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => (key.startsWith('dax-ai-v9-') || key.startsWith('dax-ai-v10-') || key.startsWith('dax-ai-v11-')) && key !== CACHE).map(key => caches.delete(key)));
+    await Promise.all(keys.filter(key => (key.startsWith('dax-ai-v9-') || key.startsWith('dax-ai-v10-') || key.startsWith('dax-ai-v11-') || key.startsWith('dax-ai-v12-') || key.startsWith('dax-ai-v12-')) && key !== CACHE).map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });

@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#11131b">
-  <title>Dax AI V11</title>
+  <title>Dax AI V12</title>
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" type="image/png" href="/icons/icon-192.png">
-  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="/icons/dax-icon.svg">
+  <link rel="apple-touch-icon" href="/icons/dax-icon.svg">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Dax AI">
@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <button id="v11ToolsBtn" type="button" class="v11-launch">✨ V11 Tools</button>
+  <button id="v11ToolsBtn" type="button" class="v11-launch">✨ Legacy V11 Workflows</button>
   <div class="app-shell">
     <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
     <aside class="sidebar" id="sidebar">
@@ -38,6 +38,9 @@
         </div>
         <nav class="chat-list" id="chatList" aria-label="Saved chats"></nav>
       </div>
+      <button class="side-row" id="workflowToolsBtn" type="button"><span class="lbl">🧩 Workflow Tools</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="side-row" id="temporaryChatSideBtn" type="button"><span class="lbl">⏳ Temporary Chat</span></button>
+      <button class="side-row" id="privateChatSideBtn" type="button"><span class="lbl">🔒 Private Chat</span></button>
       <button class="side-row" id="offlineToolsBtn" type="button"><span class="lbl">🧰 Offline tools</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="sidebar-bottom">
         <button class="side-row offline-switch" id="offlineSwitch" type="button" role="switch" aria-checked="false" title="Turn on to use Dax without the internet or server">
@@ -49,7 +52,7 @@
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
           <span class="lbl">Settings</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
         </button>
-        <button class="side-row" id="saveAllBtn" type="button" title="Download all your chats and settings as a file">
+        <button class="side-row" id="saveAllBtn" type="button" title="Download all your chats and account as a file">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
           <span class="lbl">Save Data</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
         </button>
@@ -61,7 +64,7 @@
       <header class="topbar">
         <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
         <div><span class="eyebrow">YOUR PERSONAL AI WORKSPACE</span><h1>Chat, research and ideas in one place.</h1></div>
-        <div class="top-actions"><button class="beta-pill" id="aiStudioBtn" type="button">🤖 AI Studio</button><button class="beta-pill" id="imageCreatorBtn" type="button">🎨 Image Creator</button><button class="beta-pill" id="fileEditorBtn" type="button">🛠 File Editor</button><button class="beta-pill" id="daxFeaturesBtn" type="button" aria-haspopup="dialog">✦ New features</button></div>
+        <div class="top-actions"><button class="beta-pill" id="aiStudioBtn" type="button">🤖 AI Studio</button><button class="beta-pill" id="imageCreatorBtn" type="button">🎨 Image Creator</button><button class="beta-pill" id="faceTrackerBtn" type="button">🙂 Face Tracker</button><button class="beta-pill" id="fileEditorBtn" type="button">🛠 File Editor</button><button class="beta-pill" id="daxFeaturesBtn" type="button" aria-haspopup="dialog">✦ New features</button></div>
       </header>
 
       <section class="welcome" id="welcome">
@@ -72,6 +75,10 @@
           <button class="suggestion" data-prompt="Explain a difficult topic in simple terms."><svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span><strong>Learn something</strong><small>Make a hard topic easy</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           <button class="suggestion" data-prompt="Solve this maths problem step by step: "><svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5H6l7 7-7 7h12"/></svg><span><strong>Solve a maths problem</strong><small>Show working and check it</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           <button class="suggestion" data-prompt="Research this question and tell me what is known, what is uncertain, and what sources to check: "><svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span><strong>Research a question</strong><small>Compare useful perspectives</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="suggestions learning-launchers" aria-label="Learning tools">
+          <button class="suggestion" type="button" id="openPersonalTutor"><span aria-hidden="true">🎓</span><span><strong>Personal Tutor</strong><small>Learn school subjects and practical skills, online or offline</small></span></button>
+          <button class="suggestion" type="button" id="openLanguageTeacher"><span aria-hidden="true">🌍</span><span><strong>Language Teacher</strong><small>Practise languages with lessons and conversation</small></span></button>
         </div>
       </section>
 
@@ -94,7 +101,7 @@
             <button type="button" class="plus-item" role="menuitem" data-act="voice-type">🎙️ <span><strong>Voice typing</strong><small>Speak a message into the chat box</small></span></button>
             <button type="button" class="plus-item" role="menuitem" data-act="photo">🖼 <span><strong>Scan a photo</strong><small>Pick one from your gallery</small></span></button>
             <button type="button" class="plus-item" role="menuitem" data-act="camera">📸 <span><strong>Take a photo</strong><small>Use your camera</small></span></button>
-            <button type="button" class="plus-item" role="menuitem" data-act="file">📄 <span><strong>Attach a file</strong><small>PDF or text file</small></span></button>
+            <button type="button" class="plus-item" role="menuitem" data-act="file">📎 <span><strong>Attach a file or video</strong><small>Video, PDF or text file</small></span></button>
             <button type="button" class="plus-item" role="menuitem" data-act="coding">💻 <span><strong>Coding mode</strong><small>Write, debug and explain code</small></span></button>
             <button type="button" class="plus-item" role="menuitem" data-act="pinned-chats">📌 <span><strong>Pinned chats</strong><small>Your saved favourites</small></span></button>
             <button type="button" class="plus-item" role="menuitem" data-act="daily-knowledge">💡 <span><strong>Daily knowledge</strong><small>Show a saved fact</small></span></button>
@@ -125,6 +132,15 @@
       </section>
     </main>
   </div>
+<dialog id="workflowToolsDialog" class="settings-dialog">
+  <div class="settings-inner">
+    <div class="dialog-head"><div><span class="eyebrow">DAX AI · WORKSPACE</span><h2>Workflow Tools</h2></div><button class="close" type="button" id="closeWorkflowTools" aria-label="Close">×</button></div>
+    <p class="who">A dedicated home for Dax workflows. Choose a tool to load its guided workflow into the chat. AI-powered workflows need an internet connection; offline study shortcuts use locally available content.</p>
+    <input id="workflowToolsSearch" type="search" placeholder="Search workflow tools…" aria-label="Search workflow tools">
+    <div id="workflowToolsCount" class="who" aria-live="polite"></div>
+    <div id="workflowToolsGrid" class="feature-grid"></div>
+  </div>
+</dialog>
 <dialog id="fileEditorDialog" class="settings-dialog v10-dialog"><div class="settings-inner">
   <div class="dialog-head"><div><span class="eyebrow">DAX AI V11.4</span><h2>File Editor & Updater</h2></div><button class="close" type="button" data-close-dialog="fileEditorDialog" aria-label="Close">×</button></div>
   <p class="who">Open a text, code, JSON, HTML, CSS, JavaScript, Python, Markdown or CSV file, edit it, then download an updated copy. This edits a copy on your device; it does not silently change files on GitHub or Render.</p>
@@ -164,7 +180,7 @@
 
   <dialog id="daxFeaturesDialog" class="settings-dialog">
     <div class="settings-inner">
-      <div class="dialog-head"><div><span class="eyebrow">DAX AI V10</span><h2>New features</h2></div><button class="close" id="closeDaxFeatures" aria-label="Close">×</button></div>
+      <div class="dialog-head"><div><span class="eyebrow">DAX AI 2.0</span><h2>New features</h2></div><button class="close" id="closeDaxFeatures" aria-label="Close">×</button></div>
 
       <div class="settings-section">
         <div class="side-label">DAX AI V10 · CREATE</div>
@@ -326,30 +342,44 @@
       <label class="setting-label" for="playgroundCode">Your code</label>
       <textarea id="playgroundCode" rows="12" spellcheck="false" style="width:100%;font-family:monospace" placeholder="Write HTML, CSS and JavaScript here…"><!doctype html>
 <html><body><h1>Hello from Dax AI!</h1><button onclick="document.querySelector('h1').textContent='It works!'">Test button</button><dialog id="v11ToolsDialog" class="settings-dialog"><div class="settings-inner">
-<div class="dialog-head"><div><span class="eyebrow">DAX AI V11.9</span><h2>V11.9 Feature Studio</h2></div><button id="closeV11Tools" type="button" class="close" aria-label="Close">×</button></div>
-<p class="muted">Choose a workflow. It prepares a prompt in chat; review it before sending. Gemini-powered features require internet access and available API quota.</p>
-<input id="v11ToolSearch" type="search" placeholder="Search 600+ workflows…" aria-label="Search V11 features">
+<div class="dialog-head"><div><span class="eyebrow">DAX AI V12.2</span><h2>Feature Catalogue</h2></div><button id="closeV11Tools" type="button" class="close" aria-label="Close">×</button></div>
+<p class="muted">This is the older prompt-based catalogue. Choose a workflow. It prepares a prompt in chat; review it before sending.</p>
+<input id="v11ToolSearch" type="search" placeholder="Search legacy workflows…" aria-label="Search V11 features">
 <div id="v11ToolsGrid" class="v11-tools-grid"></div></div></dialog>
 <script src="/v11-tools.js"></script>
-<script src="/tutor.js"></script>
+
 </body></html></textarea>
       <div class="actions"><button class="settings-btn" id="runPlayground">▶ Run code</button><button class="settings-btn" id="copyPlayground">Copy code</button><button class="settings-btn" id="askDaxPlayground">Ask Dax to write code</button></div>
       <iframe id="playgroundPreview" title="Code preview" sandbox="allow-scripts" referrerpolicy="no-referrer" style="width:100%;height:230px;background:white;border:1px solid var(--line);border-radius:12px"></iframe>
     </div>
   </dialog>
 
-  <dialog id="settingsDialog" class="settings-dialog">
+  
+<dialog id="faceTrackerDialog" class="settings-dialog">
+  <div class="settings-inner">
+    <div class="dialog-head"><div><span class="eyebrow">DAX AI · PRIVATE VIDEO TOOL</span><h2>Face Tracker</h2></div><button class="close" type="button" data-close-dialog="faceTrackerDialog" aria-label="Close">×</button></div>
+    <p class="who">Tracks face positions while the video plays. It does not identify people. Tracking runs in this browser. You can also send the clip to Dax AI for a summary or questions about a particular time.</p>
+    <label class="file-label">Choose a video<input id="faceTrackerInput" type="file" accept="video/*"></label>
+    <div class="face-stage" id="faceStage"><video id="faceVideo" controls playsinline></video><canvas id="faceCanvas"></canvas></div>
+    <div class="actions"><button class="settings-btn" id="faceTrackStart" type="button" disabled>▶ Start tracking</button><button class="settings-btn" id="faceTrackStop" type="button" disabled>Stop</button></div>
+    <label class="file-label">Ask about the video <input id="videoQuestion" type="text" maxlength="500" placeholder="e.g. Describe what happens from 00:12 to 00:25"></label>
+    <div class="actions"><button class="settings-btn" id="videoSummaryToChat" type="button" disabled>📝 Summarize in Dax chat</button><button class="settings-btn" id="videoAskToChat" type="button" disabled>💬 Ask Dax</button><button class="settings-btn" id="videoFaceDescribeToChat" type="button" disabled>🙂 Describe visible faces</button></div>
+    <p id="faceTrackerStatus" class="muted" role="status">Choose a video to begin.</p>
+  </div>
+</dialog>
+
+<dialog id="settingsDialog" class="settings-dialog">
     <div class="settings-inner">
       <div class="dialog-head"><div><span class="eyebrow">DAX AI</span><h2>Settings</h2></div><button class="close" id="closeSettings" aria-label="Close settings">×</button></div>
       <div class="settings-section">
-        <div class="side-label">LOCAL SESSION</div>
+        <div class="side-label">DEVICE</div>
         <small id="whoText" class="who"></small>
         <small id="whoEmail" class="who"></small>
       </div>
       
       <div class="settings-section">
         <div class="side-label">YOUR DATA</div>
-        <small class="who">Your chats, preferences and saved memories are stored on this device. Save a backup file to move them to another device.</small>
+        <small class="who">Your conversations are saved on this device and can sync to this browser profile when the server is available. Export a backup to move them to another device.</small>
         <button class="settings-btn" id="backupSave" title="Download all your chats as a file">💾 Save all my data</button>
         <button class="settings-btn" id="backupLoad" title="Load chats from a backup file">⬆ Load saved data</button>
         <input type="file" id="backupFile" accept="application/json,.json" hidden>
@@ -421,7 +451,7 @@
         <div class="side-label">MORE</div>
         <button class="settings-btn install-btn" id="installBtn" hidden>⬇ Install app</button>
         <button class="settings-btn" id="setupBtn">❓ Setup guide</button>
-        
+        <button class="settings-btn danger" id="logoutBtn">Clear this device's chat history</button>
       </div>
       <small class="settings-foot">Dax AI V10 · Online + Offline</small>
     </div>
@@ -461,28 +491,34 @@
     <button class="primary" id="gotIt">Got it</button>
   </dialog>
   <script>document.getElementById('closeDaxOnlineTool')?.addEventListener('click',()=>document.getElementById('daxOnlineToolDialog')?.close());</script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="/offline.js"></script>
   <script src="/offline-tools.js"></script>
   <script src="/extra-tools.js"></script>
   <script src="/offline-hub.js"></script>
   <script src="/offline-language.js"></script>
   <script src="/offline-study.js"></script>
+  <script src="/tutor.js"></script>
+  <script src="/language-teacher.js"></script>
   <script src="/online-advanced.js"></script>
   <script src="/mini-arcade.js"></script>
   <script src="/offline-live.js"></script>
   <script src="/v9-features.js"></script>
   <script src="/ai-studio.js"></script>
-  <script src="/image-creator.js"></script>
+  <script src="/image-creator.js"></script><script src="/face-tracker.js"></script>
   <script src="/v114-features.js"></script>
   <script src="/file-editor.js"></script>
   <script src="/app.js"></script>
   <script src="/v10-custom-theme.js"></script>
   <script src="/chat-colours.js"></script>
   <script src="/voice.js"></script>
+
+<script src="/v12-feature-hub.js"></script>
+<script src="/v12-upgrade-pack.js"></script>
 <dialog id="v11ToolsDialog" class="settings-dialog"><div class="settings-inner">
-<div class="dialog-head"><div><span class="eyebrow">DAX AI V11.9</span><h2>V11.9 Feature Studio</h2></div><button id="closeV11Tools" type="button" class="close" aria-label="Close">×</button></div>
-<p class="muted">Choose a workflow. It prepares a prompt in chat; review it before sending. Gemini-powered features require internet access and available API quota.</p>
-<input id="v11ToolSearch" type="search" placeholder="Search 600+ workflows…" aria-label="Search V11 features">
+<div class="dialog-head"><div><span class="eyebrow">DAX AI V12</span><h2>Legacy V11 Workflow Catalogue</h2></div><button id="closeV11Tools" type="button" class="close" aria-label="Close">×</button></div>
+<p class="muted">This is the older prompt-based catalogue. For the new independent utilities, open the feature hub.</p>
+<input id="v11ToolSearch" type="search" placeholder="Search legacy workflows…" aria-label="Search V11 features">
 <div id="v11ToolsGrid" class="v11-tools-grid"></div></div></dialog>
 
 </body>

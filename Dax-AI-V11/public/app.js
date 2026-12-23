@@ -5,9 +5,9 @@ const welcome = $("welcome"), sendBtn = $("sendBtn"), dialog = $("setupDialog");
 let me = { type: "user", remaining: null, unlimited: true };
 let netOnline = navigator.onLine;   // real connection state (wifi AND server reachable); see "Connection detection" below
 let forceOffline = false; try { forceOffline = localStorage.getItem("dax_force_offline") === "1"; } catch {}   // manual Offline mode switch
-const isOnline = () => !forceOffline && netOnline && navigator.onLine;
-window.daxIsOnline = () => isOnline();   // lets other scripts (Offline Live) check the Offline mode switch
-let chats = [];               // [{id, title, updated}]
+// Device internet state is separate from Dax server availability.
+const isOnline = () => !forceOffline && navigator.onLine;
+window.daxIsOnline = () => isOnline(); let chats = [];               // [{id, title, updated}]
 let current = newChat();      // {id, title, messages:[{role, content}], updated}
 
 function rid() { return Array.from(crypto.getRandomValues(new Uint8Array(9)), b => b.toString(16).padStart(2, "0")).join(""); }
@@ -102,9 +102,16 @@ async function togglePin(id) {
   await refreshList();
 }
 async function loadChat(id) { window.daxTemporaryChat = false; return lsAll().find(c => c.id === id) || null; }
+const privateChatKey = () => "dax_private_chat_v1:" + (me.type === "guest" ? "guest" : (me.email || "user"));
 async function saveChat(chat, opts = {}) {
   if (window.daxTemporaryChat) return;
   if (opts.touch !== false) chat.updated = Date.now();
+  if (window.daxPrivateChat) {
+    // Private mode uses a separate on-device store and never appears in normal Chat History.
+    try { localStorage.setItem(privateChatKey(), JSON.stringify(chat)); }
+    catch { toast("Private chat could not be saved: device storage is full."); }
+    return;
+  }
   const all = lsAll().filter(c => c.id !== chat.id);
   all.unshift(chat); lsSave(all);
 }
@@ -284,13 +291,55 @@ function renderRich(host, text) {
   while ((m = re.exec(text))) {
     if (m.index > last) host.appendChild(document.createTextNode(text.slice(last, m.index)));
     const code = m[2].replace(/\n$/, "");
-    const box = el("div", "code-block");
-    const head = el("div", "code-head"); head.appendChild(el("span", "code-lang", m[1] || "code"));
-    const btn = el("button", "code-copy", "Copy"); btn.type = "button";
-    btn.addEventListener("click", async () => { await copyText(code); btn.textContent = "Copied"; setTimeout(() => { btn.textContent = "Copy"; }, 1400); });
-    head.appendChild(btn);
-    const pre = el("pre"); pre.appendChild(el("code", null, code));
-    box.append(head, pre); host.appendChild(box);
+    if ((m[1] || "").toLowerCase() === "dax-chart") {
+      try {
+        const spec = JSON.parse(code);
+        const allowed = new Set(["bar", "line", "pie", "doughnut"]);
+        if (!allowed.has(spec.type) || !Array.isArray(spec.labels) || !Array.isArray(spec.datasets) || !spec.datasets.length) throw new Error("Invalid chart data");
+        const labels = spec.labels.slice(0, 40).map(x => String(x).slice(0, 80));
+        const datasets = spec.datasets.slice(0, 5).map(ds => ({
+          label: String(ds.label || "Value").slice(0, 80),
+          data: Array.isArray(ds.data) ? ds.data.slice(0, labels.length).map(Number) : [],
+          borderWidth: 2,
+          tension: 0.25
+        }));
+        if (datasets.some(ds => ds.data.length !== labels.length || ds.data.some(v => !Number.isFinite(v)))) throw new Error("Chart values do not match labels");
+        const card = el("section", "dax-chart-card");
+        card.appendChild(el("h3", "dax-chart-title", String(spec.title || "Dax data chart").slice(0, 120)));
+        const canvasWrap = el("div", "dax-chart-canvas");
+        const canvas = document.createElement("canvas");
+        canvas.setAttribute("role", "img");
+        canvas.setAttribute("aria-label", String(spec.title || "Data chart"));
+        canvasWrap.appendChild(canvas); card.appendChild(canvasWrap);
+        const table = el("table", "dax-chart-table");
+        const head = document.createElement("tr");
+        ["Category", ...datasets.map(ds => ds.label)].forEach(label => { const th = document.createElement("th"); th.textContent = label; head.appendChild(th); });
+        const thead = document.createElement("thead"); thead.appendChild(head); table.appendChild(thead);
+        const tbody = document.createElement("tbody");
+        labels.forEach((label, i) => { const tr = document.createElement("tr"); const th = document.createElement("th"); th.textContent = label; tr.appendChild(th); datasets.forEach(ds => { const td = document.createElement("td"); td.textContent = String(ds.data[i]); tr.appendChild(td); }); tbody.appendChild(tr); });
+        table.appendChild(tbody); card.appendChild(table);
+        if (typeof window.Chart === "function") {
+          const pie = spec.type === "pie" || spec.type === "doughnut";
+          new window.Chart(canvas, { type: spec.type, data: { labels, datasets: datasets.map(ds => ({ ...ds, ...(pie ? {} : {}) })) }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: "bottom" }, title: { display: false } }, scales: pie ? {} : { y: { beginAtZero: true } } } });
+          table.hidden = true;
+        } else {
+          card.appendChild(el("p", "dax-chart-note", "Chart library unavailable; showing the data table instead."));
+        }
+        host.appendChild(card);
+      } catch {
+        const box = el("div", "code-block");
+        box.appendChild(el("div", "code-head", "Chart data"));
+        const pre = el("pre"); pre.appendChild(el("code", null, code)); box.appendChild(pre); host.appendChild(box);
+      }
+    } else {
+      const box = el("div", "code-block");
+      const head = el("div", "code-head"); head.appendChild(el("span", "code-lang", m[1] || "code"));
+      const btn = el("button", "code-copy", "Copy"); btn.type = "button";
+      btn.addEventListener("click", async () => { await copyText(code); btn.textContent = "Copied"; setTimeout(() => { btn.textContent = "Copy"; }, 1400); });
+      head.appendChild(btn);
+      const pre = el("pre"); pre.appendChild(el("code", null, code));
+      box.append(head, pre); host.appendChild(box);
+    }
     last = re.lastIndex;
   }
   if (last < text.length) host.appendChild(document.createTextNode(text.slice(last)));
@@ -303,7 +352,7 @@ function appendAnswer(turn, m) {
     const marker = "\n\nSources checked:\n";
     const at = m.content.indexOf(marker);
     if (at >= 0) {
-      content.appendChild(document.createTextNode(m.content.slice(0, at)));
+      renderRich(content, m.content.slice(0, at));
       const sourceBox = el("div", "research-sources");
       sourceBox.appendChild(el("strong", "research-sources-title", "Sources checked"));
       m.content.slice(at + marker.length).split("\n").forEach(line => {
@@ -351,27 +400,26 @@ async function openChat(id) {
 
 // ---------- Who / limits ----------
 function renderWho() {
-  $("whoText").textContent = "No account required · Unlimited Dax messages";
-  $("whoEmail").textContent = "";
+  const prefix = "";
+  $("whoText").textContent = `${prefix}Unlimited Dax messages`;
+  $("logoutBtn").textContent = "Clear this device's chat history";
+  $("whoEmail").textContent = "No account required · chats stay in this browser profile";
+}
+// Keep a scrambled copy of the account on this device so it can be restored if the server forgets it.
+async function rememberAccount() {
+  if (me.type !== "user" || !me.email || !isOnline()) return;
+  try { const r = await fetch("/api/account-record"); if (r.ok) lsSet("dax_account:" + me.email, await r.json()); } catch {}
 }
 async function loadMe() {
-  try {
-    if (forceOffline) throw new Error("offline mode");
-    const r = await fetch("/api/me");
-    if (!r.ok) throw new Error("session unavailable");
-    me = await r.json();
-  } catch {
-    me = { type: "guest", email: null, remaining: null, unlimited: true };
-  }
-  renderWho();
-  lsSet(ME_CACHE, me);
+  me = { type: "guest", remaining: null, unlimited: true, email: null };
+  try { if (!forceOffline) { const r = await fetch("/api/me"); if (r.ok) me = await r.json(); } } catch {}
+  me.email = null; me.type = "guest"; renderWho(); lsSet(ME_CACHE, me);
 }
 
 async function checkHealth() {
   try {
     if (forceOffline) throw new Error("offline mode");
     const r = await fetch("/api/health");
-    
     const d = await r.json();
     const ready = Boolean(d.configured?.gemini);
     ["gemini"].forEach(key => { const e = $("dot-" + key); if (e) e.classList.toggle("ready", Boolean(d.configured?.[key])); });
@@ -454,6 +502,20 @@ $("fileInput").addEventListener("change", async e => {
 });
 $("fileRemove").addEventListener("click", () => setFile(null));
 
+// Receive a video from the Face Tracker panel and prepare it for Gemini chat.
+document.addEventListener("dax:send-video-to-chat", async event => {
+  const detail = event.detail || {};
+  if (!detail.file) return;
+  try {
+    const prepared = await prepareFile(detail.file);
+    setFile(prepared);
+    if (detail.prompt) input.value = detail.prompt;
+    input.focus();
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    toast("Video attached. Review your question, then press Send.");
+  } catch (err) { alert(err.message || "Couldn't attach that video."); }
+});
+
 // Browser speech recognition for dictating directly into the message box.
 function startVoiceTyping() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -497,7 +559,12 @@ function restoreDraft(raw, photo, file) {
   input.dispatchEvent(new Event("input")); setPhoto(photo); setFile(file);
 }
 async function offlineTurn(turn, text, photo, file, uid = rid(), aid = rid()) {
-  const reply = { id: aid, role: "assistant", content: window.daxOfflineReply(text, Boolean(photo || file), current.messages), warning: "Offline mode · using Dax’s built-in replies and tools." };
+  let encyclopediaAnswer = null;
+  if (!photo && !file && (/^(?:what is|what are|who is|where is|when was|define|explain|tell me about|what happened to)\s+/i.test(text.trim()) || /^what about (?:its|their|the) (?:history|background|characteristics|examples|definition)\??$/i.test(text.trim()))) {
+    const topic = text.trim().replace(/^(?:what is|what are|who is|where is|when was|define|explain|tell me about|what happened to)\s+/i, "").replace(/[?.!]+$/, "");
+    encyclopediaAnswer = await window.daxFindEncyclopediaTopic?.(topic);
+  }
+  const reply = { id: aid, role: "assistant", content: encyclopediaAnswer || window.daxOfflineReply(text, Boolean(photo || file), current.messages), warning: "Offline mode · using Dax’s built-in replies, saved chats and encyclopedia." };
   appendAnswer(turn, reply);
   current.messages.push({ id: uid, role: "user", content: text, ...(photo ? { image: photo.thumb } : {}), ...(file ? { fileName: file.name } : {}) }, reply);
   if (photo || file) attachCache.set(uid, { photo, file });
@@ -540,7 +607,7 @@ async function sendMessage(raw, photo, file) {
     appendAnswer(turn, reply);
     current.messages.push({ id: uid, role: "user", content: text }, reply);
     addEditButton(turn, uid);
-    if (current.title === "New chat") current.title = text.replace(/\\s+/g, " ").slice(0, 40);
+    if (current.title === "New chat") current.title = text.replace(/\s+/g, " ").slice(0, 40);
     await saveChatSafe(current);
     try { await refreshList(); } catch {}
     scrollEnd();
@@ -557,7 +624,6 @@ async function sendMessage(raw, photo, file) {
   let sent = false;
   try {
     const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal, body: chatBody(text, historyBefore, photo, file) });
-    
     if (response.status >= 502 && response.status <= 504) throw new TypeError("Server unavailable");   // server asleep or restarting
     const data = await response.json();
     loading.remove();
@@ -584,8 +650,7 @@ async function sendMessage(raw, photo, file) {
       turn.remove(); restoreDraft(raw, photo, file);
       welcome.hidden = current.messages.length > 0;
       toast("Stopped.");
-    } else if (!isOnline() || (e instanceof TypeError && !sent)) {
-      setNet(false);   // the server can't be reached: switch to offline mode automatically
+    } else if (forceOffline || !navigator.onLine) {
       sent = await offlineTurn(turn, text, photo, file, uid, aid);
     } else {
       appendAnswer(turn, { content: `Couldn't reach the app server. Make sure it is running, then try again. ${e.message}`, error: true });
@@ -716,7 +781,6 @@ async function regenerate(i, instruction = "") {
   const history = current.messages.slice(0, i - 1).slice(-10).map(x => ({ role: x.role, content: x.content }));
   try {
     const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal, body: chatBody(u.content + (instruction ? "\n\nRewrite instruction: " + instruction : ""), history, att.photo, att.file) });
-    
     const data = await response.json();
     if (response.ok && data.combined) {
       current.messages[i] = { id: a.id, role: "assistant", content: data.combined, warning: data.synthesisWarning || undefined };
@@ -814,7 +878,7 @@ form.addEventListener("submit", async e => {
   const message = input.value.trim(), photo = pendingPhoto, file = pendingFile;
   if ((!message && !photo && !file) || busy) return;
   input.value = ""; input.style.height = "auto"; setPhoto(null); setFile(null);
-  await sendMessage(message || (file ? FILE_DEFAULT : PHOTO_DEFAULT), photo, file);
+  await sendMessage(message || (file ? (String(file.mimeType || "").startsWith("video/") ? "Summarize this video. Describe the main events in order and include timestamps where possible." : FILE_DEFAULT) : PHOTO_DEFAULT), photo, file);
 });
 input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 180) + "px"; });
 input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !/Mobi|Android/i.test(navigator.userAgent)) { e.preventDefault(); form.requestSubmit(); } });
@@ -941,6 +1005,7 @@ $("setupBtn").addEventListener("click", () => { settingsDialog.close(); dialog.s
 $("closeDialog").addEventListener("click", () => dialog.close());
 $("gotIt").addEventListener("click", () => dialog.close());
 $("newChat").addEventListener("click", () => {
+  window.daxTemporaryChat = false; window.daxPrivateChat = false;
   current = newChat(); renderConversation(); input.value = "";
   if ($("style").value === "coding") toast("Coding mode is still on.");
   closeSidebar();
@@ -959,7 +1024,7 @@ function setHistory(open) {
   $("historyToggle").setAttribute("aria-expanded", String(open));
   $("historyToggle").classList.toggle("open", open);
 }
-$("historyToggle").addEventListener("click", () => setHistory($("historyPanel").hidden));
+$("historyToggle").addEventListener("click", () => { window.daxTemporaryChat=false; window.daxPrivateChat=false; setHistory($("historyPanel").hidden); });
 $("chatSearch").addEventListener("input", e => { chatQuery = e.target.value; renderList(); });
 $("folderFilter")?.addEventListener("change", e => { folderQuery = e.target.value; renderList(); });
 function setPinFilter(on) { pinnedOnly = on; $("pinFilter").setAttribute("aria-pressed", String(on)); renderList(); }
@@ -970,9 +1035,12 @@ function openHistory({ search = false, pinned = false } = {}) {
 }
 $("sidebarBackdrop").addEventListener("click", closeSidebar);
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeSidebar(); });
-$("logoutBtn")?.addEventListener("click", async () => {
-  await fetch("/api/logout", { method: "POST" }).catch(() => {});
-  location.reload();
+$("logoutBtn").addEventListener("click", async () => {
+  if (!confirm("Clear all chats saved in this browser? Export a backup first if you want to keep them.")) return;
+  chats = []; lsSave([]); current = newChat();
+  try { localStorage.removeItem(privateChatKey()); } catch {}
+  renderConversation(); await refreshList();
+  toast("This browser's saved chats were cleared.");
 });
 
 // ---------- Welcome message (once per browser session) ----------
@@ -1035,7 +1103,7 @@ function setNet(v) {
   netOnline = v; paintNet();
   if (!changed) return;
   if (forceOffline) return;
-  if (v) { toast("Back online."); checkHealth(); loadMe(); }
+  if (v) { toast("Back online."); checkHealth(); loadMe().then(rememberAccount); }
   else { if ($("statusTitle")) $("statusTitle").textContent = navigator.onLine ? "Can't reach Dax's server" : "You're offline"; if ($("statusText")) $("statusText").textContent = "Basic replies still work"; toast("You're offline. Dax's basic offline tools still work."); }
 }
 async function hasInternet() {
@@ -1068,12 +1136,12 @@ $("offlineSwitch").addEventListener("click", async () => {
   try { localStorage.setItem("dax_force_offline", forceOffline ? "1" : "0"); } catch {}
   paintNet();
   if (forceOffline) { if ($("statusTitle")) $("statusTitle").textContent = "Offline mode is on"; if ($("statusText")) $("statusText").textContent = "Basic replies still work"; toast("Offline mode on. Dax uses only its built-in offline tools."); }
-  else { toast("Offline mode off. Going online…"); netOnline = navigator.onLine; probing = false; paintNet(); await probeConnection(); paintNet(); if (isOnline()) { checkHealth(); loadMe(); } }
+  else { toast("Offline mode off. Going online…"); netOnline = navigator.onLine; probing = false; paintNet(); await probeConnection(); paintNet(); if (isOnline()) { checkHealth(); loadMe().then(rememberAccount); } }
 });
 paintNet();
 
 // ---------- Start ----------
-(async () => { const probe = probeConnection(); checkHealth(); await loadMe(); await probe; paintNet(); await refreshList(); renderConversation(); renderTimetable(); showWelcome(); })();
+(async () => { const probe = probeConnection(); checkHealth(); await loadMe(); await probe; paintNet(); rememberAccount(); await refreshList(); renderConversation(); renderTimetable(); showWelcome(); })();
 
 
 // ---------- Dax AI V9 feature pack ----------
@@ -1158,7 +1226,7 @@ document.querySelectorAll("[data-dax-prompt]").forEach(btn=>btn.addEventListener
   toast(btn.textContent.trim()+" ready. Enter your topic in the chat.");
 }));
 $("temporaryChatBtn")?.addEventListener("click",()=>{
-  window.daxTemporaryChat=true; current=newChat(); chats=[]; conversation.innerHTML=""; welcome.hidden=false;
+  window.daxTemporaryChat=true; window.daxPrivateChat=false; current=newChat(); chats=[]; conversation.innerHTML=""; welcome.hidden=false;
   $("temporaryChatStatus").textContent="Temporary chat is ON. Messages in this chat won't be added to history.";
   featureDialog.close(); toast("Temporary chat started. This chat won't be saved to history.");
 });
@@ -1168,6 +1236,53 @@ $("conversationSummaryBtn")?.addEventListener("click",()=>{
   window.daxFeaturePrefix="CONVERSATION SUMMARY: Summarise the conversation below. Include key points, decisions, unanswered questions and next steps.\\n\\n";
   featureDialog.close(); input.value=transcript; form.requestSubmit();
 });
+// Dedicated Workflow Tools hub: gather every existing workflow shortcut into one searchable catalogue.
+(() => {
+  const dlg=$("workflowToolsDialog"), grid=$("workflowToolsGrid"), search=$("workflowToolsSearch"), count=$("workflowToolsCount");
+  if(!dlg||!grid||!search) return;
+  const selectors='[data-dax-prompt],[data-v9-prompt],[data-v114-tool]';
+  let v11Items=[];
+  fetch('/v11-features.json').then(r=>r.ok?r.json():[]).then(v=>{v11Items=Array.isArray(v)?v:[];if(dlg.open)render();}).catch(()=>{});
+  function sources(){ return [...document.querySelectorAll(selectors)].filter(b=>!b.closest("#workflowToolsDialog")); }
+  function render(){
+    const q=search.value.trim().toLowerCase();
+    const items=sources().map(source=>({label:source.textContent.trim(),run:()=>source.click(),search:(source.textContent+" "+(source.dataset.daxPrompt||"")+" "+(source.dataset.v9Prompt||"")).toLowerCase()}));
+    v11Items.forEach(item=>items.push({label:"✨ "+item.name,search:(item.name+" "+(item.category||"")).toLowerCase(),run:()=>{input.value=item.prompt+'\n\nMy request: ';input.focus();input.dispatchEvent(new Event('input',{bubbles:true}));}}));
+    items.push({label:"🎓 Smart Tutor",search:"smart tutor learning skill course",run:()=>window.daxTutor?.open?.()});
+    const seen=new Set(), matches=items.filter(x=>{const k=x.label.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();if(seen.has(k))return false;seen.add(k);return !q||x.search.includes(q);});
+    count.textContent=`${matches.length} workflow tools available`; grid.replaceChildren();
+    matches.forEach(item=>{ const b=document.createElement("button"); b.type="button"; b.className="settings-btn workflow-tool-item"; b.textContent=item.label; b.addEventListener("click",()=>{item.run();dlg.close();}); grid.appendChild(b); });
+    if(!matches.length) grid.append(Object.assign(document.createElement("p"),{className:"who",textContent:"No matching workflows found."}));
+  }
+  $("workflowToolsBtn")?.addEventListener("click",()=>{search.value="";render();dlg.showModal();closeSidebar();});
+  $("closeWorkflowTools")?.addEventListener("click",()=>dlg.close()); search.addEventListener("input",render);
+})();
+
+// Temporary Chat is discarded; Private Chat is separately stored on this device and excluded from normal history.
+window.daxPrivateChat = false;
+function startTemporaryChat(){
+  window.daxTemporaryChat=true; window.daxPrivateChat=false; current=newChat(); chats=[]; conversation.replaceChildren(); welcome.hidden=false; input.value="";
+  $("temporaryChatStatus").textContent="Temporary chat is ON. This conversation is not saved.";
+  toast("Temporary chat started. It will not be saved."); closeSidebar();
+}
+async function privatePinHash(pin,salt){
+  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:150000,hash:"SHA-256"},key,256);
+  return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,"0")).join("");
+}
+function privatePinDialog(){let d=$("privatePinDialog");if(d)return d;d=document.createElement("dialog");d.id="privatePinDialog";d.className="settings-dialog";d.innerHTML='<div class="settings-inner"><div class="dialog-head"><h2 id="privatePinTitle">Unlock Private Chat</h2><button class="close" id="privatePinClose" type="button">×</button></div><p id="privatePinHelp"></p><label>Four-digit PIN<input id="privatePinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><label id="privatePinConfirmWrap">Confirm PIN<input id="privatePinConfirm" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><p id="privatePinError" role="alert"></p><button class="primary" id="privatePinSubmit" type="button">Unlock</button><p class="tool-help-note">Your PIN itself is not stored. This is an app privacy lock, not full encryption against someone with access to your device or browser storage.</p></div>';document.body.append(d);$("privatePinClose").onclick=()=>d.close();["privatePinInput","privatePinConfirm"].forEach(id=>$(id).addEventListener("input",e=>e.target.value=e.target.value.replace(/\D/g,"").slice(0,4)));return d;}
+async function startPrivateChat(){
+  closeSidebar();const d=privatePinDialog(),key=privateChatKey()+":pin",stored=lsGet(key,null),first=!stored;
+  $("privatePinTitle").textContent=first?"Create Private Chat PIN":"Unlock Private Chat";$("privatePinHelp").textContent=first?"Set a four-digit PIN. You will need it each time you open this chat.":"Enter your four-digit PIN.";$("privatePinConfirmWrap").hidden=!first;$("privatePinSubmit").textContent=first?"Create PIN & Open":"Unlock";$("privatePinInput").value="";$("privatePinConfirm").value="";$("privatePinError").textContent="";
+  $("privatePinSubmit").onclick=async()=>{const pin=$("privatePinInput").value,confirm=$("privatePinConfirm").value;if(!/^\d{4}$/.test(pin)){$("privatePinError").textContent="Enter exactly four digits.";return;}try{if(first){if(pin!==confirm){$("privatePinError").textContent="PINs do not match.";return;}const salt=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");lsSet(key,{salt,hash:await privatePinHash(pin,salt)});}else if(await privatePinHash(pin,stored.salt)!==stored.hash){$("privatePinError").textContent="Incorrect PIN.";$("privatePinInput").value="";return;}d.close();window.daxTemporaryChat=false;window.daxPrivateChat=true;let saved=null;try{saved=JSON.parse(localStorage.getItem(privateChatKey())||"null");}catch{}current=saved&&Array.isArray(saved.messages)?saved:newChat();chats=[];renderConversation();input.value="";welcome.hidden=current.messages.length>0;$("temporaryChatStatus").textContent="Private Chat unlocked. Lock it before leaving your device. Online messages still go to the configured AI service.";toast("Private Chat unlocked.");}catch(e){$("privatePinError").textContent="PIN security needs a secure HTTPS connection and a supported browser.";}};d.showModal();setTimeout(()=>$("privatePinInput").focus(),40);
+}
+function lockPrivateChat(){if(!window.daxPrivateChat)return;window.daxPrivateChat=false;current=newChat();chats=[];conversation.replaceChildren();welcome.hidden=false;input.value="";$("temporaryChatStatus").textContent="Private Chat is locked.";toast("Private Chat locked.");}
+
+$("temporaryChatSideBtn")?.addEventListener("click",startTemporaryChat);
+$("privateChatSideBtn")?.addEventListener("click",startPrivateChat);
+$("lockPrivateChatBtn")?.addEventListener("click",lockPrivateChat);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)lockPrivateChat();});
+
 // Feedback reactions: use the existing thumbs up/down plus a helpful/unclear quick reaction on assistant messages.
 document.addEventListener("click",e=>{
   const answer=e.target.closest(".answer-content");

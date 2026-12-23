@@ -14,6 +14,14 @@
     ['Fix weak spots', 'Quiz me with 5 mixed questions or tasks on everything so far, find my weak spots, then re-teach those parts in a different way.'],
     ['Show-off and next steps', 'Have me complete a final mini-challenge, give honest feedback, then give me a 30-day practice plan, the best free resources, and the habits that make progress fastest.']
   ];
+  const OFFLINE_LESSONS = [
+    {keys:['pancake'],title:'Make pancakes',safety:'Ask an adult to help with the hot pan.',steps:['Gather flour, an egg, milk, a pinch of salt, a bowl and whisk.','Wash hands. Mix flour and salt, add egg, then whisk in milk gradually until smooth.','With adult help, warm a lightly greased pan over medium heat. Pour in a little batter.','Cook until bubbles appear and edges set. With adult help, flip and cook until golden.','Serve, turn off the stove, let the pan cool and clean up.'],quiz:'Why should an adult help with the hot pan?'},
+    {keys:['fruit salad','salad'],title:'Make fruit salad',safety:'Use a clean board. Ask an adult to help with knives.',steps:['Choose 2–4 fruits such as banana, apple, orange or papaya.','Wash hands and wash fruit. Prepare a clean bowl and board.','With supervision, peel or cut fruit into bite-sized pieces; remove seeds and stones.','Mix gently in the bowl. Add a little lemon or lime juice if desired.','Cover and refrigerate leftovers promptly.'],quiz:'Why do we wash fruit and hands first?'},
+    {keys:['fried rice','rice'],title:'Make vegetable fried rice',safety:'Use rice cooled quickly and stored in the fridge. Reheat until steaming hot.',steps:['Prepare safely stored cold rice, vegetables and a little oil.','Wash hands. With adult supervision, heat oil in a pan and cook vegetables until tender.','Add cold rice, break up clumps and stir often.','Reheat until steaming hot throughout. Cook any egg fully.','Serve immediately and refrigerate leftovers quickly.'],quiz:'Why should cooked rice be cooled quickly and refrigerated?'},
+    {keys:['shoelace','shoelaces','tie shoes'],title:'Tie shoelaces',safety:'Sit down and keep laces out of walkways.',steps:['Hold one lace end in each hand.','Cross right over left, tuck underneath and pull gently.','Make a loop with one lace.','Wrap the other lace around it and push a folded section through the opening.','Pull both loops evenly to tighten the bow.'],quiz:'What are the two loops often called?'},
+    {keys:['knot','tie knots','square knot','reef knot'],title:'Tie a square (reef) knot',safety:'Practise with soft rope on the ground. Never use this knot for climbing, rescue or lifting people.',steps:['Hold one rope end in each hand.','Cross right over left and pass it underneath. Pull gently.','Cross left over right and pass it underneath. Pull both ends evenly.','Check that it lies neatly and symmetrically. If twisted, untie and retry.','Remember: right over left, then left over right.'],quiz:'After right over left, which end goes over second?'}
+  ];
+  const findOfflineLesson = skill => { const q=String(skill||'').toLowerCase(); return OFFLINE_LESSONS.find(x=>x.keys.some(k=>q.includes(k)))||null; };
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } };
   const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
   let state = load(), timer = null, left = 0;
@@ -68,13 +76,15 @@ Be a patient tutor: short explanations, one step at a time, ask me to try things
     <p><button type="button" class="settings-btn" data-act="reset">New skill</button></p>`;
   }
 
+  function renderOfflineLesson(lesson){const n=state.offlineStep||0;$('tutorBody').innerHTML=`<h3>${esc(lesson.title)}</h3><p><b>Safety:</b> ${esc(lesson.safety)}</p><div class="tool-result"><b>Step ${n+1} of ${lesson.steps.length}</b><p>${esc(lesson.steps[n])}</p></div><p><button class="settings-btn" data-act="offline-prev" ${n===0?'disabled':''}>Previous</button> <button class="settings-btn" data-act="offline-next" ${n===lesson.steps.length-1?'disabled':''}>Next</button></p><p><button class="settings-btn" data-act="offline-quiz">Ask a question</button> <button class="settings-btn" data-act="offline-done">Finish lesson</button></p><p id="tutorOfflineQuiz" class="tool-result" hidden></p><button class="settings-btn" data-act="back">Back to course</button><p class="tool-help-note">This lesson is stored in the app and works without internet.</p>`;}
+  function renderOfflineFallback(){const hit=window.daxKnowledge?.searchTopics?.(state.skill);const detail=hit?`<h4>${esc(hit.title)}</h4><p>${esc(hit.text)}</p>`:'';$('tutorBody').innerHTML=`<h3>${esc(state.skill)} · Offline learning</h3><p>The internet-based AI teacher is unavailable, but you can still study with this local lesson guide.</p>${detail}<ol><li>Write what you already know about ${esc(state.skill)}.</li><li>Break it into three small parts and learn one part at a time.</li><li>Find an example in the offline encyclopedia or dictionary.</li><li>Explain the idea in your own words without looking.</li><li>Check what you missed, then try again.</li></ol><p>Built-in practical lessons: pancakes, fruit salad, fried rice, shoelaces and square knots. For other subjects, use the offline encyclopedia and this study guide.</p><button class="settings-btn" data-act="back">Back to course</button><p class="tool-help-note">Offline lessons use information stored on this device; they do not generate new AI answers.</p>`;}
   function selfCheck() {
     const a = avg(state), w = weak(state), mins = Object.values(state.mins || {}).reduce((x, y) => x + y, 0);
     const rows = [
       'What I know about you: your skill, level, goal, ' + Object.keys(state.rating || {}).length + ' confidence rating(s) and ' + mins + ' tracked minute(s), stored only in this browser.',
       a ? 'Your average confidence is ' + a.toFixed(1) + '/5, so I am ' + (a <= 2.5 ? 'slowing down and simplifying.' : a >= 4.2 ? 'speeding up and adding stretch tasks.' : 'keeping the pace steady.') : 'No confidence ratings yet, so I am using the default pace.',
       w.length ? 'Weak spots I will revisit: ' + w.join(', ') + '.' : 'No weak spots flagged.',
-      (navigator.onLine ? 'Online: the AI can teach live.' : 'Offline: I can track progress, but teaching needs the online AI.'),
+      (navigator.onLine && (!window.daxIsOnline || window.daxIsOnline()) ? 'Online: AI teaching is available; built-in lessons also work offline.' : 'Offline: built-in food and knot-tying lessons work locally; general AI teaching needs internet.'),
       'Limits: I cannot see or hear you, I only know what you tell me, and the AI can make mistakes, so verify anything important. I am software, not conscious.'
     ];
     return rows.map(esc).join('<br>');
@@ -89,12 +99,17 @@ Be a patient tutor: short explanations, one step at a time, ask me to try things
   function onClick(e) {
     const t = e.target.closest('[data-act]'); if (!t) return;
     const act = t.dataset.act, i = +t.dataset.i;
+    if(act==='back'){render();return;}
+    if(['offline-prev','offline-next','offline-quiz','offline-done'].includes(act)){const l=findOfflineLesson(state.skill);if(!l)return;if(act==='offline-prev')state.offlineStep=Math.max(0,(state.offlineStep||0)-1);if(act==='offline-next')state.offlineStep=Math.min(l.steps.length-1,(state.offlineStep||0)+1);if(act==='offline-quiz'){$('tutorOfflineQuiz').textContent=l.quiz;$('tutorOfflineQuiz').hidden=false;return;}if(act==='offline-done'){const n=state.offlineSession??state.next;if(!state.done.includes(n))state.done.push(n);state.next=Math.min(7,n+1);state.rate=n;save(state);render();return;}save(state);renderOfflineLesson(l);return;}
     if (act === 'start') {
       const skill = $('tutSkill').value.trim(); if (!skill) { $('tutSkill').focus(); return; }
-      state = { skill, level: $('tutLevel').value, goal: $('tutGoal').value.trim(), done: [], next: 0, rating: {}, notes: {}, mins: {} };
+      state = { skill, level: $('tutLevel').value, goal: $('tutGoal').value.trim(), done: [], next: 0, rating: {}, notes: {}, mins: {}, offlineStep: 0 };
       save(state); render();
     } else if (act === 'go') {
-      stopTimer(); left = 1800;
+      stopTimer();
+      const offlineLesson=findOfflineLesson(state.skill);
+      if (!navigator.onLine || (window.daxIsOnline && !window.daxIsOnline())) { if(offlineLesson){state.offlineStep=0;state.offlineSession=i;save(state);renderOfflineLesson(offlineLesson);} else renderOfflineFallback(); return; }
+      left = 1800;
       timer = setInterval(() => { left--; const el = $('tutTimer'); if (el) el.textContent = left > 0 ? fmt(left) : '⏰ Time is up. Mark it done when ready.'; if (left <= 0) stopTimer(); }, 1000);
       $('daxTutorDialog').close(); sendToChat(prompt(state, i));
       state.next = i; state.t0 = Date.now(); state.cur = i; save(state);
@@ -110,12 +125,6 @@ Be a patient tutor: short explanations, one step at a time, ask me to try things
   }
 
   function open() { ui(); render(); $('daxTutorDialog').showModal(); }
-  function init() {
-    const anchor = $('v11ToolsBtn'); if (!anchor || $('tutorBtn')) return;
-    const b = document.createElement('button');
-    b.id = 'tutorBtn'; b.type = 'button'; b.className = anchor.className; b.textContent = '🎓 Tutor';
-    b.addEventListener('click', open); anchor.insertAdjacentElement('afterend', b);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  // Smart Tutor is launched from the Offline Tools workspace, keeping one clear entry point.
   window.daxTutor = { open };
 })();

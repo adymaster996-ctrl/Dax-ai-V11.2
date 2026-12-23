@@ -130,8 +130,6 @@
     const seenTopics = new Set(); ENCYCLOPEDIA = all.flatMap(d => (d && d.topics) || []).filter(x => { if (!x.title || !x.text) return false; const key = norm(x.title); if (seenTopics.has(key)) return false; seenTopics.add(key); return true; }).map(x => ({ title: x.title, text: x.text, kw: x.keywords || '' }));
   });
   (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => setTimeout(loadEncyclopedia, 800));
-  let LANGPACKS = [];
-  getJson('/packs/german.json').then(d => { if (d && Array.isArray(d.phrases)) LANGPACKS.push(d); });
   getJson('/dictionary.json').then(d => {
     if (d && Array.isArray(d.words)) DICT = d.words.filter(x => x.word && x.meaning).map(x => ({ word: x.word, pos: x.pos || '', meaning: x.meaning, example: x.example || '', respelling: x.respelling || '' }));
   });
@@ -368,7 +366,6 @@
     ['pron', '🔤', 'Pronunciation guide', 'How to say words, with speak'],
     ['idioms', '🎭', 'Idioms & expressions', 'What common sayings mean'],
     ['jokes', '😂', 'Joke centre', 'Jokes, riddles and funny facts'],
-    ['langpacks', '🗂️', 'Language packs', 'Offline phrases in more languages'],
     ['knowledge', '🧠', 'Knowledge search', 'Encyclopedia and dictionary']
   ];
   const HELP = {
@@ -376,7 +373,6 @@
     phrases: ['Browse common everyday phrases.', 'Search for a phrase, then read what it means.'],
     pron: ['Type a word to see how to say it.', 'Tap Speak to hear it on your device.', 'Read the tips below for tricky sounds.'],
     idioms: ['Search for an idiom or browse the list.', 'Read the meaning and an example.'],
-    langpacks: ['Choose a language pack, such as German.', 'Type an English word or phrase to see its translation.', 'Import another pack as a JSON file if you have one.'],
     jokes: ['Pick a joke type, or tap Random joke.', 'Tap More jokes for another one. Riddles show the answer when you tap Show answer.', 'Ask Dax "tell me a joke" in the chat any time.'],
     fulldict: ['Type a word to find its meaning and an example.', 'Leave the box empty to browse the first words in A to Z order.', 'Tap Speak to hear the word and its meaning.'],
     encyc: ['Browse the full list of offline topics, or type to filter them.', 'Tap a topic to read its entry.', 'Ask Dax about any topic in this list in the chat, with Wi-Fi off.'],
@@ -405,25 +401,6 @@
       shell('Pronunciation guide', `<input id="lgQ" type="search" placeholder="Type a word"><div id="lgList" class="tool-result"></div><h4>Tips</h4><ul><li>Stressed syllables are in CAPITALS, for example <b>ih-NOR-mus</b>.</li><li>Say each part slowly, then join them together.</li><li>Many English words have silent letters, such as the k in "knife".</li></ul>`);
       const draw = () => { const q = norm($('lgQ').value); const hits = VOCAB.filter(v => !q || v[0].startsWith(q)).slice(0, 25); $('lgList').innerHTML = listHtml(hits, v => `<p><b>${esc(cap(v[0]))}</b> → <span>${esc(v[4])}</span> ${speakBtn(v[0])}</p>`); };
       $('lgQ').oninput = draw; draw();
-    }
-    if (id === 'langpacks') {
-      const packs = () => [...LANGPACKS, ...load('dax_language_packs_v1', [])];
-      shell('Language packs', `<select id="lgPk">${packs().map((p, i) => `<option value="${i}">${esc(p.language)}</option>`).join('')}</select><input id="lgQ" placeholder="Type an English word or phrase"><button type="button" id="lgGo">Translate</button><div id="lgResult" class="tool-result"></div>
-      <div id="lgSpeakBar" class="tool-actions" hidden><button type="button" id="lgHear">🔊 Hear it</button><button type="button" id="lgSay">🎤 Try saying it</button><span id="lgSayMsg" class="hub-msg" role="status"></span></div>
-        <h4>Import a language pack</h4><p>A pack is a JSON file: {"language":"Name","phrases":[["english","translation"]]}</p><input id="lgPackFile" type="file" accept=".json,application/json"><div id="lgPackMsg" class="tool-result"></div>`);
-      const go = () => {
-        const p = packs()[Number($('lgPk').value)]; const q = norm($('lgQ').value); const hit = p && (p.phrases || []).find(x => norm(x[0]) === q);
-        $('lgResult').textContent = !q ? 'Type something first.' : hit ? `${hit[0]} → ${hit[1]}` : `"${q}" is not in the ${p ? p.language : ''} pack yet.`;
-        $('lgSayMsg').textContent = '';
-        const bar = $('lgSpeakBar');
-        if (hit && p) {
-          bar.hidden = false; const code = window.daxSpeech.codeFor(p.code || p.language);
-          $('lgHear').onclick = () => window.daxSpeech.speak(hit[1], code);
-          $('lgSay').onclick = () => { $('lgSayMsg').textContent = 'Listening… say the word.'; window.daxSpeech.listen(code, alts => { $('lgSayMsg').textContent = window.daxSpeech.matches(alts, hit[1]) ? `Great! You said "${hit[1]}".` : `I heard "${alts[0]}". Try again: ${hit[1]}`; }, err => { $('lgSayMsg').textContent = err; }); };
-        } else bar.hidden = true;
-      };
-      $('lgGo').onclick = go; $('lgQ').onkeydown = e => { if (e.key === 'Enter') go(); };
-      $('lgPackFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (!d.language || !Array.isArray(d.phrases)) throw new Error('bad'); const l = load('dax_language_packs_v1', []); l.push(d); if (store('dax_language_packs_v1', l)) { $('lgPackMsg').textContent = `Imported ${d.language}. Reopen this tool to choose it.`; } } catch { $('lgPackMsg').textContent = 'This is not a valid language pack.'; } };
     }
     if (id === 'jokes') {
       shell('Joke centre', `<div class="hub-row">${Object.entries(CATS).map(([k, v]) => `<button type="button" data-jk="${k}">${esc(v)}</button>`).join('')}<button type="button" data-jk="any">Random jokes</button></div>
