@@ -43,7 +43,7 @@ function init(){
  address.onkeydown=function(e){e=e||window.event;if((e.keyCode||e.which)===13)navigate(address.value);};
  search.onkeydown=function(e){e=e||window.event;if((e.keyCode||e.which)===13)doSearch();};
  var buttons=document.getElementsByTagName("button"),i;for(i=0;i<buttons.length;i++)if(buttons[i].getAttribute("data-url"))buttons[i].onclick=function(){navigate(this.getAttribute("data-url"));};
- document.addEventListener("keydown",function(e){var k=e.keyCode||e.which;if(k===8||k===27||k===461){if(listScreen.style.display!=="none")showHome();else back();if(e.preventDefault)e.preventDefault();}else if(k===116)reloadPage();},false);
+ document.addEventListener("keydown",function(e){var k=e.keyCode||e.which;if(k===27||k===461||k===10009||(k===8&&e.target!==address&&e.target!==search)){if(listScreen.style.display!=="none")showHome();else back();if(e.preventDefault)e.preventDefault();}else if(k===116)reloadPage();},false);
  showHome();search.focus();
 }
 if(document.addEventListener){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,false);else init();}else window.onload=init;
