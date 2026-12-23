@@ -13,7 +13,7 @@ A first browser-interface prototype for the Samsung Smart TV Legacy Platform use
 - Address bar and web search.
 - Website display through an iframe, where the destination allows embedding.
 - Back, forward, reload and home controls.
-- Local bookmarks and browsing history using localStorage.
+- Save bookmarks with the star control and browse local history using localStorage.
 - Keyboard Enter/Escape and remote Back-key handling.
 - OPEN FULL PAGE fallback for sites that refuse iframe embedding.
 
