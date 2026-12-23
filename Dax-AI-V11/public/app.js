@@ -1320,13 +1320,23 @@ $("conversationSummaryBtn")?.addEventListener("click",()=>{
   const dlg=$("workflowToolsDialog"), grid=$("workflowToolsGrid"), search=$("workflowToolsSearch"), count=$("workflowToolsCount");
   if(!dlg||!grid||!search) return;
   const selectors='[data-dax-prompt],[data-v9-prompt],[data-v114-tool]';
-  let v11Items=[];
+  let v11Items=[], v12Items=[];
   fetch('/v11-features.json').then(r=>r.ok?r.json():[]).then(v=>{v11Items=Array.isArray(v)?v:[];if(dlg.open)render();}).catch(()=>{});
+  fetch('/v12-workspace-features.json').then(r=>r.ok?r.json():[]).then(v=>{v12Items=Array.isArray(v)?v:[];if(dlg.open)render();}).catch(()=>{});
   function sources(){ return [...document.querySelectorAll(selectors)].filter(b=>!b.closest("#workflowToolsDialog")); }
   function render(){
     const q=search.value.trim().toLowerCase();
     const items=sources().map(source=>({label:source.textContent.trim(),run:()=>source.click(),search:(source.textContent+" "+(source.dataset.daxPrompt||"")+" "+(source.dataset.v9Prompt||"")).toLowerCase()}));
     v11Items.forEach(item=>items.push({label:"✨ "+item.name,search:(item.name+" "+(item.category||"")).toLowerCase(),run:()=>{input.value=item.prompt+'\n\nMy request: ';input.focus();input.dispatchEvent(new Event('input',{bubbles:true}));}}));
+    v12Items.forEach(item=>items.push({
+      label:"🧠 "+item.name,
+      search:(item.name+" "+(item.category||"")+" "+(item.description||"")).toLowerCase(),
+      run:()=>{
+        input.value="Help me use the "+item.name+" workflow. "+(item.description||"")+"\\n\\nMy request: ";
+        input.focus();
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+    }));
     items.push({label:"🎓 Smart Tutor",search:"smart tutor learning skill course",run:()=>window.daxTutor?.open?.()});
     const seen=new Set(), matches=items.filter(x=>{const k=x.label.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();if(seen.has(k))return false;seen.add(k);return !q||x.search.includes(q);});
     count.textContent=`${matches.length} workflow tools available`; grid.replaceChildren();
