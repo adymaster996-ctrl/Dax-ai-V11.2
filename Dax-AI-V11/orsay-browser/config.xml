@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <widget>
-  <ThumbIcon itemtype="string">icon.png</ThumbIcon>
-  <BigThumbIcon itemtype="string">icon.png</BigThumbIcon>
-  <ListIcon itemtype="string">icon.png</ListIcon>
-  <BigListIcon itemtype="string">icon.png</BigListIcon>
   <category itemtype="string">internet</category>
   <type itemtype="string">user</type>
   <cpname itemtype="string">Dax AI</cpname>
