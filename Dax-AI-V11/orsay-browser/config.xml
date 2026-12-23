@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget>
+  <ThumbIcon itemtype="string">icon.png</ThumbIcon>
+  <BigThumbIcon itemtype="string">icon.png</BigThumbIcon>
+  <ListIcon itemtype="string">icon.png</ListIcon>
+  <BigListIcon itemtype="string">icon.png</BigListIcon>
+  <category itemtype="string">internet</category>
+  <type itemtype="string">user</type>
+  <cpname itemtype="string">Dax AI</cpname>
+  <ver itemtype="string">1.0.0</ver>
+  <mgver itemtype="string">1.0</mgver>
+  <fullwidget itemtype="boolean">y</fullwidget>
+  <srcctl itemtype="boolean">y</srcctl>
+  <dcont itemtype="string">y</dcont>
+  <mouse itemtype="boolean">y</mouse>
+  <keyboard itemtype="boolean">y</keyboard>
+  <widgetname itemtype="string">Dax Browser</widgetname>
+  <description itemtype="string">A lightweight browser interface for Samsung Smart TV Legacy Platform.</description>
+  <width itemtype="number">960</width>
+  <height itemtype="number">540</height>
+  <author itemtype="group"><name itemtype="string">Dax AI</name><email itemtype="string"></email><link itemtype="string"></link><organization itemtype="string">Dax AI</organization></author>
+</widget>
