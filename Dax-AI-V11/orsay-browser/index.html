@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=960, initial-scale=1"><title>Dax Browser</title><link rel="stylesheet" type="text/css" href="css/browser.css"></head>
+<body><div id="app">
+<header class="topbar"><div class="brand"><span class="brand-mark">D</span><span>DAX <b>BROWSER</b></span></div><div id="status" class="status">READY</div></header>
+<section class="toolbar">
+<button id="back" class="tool" type="button">&#9664;</button><button id="forward" class="tool" type="button">&#9654;</button><button id="reload" class="tool" type="button">&#8635;</button><button id="home" class="tool" type="button">&#8962;</button>
+<input id="address" type="text" value="https://www.google.com"><button id="go" class="go" type="button">GO</button></section>
+<main id="homeScreen"><div class="welcome"><div class="eyebrow">YOUR TV. YOUR WEB.</div><h1>Explore the internet.</h1><p>A simple browser built for the big screen.</p></div>
+<div class="search-row"><input id="search" type="text" placeholder="Search the web or enter a website"><button id="searchGo" class="go" type="button">SEARCH</button></div>
+<div class="section-label">QUICK LINKS</div><div class="tiles">
+<button class="tile" data-url="https://www.google.com"><span class="tile-icon">G</span><span>Google</span></button>
+<button class="tile" data-url="https://www.youtube.com"><span class="tile-icon">&#9654;</span><span>YouTube</span></button>
+<button class="tile" data-url="https://www.wikipedia.org"><span class="tile-icon">W</span><span>Wikipedia</span></button>
+<button class="tile" data-url="https://www.bing.com"><span class="tile-icon">b</span><span>Bing</span></button></div>
+<div class="home-bottom"><button id="bookmarks" class="subtle" type="button">BOOKMARKS</button><button id="history" class="subtle" type="button">HISTORY</button><span class="hint">ARROWS Navigate&nbsp;&nbsp; OK Select&nbsp;&nbsp; RETURN Back</span></div></main>
+<section id="browserScreen" class="browser-screen" style="display:none"><div class="page-meta"><span id="pageLabel">Loading website…</span><button id="openFull" class="subtle" type="button">OPEN FULL PAGE</button></div><iframe id="page" title="Website view" frameborder="0" scrolling="auto"></iframe><div id="frameNotice" class="notice">Some websites block embedded viewing. If this page stays blank, choose OPEN FULL PAGE.</div></section>
+<section id="listScreen" class="list-screen" style="display:none"><div class="list-head"><h2 id="listTitle">Bookmarks</h2><button id="listClose" class="subtle" type="button">CLOSE</button></div><div id="listItems" class="list-items"></div></section>
+<footer><span>DAX BROWSER 1.0</span><span>Designed for Samsung Legacy TV • 960 × 540</span></footer>
+</div><script type="text/javascript" src="js/browser.js"></script></body></html>
