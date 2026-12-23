@@ -126,7 +126,7 @@ async function lockChat(id) {
     if (!lockedChatsSave([encrypted, ...lockedChatsAll().filter(x => x.id !== id)])) throw new Error("Device storage is full; the original chat was kept.");
     lsSave(lsAll().filter(x => x.id !== id));
     if (current.id === id) { current = newChat(); renderConversation(); }
-    await refreshList(); toast("Chat encrypted and moved to Locked Chats.");
+    await refreshList(); toast("Chat encrypted and saved in Chat History.");
   } catch (e) { toast("Could not lock chat: " + e.message); }
 }
 async function listChats() {
