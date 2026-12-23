@@ -7,7 +7,7 @@
   const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt = n => Number(n).toLocaleString(undefined,{maximumFractionDigits:10});
   const tools = [
-    ['calc','🧮','Advanced calculator','Scientific maths + history'],['converter','🔁','Unit converter','Length, mass, temperature, volume'],['calendar','📅','Offline calendar','Plan homework and events'],['timer','⏱️','Alarm & timer','Countdown and stopwatch'],['textnotes','🗒️','Text-to-notes','Organise pasted text'],['flashcards','🃏','Offline flashcards','Create and revise cards'],['formulas','📐','Formula library','Maths and science formulas'],['homework','✏️','Basic offline homework helper','Maths and saved topic explanations']
+    ['calc','🧮','Advanced calculator','Scientific maths + history'],['converter','🔁','Unit converter','Length, mass, temperature, volume'],['calendar','📅','Offline calendar','Plan homework and events'],['timer','⏱️','Alarm & timer','Countdown and stopwatch'],['textnotes','🗒️','Text-to-notes','Organise pasted text'],['homework','✏️','Basic offline homework helper','Maths and saved topic explanations']
   ];
   function install(){
     const panel=$('offlineToolsPanel'); if(!panel || panel.dataset.extraInstalled)return;
