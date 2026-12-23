@@ -194,6 +194,35 @@ async function readUrlsFromMessage(message) {
   return pages;
 }
 
+
+// Optional OpenAI-compatible backup provider. Gemini remains the primary engine.
+// Configure a compatible endpoint only if you have a key and model for that service.
+async function fallbackAnswer(prompt, opts = {}) {
+  const key = process.env.DAX_FALLBACK_API_KEY || "";
+  if (!key) throw new Error("No backup AI provider is configured.");
+  const base = (process.env.DAX_FALLBACK_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, "");
+  const model = process.env.DAX_FALLBACK_MODEL || "gpt-4o-mini";
+  const endpoint = new URL(base);
+  if (endpoint.protocol !== "https:" && endpoint.hostname !== "localhost" && endpoint.hostname !== "127.0.0.1")
+    throw new Error("The backup provider URL must use HTTPS.");
+  const response = await fetch(base + "/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${key}` },
+    body: JSON.stringify({
+      model,
+      messages: [{ role: "system", content: SYSTEM + " Be accurate, concise when appropriate, and verify important claims. Do not reveal private chain-of-thought; provide a brief explanation instead." }, { role: "user", content: prompt }],
+      temperature: 0.4,
+      ...(opts.maxTokens ? { max_tokens: opts.maxTokens } : {})
+    }),
+    signal: AbortSignal.timeout(60000)
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(String(data.error?.message || `Backup provider returned ${response.status}`).slice(0, 300));
+  const answer = data.choices?.[0]?.message?.content;
+  if (typeof answer !== "string" || !answer.trim()) throw new Error("Backup provider returned an empty answer.");
+  return { text: answer.trim(), sources: [], provider: model };
+}
+
 async function geminiAnswer(prompt, photo, doc, video = null, opts = {}) {
   if (!process.env.GEMINI_API_KEY) throw new Error("Gemini API key is not configured.");
   const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
@@ -331,6 +360,7 @@ app.get("/api/health", (_req, res) => {
     ok: true,
     configured: {
       gemini: Boolean(process.env.GEMINI_API_KEY),
+      backupAI: Boolean(process.env.DAX_FALLBACK_API_KEY && process.env.DAX_FALLBACK_MODEL),
       imageGeneration: Boolean(process.env.GEMINI_API_KEY),
     },
     storage: pool ? "postgres" : "files"
@@ -416,16 +446,26 @@ app.post("/api/chat", async (req, res) => {
   const prompt = `${facts}${assistantInstruction}${styleInstruction}\n${personalityInstruction}\n${detailInstruction}\n\n${context}${fileNote}${videoNote}${websiteNote}${photo ? "The user attached a photo. Look at it carefully, describe what is in it, read out any text you can see, then answer their request.\n\n" : ""}User question:\n${message.trim()}`;
 
   try {
-    const answer = await geminiAnswer(prompt, photo, doc, video, FAST_STYLES.has(style) ? { maxTokens: 700 } : {});
+    const generationOptions = FAST_STYLES.has(style) ? { maxTokens: 700 } : {};
+    let answer, usedBackup = false;
+    try {
+      answer = await geminiAnswer(prompt, photo, doc, video, generationOptions);
+    } catch (primaryError) {
+      // Only text-only requests are retried: the compatible fallback contract here is text.
+      if (photo || doc || video || !process.env.DAX_FALLBACK_API_KEY) throw primaryError;
+      console.warn("Gemini request failed; trying configured backup provider:", String(primaryError.message || primaryError).slice(0, 180));
+      answer = await fallbackAnswer(prompt, generationOptions);
+      usedBackup = true;
+    }
     let combined = answer.text;
     const allSources = [...(answer.sources || []), ...websitePages.filter(p => !p.error).map(p => ({ title: p.title, uri: p.url }))];
     const uniqueSources = allSources.filter((source, i, all) => all.findIndex(x => x.uri === source.uri) === i).slice(0, 10);
     if (uniqueSources.length) combined += "\n\nSources checked:\n" + uniqueSources.map((source, i) => `${i + 1}. ${source.title} — ${source.uri}`).join("\n");
-    res.json({ combined, sources: uniqueSources, websiteRead: websitePages.map(p => ({ title: p.title, url: p.url, error: p.error || null })), remaining: null, unlimited: true });
+    res.json({ combined, provider: usedBackup ? "backup" : "gemini", sources: uniqueSources, websiteRead: websitePages.map(p => ({ title: p.title, url: p.url, error: p.error || null })), remaining: null, unlimited: true });
   } catch (error) {
     const quota = error instanceof QuotaError;
     res.status(quota ? 429 : 502).json({
-      error: quota ? error.message : `The AI didn’t answer. Check your Gemini API key and model name. (${error.message})`
+      error: quota ? error.message : `The AI didn’t answer. Check your primary/backup provider settings. (${error.message})`
     });
   }
 });
