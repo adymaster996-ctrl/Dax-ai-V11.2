@@ -5,7 +5,7 @@
   if (!dialog) return;
   const input=$("faceTrackerInput"), video=$("faceVideo"), canvas=$("faceCanvas");
   const ctx=canvas.getContext("2d"), start=$("faceTrackStart"), stop=$("faceTrackStop"), status=$("faceTrackerStatus");
-  const summaryBtn=$("videoSummaryToChat"), askBtn=$("videoAskToChat"), describeBtn=$("videoFaceDescribeToChat"), question=$("videoQuestion");
+  const summaryBtn=$("videoSummaryToChat"), askBtn=$("videoAskToChat"), describeBtn=$("videoFaceDescribeToChat"), question=$("videoQuestion"), targetSelect=$("faceTargetSelect");
   let selectedFile=null;
   let detector=null, raf=0, lastUrl="", running=false, lastTime=-1, tracks=[], nextId=1;
   document.addEventListener("click", e => {
@@ -17,6 +17,7 @@
     if(!f.type.startsWith("video/")) { status.textContent="Choose a video file."; return; }
     if(lastUrl) URL.revokeObjectURL(lastUrl);
     selectedFile=f;
+    if(targetSelect) targetSelect.innerHTML='<option value="all">All detected faces</option>';
     lastUrl=URL.createObjectURL(f); video.src=lastUrl; video.load();
     start.disabled=false; summaryBtn.disabled=false; askBtn.disabled=false; if(describeBtn) describeBtn.disabled=false; status.textContent="Video ready. Start tracking, summarize it, ask a question, or describe visible faces.";
   });
@@ -40,18 +41,38 @@
       const b=d.boundingBox;
       return {x:b.originX,y:b.originY,w:b.width,h:b.height,cx:b.originX+b.width/2,cy:b.originY+b.height/2};
     });
-    // Match detections to recent boxes by nearest centre; IDs are temporary within this clip.
+    // Temporary IDs follow approximate position within this clip; they are not identities.
     const used=new Set();
     for(const f of found){
       let best=-1,dist=Infinity;
       tracks.forEach((t,i)=>{if(used.has(i))return;const d=Math.hypot(t.cx-f.cx,t.cy-f.cy);if(d<dist){dist=d;best=i;}});
       if(best>=0 && dist<Math.max(canvas.width,canvas.height)*0.16){f.id=tracks[best].id;used.add(best);}
       else f.id=nextId++;
-      ctx.strokeStyle="#41e6a5";ctx.lineWidth=Math.max(2,canvas.width/400);ctx.strokeRect(f.x,f.y,f.w,f.h);
-      ctx.fillStyle="#41e6a5";ctx.font=`${Math.max(14,canvas.width/45)}px sans-serif`;
-      ctx.fillText(`Face ${f.id}`,f.x,Math.max(18,f.y-6));
     }
-    tracks=found; status.textContent=`Tracking ${found.length} face${found.length===1?"":"s"} in this frame. Face labels are temporary and do not identify anyone.`;
+    if(targetSelect){
+      const prior=targetSelect.value;
+      const known=new Set(Array.from(targetSelect.options).map(o=>o.value));
+      for(const f of found) if(!known.has(String(f.id))){
+        const option=document.createElement("option");
+        option.value=String(f.id); option.textContent="Face "+f.id; targetSelect.append(option);
+      }
+      if(prior!=="all" && !found.some(f=>String(f.id)===prior)) targetSelect.value="all";
+    }
+    const target=targetSelect?.value||"all";
+    for(const f of found){
+      const chosen=target==="all" || String(f.id)===target;
+      ctx.strokeStyle=chosen?"#41e6a5":"rgba(170,180,195,.65)";
+      ctx.lineWidth=Math.max(chosen?3:1.5,canvas.width/(chosen?300:600));
+      ctx.strokeRect(f.x,f.y,f.w,f.h);
+      if(chosen){
+        ctx.fillStyle="#41e6a5";ctx.font=`${Math.max(14,canvas.width/45)}px sans-serif`;
+        ctx.fillText("Face "+f.id,f.x,Math.max(18,f.y-6));
+      }
+    }
+    tracks=found;
+    status.textContent=target==="all"
+      ? "Tracking "+found.length+" detected face"+(found.length===1?"":"s")+" in this frame. Labels are temporary and do not identify anyone."
+      : (found.some(f=>String(f.id)===target) ? "Following Face "+target+" by position in this clip. This temporary label does not identify anyone." : "The selected face is not visible in this frame.");
   }
   async function tick(){
     if(!running)return;
@@ -71,6 +92,7 @@
     }catch(e){status.textContent="Couldn't start tracking: "+(e.message||"model unavailable");}
   });
   stop.addEventListener("click",halt);
+  targetSelect?.addEventListener("change",()=>{ if(running && video.readyState>=2){ try{draw(detector.detectForVideo(video,performance.now()));}catch{} } });
   function sendVideo(prompt){
     if(!selectedFile){status.textContent="Choose a video first.";return;}
     document.dispatchEvent(new CustomEvent("dax:send-video-to-chat",{detail:{file:selectedFile,prompt}}));
