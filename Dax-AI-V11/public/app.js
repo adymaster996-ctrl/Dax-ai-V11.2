@@ -578,7 +578,7 @@ async function prepareFile(file) {
   const videoTypes = ["video/mp4", "video/webm", "video/quicktime", "video/mpeg"];
   const videoType = videoTypes.includes(file.type) ? file.type : (/\.mp4$/i.test(name) ? "video/mp4" : /\.webm$/i.test(name) ? "video/webm" : /\.(mov|qt)$/i.test(name) ? "video/quicktime" : /\.mpeg$/i.test(name) ? "video/mpeg" : "");
   if (videoType) {
-    if (file.size > 5800000) throw new Error("Videos can be up to 5.8 MB in this build. Try a shorter or compressed clip.");
+    if (file.size > 12000000) throw new Error("Videos can be up to 12 MB in this build. Try a shorter or compressed clip.");
     const data = await new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(String(r.result).split(",")[1]); r.onerror = reject; r.readAsDataURL(file); });
     return { name, mimeType: videoType, data };
   }
