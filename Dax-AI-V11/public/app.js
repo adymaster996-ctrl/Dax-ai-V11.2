@@ -1208,6 +1208,7 @@ settingsDialog.addEventListener("click", e => { if (e.target === settingsDialog)
   const control = $(id); if (control) control.addEventListener("change", () => savePreference(key, control.value));
 });
 window.daxCustomInstructions = (() => { try { return localStorage.getItem("dax_custom_instructions") || ""; } catch { return ""; } })();
+if ($("daxCustomInstructionsInput")) $("daxCustomInstructionsInput").value = window.daxCustomInstructions;
 $("daxCustomInstructionsInput")?.addEventListener("change", e => { window.daxCustomInstructions = e.target.value.trim().slice(0,1200); try { localStorage.setItem("dax_custom_instructions", window.daxCustomInstructions); } catch {} toast("Answer preferences saved."); });
 $("taskAddBtn")?.addEventListener("click", () => { const field = $("taskInput"); if (!addTask(field.value)) return toast("Enter a task first."); field.value = ""; toast("Task added"); });
 $("taskInput")?.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("taskAddBtn").click(); } });
