@@ -433,7 +433,13 @@
             <label>Dax reply bubble <input type="color" id="chatAssistantBg" value="#11131b"></label>
             <label>Dax reply text <input type="color" id="chatAssistantText" value="#e4e5ee"></label>
           </div>
-          <div class="tool-actions"><button type="button" class="primary" id="applyChatColours">Apply chat colours</button><button type="button" id="resetChatColours">Reset chat colours</button></div>
+          <label class="setting-label" for="chatBubbleRadius">Your bubble roundness <output id="chatBubbleRadiusValue">18 px</output></label>
+          <input type="range" id="chatBubbleRadius" min="6" max="30" value="18" step="1">
+          <label class="setting-label" for="chatBubbleWidth">Your bubble width <output id="chatBubbleWidthValue">85%</output></label>
+          <input type="range" id="chatBubbleWidth" min="60" max="100" value="85" step="5">
+          <label class="setting-label" for="chatBubblePadding">Your bubble spacing</label>
+          <select class="setting-select" id="chatBubblePadding"><option value="compact">Compact</option><option value="normal" selected>Normal</option><option value="comfortable">Comfortable</option></select>
+          <div class="tool-actions"><button type="button" class="primary" id="applyChatColours">Apply bubble design</button><button type="button" id="resetChatColours">Reset bubble design</button></div>
           <small class="who">Choose separate colours for your messages and Dax's replies. Saved on this device and available offline.</small>
         </details>
         <label class="setting-label" for="textSizeSelect">Text size</label>
