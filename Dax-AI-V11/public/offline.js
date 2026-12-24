@@ -94,16 +94,20 @@
       const keyWords = normalWords(keys);
       const bodyWords = new Set(normalWords(body));
       let score = 0;
+      let strongMatch = false;
       for (const w of expandedWords) {
-        if (title === w) score += 12;
-        else if (titleWords.includes(w)) score += 8;
-        else if (keys.includes(w)) score += 5;
-        else if (bodyWords.has(w)) score += 1.5;
+        if (title === w) { score += 20; strongMatch = true; }
+        else if (titleWords.includes(w)) { score += 12; strongMatch = true; }
+        else if (keyWords.includes(w)) { score += 9; strongMatch = true; }
+        else if (bodyWords.has(w)) score += 0.5;
       }
       const phrase = q.toLowerCase().replace(/[?.!]/g, "").trim();
-      if (title === phrase) score += 30;
-      else if (phrase.length > 4 && title.includes(phrase)) score += 18;
-      if (score > 0) {
+      if (title === phrase) { score += 40; strongMatch = true; }
+      else if (phrase.length > 4 && title.includes(phrase)) { score += 24; strongMatch = true; }
+      // Body-only mentions are supporting evidence, not a reason to return an unrelated topic.
+      // This prevents a query such as "acid" from also returning "adjective" just because
+      // the word acid happens to appear somewhere in that entry's description.
+      if (strongMatch && score > 0) {
         const key = title;
         const old = scored.get(key);
         if (!old || score > old.score) scored.set(key, { item, score });
