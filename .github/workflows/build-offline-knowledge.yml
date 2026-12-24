@@ -1,0 +1,58 @@
+name: Build Dax offline knowledge
+
+on:
+  push:
+    branches:
+      - v12-additive-merge
+    paths:
+      - "Dax-AI-V11/scripts/**"
+      - "Dax-AI-V11/package.json"
+      - ".github/workflows/build-offline-knowledge.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dax-offline-knowledge-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Check out Dax
+        uses: actions/checkout@v4
+        with:
+          ref: v12-additive-merge
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build 50,000-topic encyclopedia and 10,000 sentence ideas
+        working-directory: Dax-AI-V11
+        run: npm run offline-data:build
+      - name: Verify generated data counts
+        working-directory: Dax-AI-V11
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const manifest = JSON.parse(fs.readFileSync('public/encyclopedia-manifest.json', 'utf8'));
+          const ideas = JSON.parse(fs.readFileSync('public/sentence-ideas.json', 'utf8'));
+          if (manifest.uniqueTopics !== 50000) throw new Error('Expected exactly 50,000 unique encyclopedia topics; got ' + manifest.uniqueTopics);
+          if (ideas.count !== 10000 || ideas.ideas.length !== 10000) throw new Error('Expected exactly 10,000 sentence ideas.');
+          console.log('Verified:', manifest.uniqueTopics, 'topics and', ideas.count, 'sentence ideas.');
+          NODE
+      - name: Commit generated offline data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Dax-AI-V11/public/encyclopedia-*.json Dax-AI-V11/public/encyclopedia-manifest.json Dax-AI-V11/public/sentence-ideas.json
+          if git diff --cached --quiet; then
+            echo "Generated data is already up to date."
+          else
+            git commit -m "Build 50K offline encyclopedia and 10K sentence ideas"
+            git push origin HEAD:v12-additive-merge
+          fi
