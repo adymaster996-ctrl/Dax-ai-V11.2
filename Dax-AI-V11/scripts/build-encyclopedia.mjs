@@ -13,7 +13,7 @@ const templateSections = new Set([
   "connections", "everyday examples", "examples", "features", "history and development",
   "how it works", "importance", "key features", "key ideas", "overview and definition",
   "parts and structure", "processes and behaviour", "questions for further learning",
-  "real-world connections", "related concepts", "types and examples", "overview", "importance and uses", "key characteristics"
+  "real-world connections", "related concepts", "types and examples", "overview", "importance and uses", "key characteristics", "uses and applications", "basic facts and characteristics"
 ]);
 const templateEndings = /\s*[—–-]\s*(?:how it works|importance and uses|key characteristics|overview)$/i;
 function isGeneratedTemplateTitle(title) {
