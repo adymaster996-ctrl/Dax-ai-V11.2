@@ -8,7 +8,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "encyclopedia:build": "node scripts/build-encyclopedia.mjs",
-    "sentence-ideas:build": "node scripts/build-sentence-ideas.mjs"
+    "sentence-ideas:build": "node scripts/build-sentence-ideas.mjs",
+    "offline-data:build": "npm run encyclopedia:build && npm run sentence-ideas:build"
   },
   "engines": {
     "node": ">=20"
