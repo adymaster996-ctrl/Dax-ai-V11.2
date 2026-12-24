@@ -125,17 +125,11 @@
       return "**" + clean(item.title) + "**\n" + bits.join("\n");
     }).join("\n\n");
   }
-  function firstCleanSentence(value, max = 260) {
-    const text = clean(value).replace(/^#+\s*/, "").replace(/\*\*/g, "");
-    if (!text) return "";
-    const match = text.match(/^.*?[.!?](?=\s|$)/);
-    let sentence = (match ? match[0] : text).trim();
-    if (sentence.length > max) sentence = sentence.slice(0, max - 1).replace(/\s+\S*$/, "") + "…";
-    return sentence;
-  }
   async function answerOfflineSentence(sentence) {
     const q = clean(sentence);
     if (!q) return { answer: "Please enter a sentence for Dax to answer.", topics: [] };
+    // Select one primary subject only. Do not append other entries just because they
+    // mention a word from this entry's description.
     const items = await findEncyclopediaTopics(q, 1);
     if (!items.length) return {
       answer: "I couldn't find a reliable match in the offline encyclopedia, so I won't guess.",
@@ -143,11 +137,19 @@
     };
     const item = items[0];
     const topicName = clean(item.title);
-    const source = [item.text, item.longText, item.detailedText, item.history, item.characteristics, item.examples]
-      .map(firstCleanSentence).find(Boolean);
-    const answer = source
-      ? firstCleanSentence(topicName + ": " + source, 320)
-      : firstCleanSentence("I found " + topicName + " in the offline library, but its entry has no explanation yet.", 320);
+    const sections = [
+      item.text ? clean(item.text) : "",
+      item.longText ? clean(item.longText) : "",
+      item.detailedText ? clean(item.detailedText) : "",
+      item.history ? "History: " + clean(item.history) : "",
+      item.characteristics ? "Characteristics: " + clean(item.characteristics) : "",
+      item.examples ? "Examples: " + clean(item.examples) : ""
+    ].filter(Boolean);
+    const uniqueSections = [...new Set(sections)];
+    const explanation = uniqueSections.join("\n\n").slice(0, 6000).trim();
+    const answer = explanation
+      ? "**" + topicName + "**\n\n" + explanation
+      : "I found " + topicName + " in the offline library, but its entry does not contain an explanation yet.";
     try { localStorage.setItem("dax_offline_last_topics", JSON.stringify([topicName])); } catch {}
     return { answer, topics: [topicName] };
   }
