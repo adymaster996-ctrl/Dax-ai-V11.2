@@ -15,7 +15,7 @@ const templateSections = new Set([
   "parts and structure", "processes and behaviour", "questions for further learning",
   "real-world connections", "related concepts", "types and examples", "overview", "importance and uses", "key characteristics", "uses and applications", "basic facts and characteristics"
 ]);
-const templateEndings = /\s*[—–-]\s*(?:how it works|importance and uses|key characteristics|overview)$/i;
+const templateEndings = /\s*[—–-]\s*(?:how it works|importance and uses|key characteristics|overview|basic facts and characteristics|history and development|importance|key features|parts and structure|uses and applications|connections|everyday examples|examples|features|key ideas|questions for further learning|real-world connections|related concepts|types and examples)$/i;
 function isGeneratedTemplateTitle(title) {
   const value = String(title || "").trim();
   if (templateEndings.test(value)) return true;
