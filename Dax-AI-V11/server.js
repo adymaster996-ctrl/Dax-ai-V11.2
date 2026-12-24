@@ -91,6 +91,7 @@ app.get("/api/options", (_req, res) => res.json({ guest: true, signup: false, lo
 // "available" means configured in this deployment; external provider quotas still apply.
 app.get("/api/capabilities", (_req, res) => {
   const gemini = Boolean(process.env.GEMINI_API_KEY);
+  const backup = Boolean(process.env.DAX_FALLBACK_API_KEY && process.env.DAX_FALLBACK_MODEL);
   const grounding = (process.env.GEMINI_GROUNDING || "true").toLowerCase() === "true";
   res.json({
     app: "Dax AI",
@@ -98,8 +99,8 @@ app.get("/api/capabilities", (_req, res) => {
     appMessageQuota: null,
     providerLimitsApply: true,
     capabilities: {
-      chat: { available: gemini, provider: "Gemini" },
-      reasoning: { available: gemini, provider: "Gemini" },
+      chat: { available: gemini || backup, provider: gemini ? "Gemini" : (backup ? "Configured backup" : "Not configured") },
+      reasoning: { available: gemini || backup, provider: gemini ? "Gemini" : (backup ? "Configured backup" : "Not configured") },
       imageUnderstanding: { available: gemini, formats: ["image/jpeg", "image/png", "image/webp"] },
       documentUnderstanding: { available: gemini, formats: ["text/plain", "application/pdf"] },
       videoUnderstanding: { available: gemini, formats: ["video/mp4", "video/webm", "video/quicktime", "video/mpeg"] },
@@ -107,7 +108,7 @@ app.get("/api/capabilities", (_req, res) => {
       websiteReading: { available: true, note: "Public HTML/text pages only" },
       imageGeneration: { available: gemini, model: process.env.GEMINI_IMAGE_MODEL || "gemini-3.1-flash-image" },
       liveVoice: { available: gemini, model: process.env.GEMINI_LIVE_MODEL || "gemini-3.8-live" },
-      backupTextModel: { available: Boolean(process.env.DAX_FALLBACK_API_KEY && process.env.DAX_FALLBACK_MODEL) },
+      backupTextModel: { available: backup },
       offlineKnowledge: { available: true, provider: "Bundled browser-side data; coverage depends on installed datasets" },
       localTools: { available: true, provider: "Browser-side tools; exact features depend on device/browser support" }
     }
@@ -159,7 +160,6 @@ function runtimeFacts(style) {
   return `RUNTIME FACTS (true right now): app = Dax AI V12.2; model = ${model}; Google Search grounding = ${grounding ? "on" : "off"}; storage = ${pool ? "postgres" : "files"}; current response style = ${style}; primary AI = Gemini; backup AI = ${process.env.DAX_FALLBACK_API_KEY ? (process.env.DAX_FALLBACK_MODEL || "configured model") : "not configured"}; built-in tools = personal tutor, offline encyclopedia and dictionary, website reader, image creation, voice chat, AI studio assistants.`;
 }
 const LEARN_RE = /\b(teach me|learn(ing)? (how )?to|i want to (learn|get good)|tutor|in 4 hours|crash course|train me|how do i get good at)\b/i;
-const FAST_STYLES = new Set(["fast", "quick", "simple"]);
 
 class QuotaError extends Error {}
 const QUOTA_MESSAGE = "The free AI quota is used up for the moment. Please try again in a few minutes.";
