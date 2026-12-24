@@ -52,48 +52,99 @@
     context(query=""){const a=recall(query);return a.length?"Relevant saved memory from previous chats on this device (use only when it helps; ask if unclear):\n- "+a.join("\n- "):"";},
     export(){return getFacts().slice();}, import(items){if(!Array.isArray(items))return false;saveFacts([...items,...getFacts()]);return true;}, clear(){saveFacts([]);} };
 
-  // Offline encyclopedia: load the matching A-Z pack only when requested.
-  // The service worker caches each successful response for later offline use.
+  // Offline sentence understanding: retrieve several related encyclopedia entries locally,
+  // then assemble a cautious explanation from the stored source text.
   const encyclopediaCache = new Map();
+  const STOP = new Set(("a an the and or but if then than so of to in on at by for from with about into over under between through during after before is are was were be been being do does did can could would should why how what when where who which that this these those it its their them they he she we you your i my me as up down stay stays pull pulls make makes made happen happened explain tell show give use using used help does not").split(" "));
+  const normalWords = value => clean(value).toLowerCase().normalize("NFKD")
+    .replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, " ")
+    .trim().split(/\\s+/).filter(w => w.length > 2 && !STOP.has(w));
+  async function loadEncyclopediaShard(letter) {
+    let topics = encyclopediaCache.get(letter);
+    if (topics) return topics;
+    try {
+      const r = await fetch(`/encyclopedia-${letter}.json`);
+      if (!r.ok) return [];
+      const data = await r.json();
+      topics = Array.isArray(data.topics) ? data.topics : [];
+      encyclopediaCache.set(letter, topics);
+      return topics;
+    } catch { return []; }
+  }
+  function topicText(item) {
+    return [item.text, item.longText, item.detailedText, item.history, item.characteristics, item.examples]
+      .filter(Boolean).map(clean).join(" ");
+  }
+  async function findEncyclopediaTopics(sentence, limit = 6) {
+    const q = clean(sentence);
+    const words = normalWords(q);
+    if (!q || !words.length) return [];
+    const letters = [...new Set(words.map(w => w[0]))].slice(0, 9);
+    const shardNames = [...letters, "general", "extra"];
+    const shards = await Promise.all(shardNames.map(loadEncyclopediaShard));
+    const scored = new Map();
+    for (const topics of shards) for (const item of topics) {
+      if (!item || !item.title) continue;
+      const title = clean(item.title).toLowerCase();
+      const keys = clean(item.keywords).toLowerCase();
+      const body = topicText(item).toLowerCase();
+      const titleWords = normalWords(title);
+      const keyWords = normalWords(keys);
+      const bodyWords = new Set(normalWords(body));
+      let score = 0;
+      for (const w of words) {
+        if (title === w) score += 12;
+        else if (titleWords.includes(w)) score += 8;
+        else if (keys.includes(w)) score += 5;
+        else if (bodyWords.has(w)) score += 1.5;
+      }
+      const phrase = q.toLowerCase().replace(/[?.!]/g, "").trim();
+      if (title === phrase) score += 30;
+      else if (phrase.length > 4 && title.includes(phrase)) score += 18;
+      if (score > 0) {
+        const key = title;
+        const old = scored.get(key);
+        if (!old || score > old.score) scored.set(key, { item, score });
+      }
+    }
+    return [...scored.values()].sort((a,b) => b.score-a.score)
+      .slice(0, limit).map(x => x.item);
+  }
+  function formatTopicEvidence(items) {
+    return items.map(item => {
+      const bits = [item.text, item.longText, item.detailedText,
+        item.history ? "History/background: " + item.history : "",
+        item.characteristics ? "Characteristics: " + item.characteristics : "",
+        item.examples ? "Examples: " + item.examples : ""].filter(Boolean);
+      return "**" + clean(item.title) + "**\\n" + bits.join("\\n");
+    }).join("\\n\\n");
+  }
+  async function answerOfflineSentence(sentence) {
+    const q = clean(sentence);
+    if (!q) return { answer: "Type a complete question or sentence first.", topics: [] };
+    const items = await findEncyclopediaTopics(q, 6);
+    if (!items.length) return {
+      answer: "I couldn't find enough matching information in the offline encyclopedia to answer that reliably. Try naming the main subject or a related term. I won't invent facts.",
+      topics: []
+    };
+    const evidence = formatTopicEvidence(items);
+    const topicNames = items.map(x => clean(x.title));
+    const lead = items.length > 1
+      ? "I found several related encyclopedia topics. Here is what the stored information says, connected to your question:"
+      : "I found one relevant encyclopedia topic in the offline library:";
+    const caution = items.length < 2
+      ? "\\n\\nThis question may need more related entries than the offline library currently provides."
+      : "\\n\\nI have combined the matching entries, but this offline build does not yet contain a full local generative language model. Some connections may need a more specific question.";
+    try { localStorage.setItem("dax_offline_last_topics", JSON.stringify(topicNames)); } catch {}
+    return { answer: lead + "\\n\\n" + evidence + caution, topics: topicNames };
+  }
   async function findEncyclopediaTopic(query) {
-    let q = clean(query).toLowerCase().replace(/[^a-z0-9 ]/g, " ").trim();
-    if (!q) return null;
-    const follow = /^(?:what about|tell me about|explain|give me) (?:its|their|the) (history|background|characteristics|examples|definition)$/.exec(q);
-    if (follow) {
-      try { const last = localStorage.getItem("dax_offline_last_topic"); if (last) q = last.toLowerCase(); } catch {}
-    }
-    const first = (q.match(/[a-z]/) || [""])[0];
-    if (!first) return null;
-    const candidates = [first, "general", "extra"];
-    let best = null, bestScore = 0;
-    for (const letter of candidates) {
-      let topics = encyclopediaCache.get(letter);
-      if (!topics) {
-        try {
-          const r = await fetch(`/encyclopedia-${letter}.json`);
-          if (!r.ok) continue;
-          const data = await r.json(); topics = Array.isArray(data.topics) ? data.topics : [];
-          encyclopediaCache.set(letter, topics);
-        } catch { continue; }
-      }
-      for (const item of topics) {
-        const title = clean(item.title).toLowerCase(), keys = clean(item.keywords).toLowerCase();
-        const words = q.split(/\\s+/).filter(w => w.length > 2);
-        const overlap = words.length ? words.filter(w => title.includes(w) || keys.includes(w)).length / words.length : 0;
-        const score = q === title ? 100 : title.startsWith(q) ? 70 : title.includes(q) ? 45 : keys.includes(q) ? 30 : overlap >= 0.75 ? 20 + overlap * 8 : 0;
-        if (score > bestScore) { best = item; bestScore = score; }
-      }
-      if (bestScore >= 100) break;
-    }
-    if (!best) return null;
-    try { localStorage.setItem("dax_offline_last_topic", best.title); } catch {}
-    const details = [best.text, best.longText, best.detailedText,
-      best.history ? "Background / history: " + best.history : "",
-      best.characteristics ? "Characteristics: " + best.characteristics : "",
-      best.examples ? "Examples: " + best.examples : ""].filter(Boolean);
-    return `**${best.title}**\n\n${details.join("\n\n")}`.slice(0, 9000);
+    const result = await answerOfflineSentence(query);
+    return result.topics.length ? result.answer : null;
   }
   window.daxFindEncyclopediaTopic = findEncyclopediaTopic;
+  window.daxFindEncyclopediaTopics = findEncyclopediaTopics;
+  window.daxAnswerOfflineSentence = answerOfflineSentence;
 
   window.daxOfflineSummary = summary;
   window.daxOfflineReply = function(raw, hasAttachment, history=[]) {
