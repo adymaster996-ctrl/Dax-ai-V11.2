@@ -87,6 +87,32 @@ function anonymousSession(req, res, next) {
 }
 app.use(anonymousSession);
 app.get("/api/options", (_req, res) => res.json({ guest: true, signup: false, login: false, unlimited: true }));
+// A truthful, machine-readable capability map for the UI and integrations.
+// "available" means configured in this deployment; external provider quotas still apply.
+app.get("/api/capabilities", (_req, res) => {
+  const gemini = Boolean(process.env.GEMINI_API_KEY);
+  const grounding = (process.env.GEMINI_GROUNDING || "true").toLowerCase() === "true";
+  res.json({
+    app: "Dax AI",
+    version: "12.2",
+    appMessageQuota: null,
+    providerLimitsApply: true,
+    capabilities: {
+      chat: { available: gemini, provider: "Gemini" },
+      reasoning: { available: gemini, provider: "Gemini" },
+      imageUnderstanding: { available: gemini, formats: ["image/jpeg", "image/png", "image/webp"] },
+      documentUnderstanding: { available: gemini, formats: ["text/plain", "application/pdf"] },
+      videoUnderstanding: { available: gemini, formats: ["video/mp4", "video/webm", "video/quicktime", "video/mpeg"] },
+      webResearch: { available: gemini && grounding, provider: "Google Search grounding" },
+      websiteReading: { available: true, note: "Public HTML/text pages only" },
+      imageGeneration: { available: gemini, model: process.env.GEMINI_IMAGE_MODEL || "gemini-3.1-flash-image" },
+      liveVoice: { available: gemini, model: process.env.GEMINI_LIVE_MODEL || "gemini-3.8-live" },
+      backupTextModel: { available: Boolean(process.env.DAX_FALLBACK_API_KEY && process.env.DAX_FALLBACK_MODEL) },
+      offlineKnowledge: { available: true, provider: "Bundled browser-side data; coverage depends on installed datasets" },
+      localTools: { available: true, provider: "Browser-side tools; exact features depend on device/browser support" }
+    }
+  });
+});
 app.get("/api/me", (_req, res) => res.json({ type: "guest", email: null, remaining: null, unlimited: true }));
 app.post("/api/logout", (req, res) => {
   const fresh = { t: "g", id: crypto.randomBytes(16).toString("hex") };
@@ -443,7 +469,7 @@ app.post("/api/chat", async (req, res) => {
     concise: "Keep answers short and focused unless the user asks for more detail.",
     detailed: "Give thorough explanations with useful structure and examples where appropriate."
   }[responseDetail] || "Choose answer length based on the task.";
-  const recent = (Array.isArray(history) ? history : []).slice(-10)
+  const recent = (Array.isArray(history) ? history : []).slice(-40)
     .filter(m => m && typeof m.content === "string" && (m.role === "user" || m.role === "assistant"))
     .map(m => `${m.role === "user" ? "User" : "Dax AI"}: ${m.content.slice(0, 3000)}`).join("\n\n");
   const context = recent ? `Conversation so far:\n${recent}\n\n` : "";
@@ -459,7 +485,7 @@ app.post("/api/chat", async (req, res) => {
   const prompt = `${facts}${assistantInstruction}${styleInstruction}\n${personalityInstruction}\n${detailInstruction}\n\nADVANCED ANSWER ENGINE: Identify the actual task and any sub-questions. Connect relevant concepts instead of answering isolated keywords. For explanations, cover the mechanism and cause-and-effect; for history, distinguish established facts from debated interpretations; for comparisons, compare the same criteria on both sides. Use the supplied conversation context without repeating it unnecessarily. Check names, dates, calculations and internal consistency before answering. If evidence is incomplete, say what is missing rather than inventing details. Give the clearest direct answer first, then useful reasoning and examples. Never reveal private chain-of-thought; provide a concise explanation of the method instead.\n\n${context}${fileNote}${videoNote}${websiteNote}${photo ? "The user attached a photo. Look at it carefully, describe what is in it, read out any text you can see, then answer their request.\n\n" : ""}User question:\n${message.trim()}`;
 
   try {
-    const generationOptions = FAST_STYLES.has(style) ? { maxTokens: 700 } : {};
+    // Do not impose a Dax-side short-answer token cap. The selected Gemini model and provider quota govern output limits.\n    const generationOptions = {};
     let answer, usedBackup = false;
     try {
       answer = await geminiAnswer(prompt, photo, doc, video, generationOptions);
