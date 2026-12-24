@@ -681,10 +681,19 @@ function daxFindCachedAnswer(question) {
   } catch { return null; }
 }
 
+function daxOfflineOneSentence(value, max = 320) {
+  const text = String(value || "").replace(/\s+/g, " ").replace(/\*\*/g, "").trim();
+  if (!text) return "";
+  const match = text.match(/^.*?[.!?](?=\s|$)/);
+  let sentence = (match ? match[0] : text).trim();
+  if (sentence.length > max) sentence = sentence.slice(0, max - 1).replace(/\s+\S*$/, "") + "…";
+  return sentence;
+}
+
 async function offlineTurn(turn, text, photo, file, uid = rid(), aid = rid()) {
   let encyclopediaAnswer = null;
   const cachedAnswer = !photo && !file ? daxFindCachedAnswer(text) : null;
-  if (cachedAnswer) encyclopediaAnswer = cachedAnswer.answer + "\n\n[Saved answer · available offline on this device]";
+  if (cachedAnswer) encyclopediaAnswer = daxOfflineOneSentence(cachedAnswer.answer) || "I found a saved offline answer, but it contains no readable text.";
   const sentence = text.trim();
   const isBuiltInCommand = /^(?:hi+|hello+|hey+|yo|sup|good morning|good afternoon|good evening|remember(?: that)?\b|save fact\b|summarize this\b|check spelling\b|spell check\b|translate this\b|help me study\b|study\b|teach me\b)/i.test(sentence);
   const looksLikeSentence = sentence.length > 5 && /[a-z]{2,}/i.test(sentence) && (/[?!.]/.test(sentence) || sentence.split(/\s+/).length >= 4);
@@ -694,7 +703,7 @@ async function offlineTurn(turn, text, photo, file, uid = rid(), aid = rid()) {
       if (knowledge?.topics?.length) encyclopediaAnswer = knowledge.answer;
     } catch {}
   }
-  const reply = { id: aid, role: "assistant", content: encyclopediaAnswer || window.daxOfflineReply(text, Boolean(photo || file), current.messages), warning: "Offline mode · using on-device tools, multi-topic encyclopedia search and saved chats." };
+  const reply = { id: aid, role: "assistant", content: encyclopediaAnswer || window.daxOfflineReply(text, Boolean(photo || file), current.messages), warning: "Offline mode · one-sentence answer from local knowledge or a saved answer." };
   appendAnswer(turn, reply);
   current.messages.push({ id: uid, role: "user", content: text, ...(photo ? { image: photo.thumb } : {}), ...(file ? { fileName: file.name } : {}) }, reply);
   if (photo || file) attachCache.set(uid, { photo, file });
