@@ -18,7 +18,7 @@ const shardFor = title => {
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function sparql(offset) {
-  const query = `SELECT ?label ?description WHERE {
+  const query = `SELECT ?item ?label ?description WHERE {
     ?item <http://www.w3.org/2000/01/rdf-schema#label> ?label ;
           <http://schema.org/description> ?description .
     FILTER(LANG(?label) = "en" && LANG(?description) = "en")
