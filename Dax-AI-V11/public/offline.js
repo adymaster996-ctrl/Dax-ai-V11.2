@@ -56,9 +56,10 @@
   // then assemble a cautious explanation from the stored source text.
   const encyclopediaCache = new Map();
   const STOP = new Set(("a an the and or but if then than so of to in on at by for from with about into over under between through during after before is are was were be been being do does did can could would should why how what when where who which that this these those it its their them they he she we you your i my me as up down stay stays pull pulls make makes made happen happened explain tell show give use using used help does not").split(" "));
+  const ALIASES = { aeroplane:["airplane","aircraft","plane"], airplane:["aeroplane","aircraft","plane"], uk:["united kingdom","britain","british"], britain:["united kingdom","uk","british"], british:["united kingdom","britain","uk"], us:["united states","america","american"], america:["united states","us","american"], american:["united states","america","us"], rome:["roman","roman empire"], roman:["rome","roman empire"], collapse:["fall","decline"], fell:["fall","collapse","decline"] };
   const normalWords = value => clean(value).toLowerCase().normalize("NFKD")
-    .replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, " ")
-    .trim().split(/\\s+/).filter(w => w.length > 2 && !STOP.has(w));
+    .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ")
+    .trim().split(/\s+/).filter(w => w.length > 2 && !STOP.has(w));
   async function loadEncyclopediaShard(letter) {
     let topics = encyclopediaCache.get(letter);
     if (topics) return topics;
@@ -78,8 +79,9 @@
   async function findEncyclopediaTopics(sentence, limit = 6) {
     const q = clean(sentence);
     const words = normalWords(q);
+    const expandedWords = [...new Set(words.flatMap(w => [w, ...(ALIASES[w] || []).flatMap(x => normalWords(x))]))];
     if (!q || !words.length) return [];
-    const letters = [...new Set(words.map(w => w[0]))].slice(0, 9);
+    const letters = [...new Set(expandedWords.map(w => w[0]))].slice(0, 12);
     const shardNames = [...letters, "general", "extra"];
     const shards = await Promise.all(shardNames.map(loadEncyclopediaShard));
     const scored = new Map();
@@ -92,7 +94,7 @@
       const keyWords = normalWords(keys);
       const bodyWords = new Set(normalWords(body));
       let score = 0;
-      for (const w of words) {
+      for (const w of expandedWords) {
         if (title === w) score += 12;
         else if (titleWords.includes(w)) score += 8;
         else if (keys.includes(w)) score += 5;
@@ -116,8 +118,8 @@
         item.history ? "History/background: " + item.history : "",
         item.characteristics ? "Characteristics: " + item.characteristics : "",
         item.examples ? "Examples: " + item.examples : ""].filter(Boolean);
-      return "**" + clean(item.title) + "**\\n" + bits.join("\\n");
-    }).join("\\n\\n");
+      return "**" + clean(item.title) + "**\n" + bits.join("\n");
+    }).join("\n\n");
   }
   async function answerOfflineSentence(sentence) {
     const q = clean(sentence);
@@ -133,10 +135,10 @@
       ? "I found several related encyclopedia topics. Here is what the stored information says, connected to your question:"
       : "I found one relevant encyclopedia topic in the offline library:";
     const caution = items.length < 2
-      ? "\\n\\nThis question may need more related entries than the offline library currently provides."
-      : "\\n\\nI have combined the matching entries, but this offline build does not yet contain a full local generative language model. Some connections may need a more specific question.";
+      ? "\n\nThis question may need more related entries than the offline library currently provides."
+      : "\n\nI have combined the matching entries, but this offline build does not yet contain a full local generative language model. Some connections may need a more specific question.";
     try { localStorage.setItem("dax_offline_last_topics", JSON.stringify(topicNames)); } catch {}
-    return { answer: lead + "\\n\\n" + evidence + caution, topics: topicNames };
+    return { answer: lead + "\n\n" + evidence + caution, topics: topicNames };
   }
   async function findEncyclopediaTopic(query) {
     const result = await answerOfflineSentence(query);
