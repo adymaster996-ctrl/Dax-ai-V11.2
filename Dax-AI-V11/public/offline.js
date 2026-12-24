@@ -121,24 +121,31 @@
       return "**" + clean(item.title) + "**\n" + bits.join("\n");
     }).join("\n\n");
   }
+  function firstCleanSentence(value, max = 260) {
+    const text = clean(value).replace(/^#+\s*/, "").replace(/\*\*/g, "");
+    if (!text) return "";
+    const match = text.match(/^.*?[.!?](?=\s|$)/);
+    let sentence = (match ? match[0] : text).trim();
+    if (sentence.length > max) sentence = sentence.slice(0, max - 1).replace(/\s+\S*$/, "") + "…";
+    return sentence;
+  }
   async function answerOfflineSentence(sentence) {
     const q = clean(sentence);
-    if (!q) return { answer: "Type a complete question or sentence first.", topics: [] };
-    const items = await findEncyclopediaTopics(q, 6);
+    if (!q) return { answer: "Please enter a sentence for Dax to answer.", topics: [] };
+    const items = await findEncyclopediaTopics(q, 1);
     if (!items.length) return {
-      answer: "I couldn't find enough matching information in the offline encyclopedia to answer that reliably. Try naming the main subject or a related term. I won't invent facts.",
+      answer: "I couldn't find a reliable match in the offline encyclopedia, so I won't guess.",
       topics: []
     };
-    const evidence = formatTopicEvidence(items);
-    const topicNames = items.map(x => clean(x.title));
-    const lead = items.length > 1
-      ? "I found several related encyclopedia topics. Here is what the stored information says, connected to your question:"
-      : "I found one relevant encyclopedia topic in the offline library:";
-    const caution = items.length < 2
-      ? "\n\nThis question may need more related entries than the offline library currently provides."
-      : "\n\nI have combined the matching entries, but this offline build does not yet contain a full local generative language model. Some connections may need a more specific question.";
-    try { localStorage.setItem("dax_offline_last_topics", JSON.stringify(topicNames)); } catch {}
-    return { answer: lead + "\n\n" + evidence + caution, topics: topicNames };
+    const item = items[0];
+    const topicName = clean(item.title);
+    const source = [item.text, item.longText, item.detailedText, item.history, item.characteristics, item.examples]
+      .map(firstCleanSentence).find(Boolean);
+    const answer = source
+      ? firstCleanSentence(topicName + ": " + source, 320)
+      : firstCleanSentence("I found " + topicName + " in the offline library, but its entry has no explanation yet.", 320);
+    try { localStorage.setItem("dax_offline_last_topics", JSON.stringify([topicName])); } catch {}
+    return { answer, topics: [topicName] };
   }
   async function findEncyclopediaTopic(query) {
     const result = await answerOfflineSentence(query);
