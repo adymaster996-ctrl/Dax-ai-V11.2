@@ -9,7 +9,21 @@ const PUBLIC = path.resolve("public");
 const TARGET = 50000;
 const BATCH = 5000;
 const API = "https://query.wikidata.org/sparql";
-const suffix = /:\\s*(connections|everyday examples|history|importance|characteristics|definition|background|uses|types|examples)$/i;
+const templateSections = new Set([
+  "connections", "everyday examples", "examples", "features", "history and development",
+  "how it works", "importance", "key features", "key ideas", "overview and definition",
+  "parts and structure", "processes and behaviour", "questions for further learning",
+  "real-world connections", "related concepts", "types and examples"
+]);
+const templateEndings = /\\s*[—–-]\\s*(?:how it works|importance and uses|key characteristics|overview)$/i;
+function isGeneratedTemplateTitle(title) {
+  const value = String(title || "").trim();
+  if (templateEndings.test(value)) return true;
+  const colon = value.indexOf(":");
+  if (colon < 0) return false;
+  const tail = value.slice(colon + 1).trim().replace(templateEndings, "").trim().toLowerCase();
+  return templateSections.has(tail);
+}
 const normalize = s => String(s || "").normalize("NFKC").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const shardFor = title => {
   const c = normalize(title)[0] || "x";
@@ -49,7 +63,7 @@ for (const letter of "abcdefghijklmnopqrstuvwxyz") {
     const data = JSON.parse(await fs.readFile(file, "utf8"));
     for (const entry of data.topics || []) {
       const title = String(entry.title || "").trim();
-      if (!title || suffix.test(title)) continue;
+      if (!title || isGeneratedTemplateTitle(title)) continue;
       const key = normalize(title);
       if (key && !topics.has(key)) topics.set(key, entry);
     }
