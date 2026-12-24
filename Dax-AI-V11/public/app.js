@@ -646,7 +646,10 @@ function restoreDraft(raw, photo, file) {
 }
 async function offlineTurn(turn, text, photo, file, uid = rid(), aid = rid()) {
   let encyclopediaAnswer = null;
-  if (!photo && !file && text.trim().length > 5 && (/\?\s*$/.test(text.trim()) || /^(?:why|how|what|who|where|when|which|explain|compare|describe|tell me about|what happened|how did)\b/i.test(text.trim()))) {
+  const sentence = text.trim();
+  const isBuiltInCommand = /^(?:hi+|hello+|hey+|yo|sup|good morning|good afternoon|good evening|remember(?: that)?\b|save fact\b|summarize this\b|check spelling\b|spell check\b|translate this\b|help me study\b|study\b|teach me\b)/i.test(sentence);
+  const looksLikeSentence = sentence.length > 5 && /[a-z]{2,}/i.test(sentence) && (/[?!.]/.test(sentence) || sentence.split(/\s+/).length >= 4);
+  if (!photo && !file && looksLikeSentence && !isBuiltInCommand) {
     try {
       const knowledge = await window.daxAnswerOfflineSentence?.(text);
       if (knowledge?.topics?.length) encyclopediaAnswer = knowledge.answer;
