@@ -65,7 +65,7 @@
       <header class="topbar">
         <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
         <div><span class="eyebrow">YOUR PERSONAL AI WORKSPACE</span><h1>Chat, research and ideas in one place.</h1></div>
-        <div class="top-actions"><button class="beta-pill" id="aiStudioBtn" type="button">🤖 AI Studio</button><button class="beta-pill" id="imageCreatorBtn" type="button" data-dax-prompt="AI image generation image creator art illustration photo">🎨 Image Creator</button><button class="beta-pill" id="faceTrackerBtn" type="button">🙂 Face Tracker</button><button class="beta-pill" id="fileEditorBtn" type="button">🛠 File Editor</button><button class="beta-pill" id="daxFeaturesBtn" type="button" aria-haspopup="dialog">✦ New features</button></div>
+        <div class="top-actions"><button class="beta-pill" id="browseSentenceIdeasBtn" type="button">📚 Browse 10K sentences</button><button class="beta-pill" id="aiStudioBtn" type="button">🤖 AI Studio</button><button class="beta-pill" id="imageCreatorBtn" type="button" data-dax-prompt="AI image generation image creator art illustration photo">🎨 Image Creator</button><button class="beta-pill" id="faceTrackerBtn" type="button">🙂 Face Tracker</button><button class="beta-pill" id="fileEditorBtn" type="button">🛠 File Editor</button><button class="beta-pill" id="daxFeaturesBtn" type="button" aria-haspopup="dialog">✦ New features</button></div>
       </header>
 
       <section class="welcome" id="welcome">
@@ -342,7 +342,31 @@
       <p class="who">Run HTML, CSS and JavaScript locally in a restricted preview. This preview is for testing your own code; it does not connect to your accounts or server.</p>
       <label class="setting-label" for="playgroundCode">Your code</label>
       <textarea id="playgroundCode" rows="12" spellcheck="false" style="width:100%;font-family:monospace" placeholder="Write HTML, CSS and JavaScript here…"><!doctype html>
-<html><body><h1>Hello from Dax AI!</h1><button onclick="document.querySelector('h1').textContent='It works!'">Test button</button><dialog id="v11ToolsDialog" class="settings-dialog"><div class="settings-inner">
+<html><body><h1>Hello from Dax AI!</h1><button onclick="document.querySelector('h1').textContent='It works!'">Test button</button><style>
+#sentenceBrowserDialog{width:min(760px,calc(100% - 24px));max-width:760px;max-height:88vh;border:1px solid var(--line,#333);border-radius:20px;padding:0;background:var(--panel,#151923);color:var(--text,#f5f5f5)}
+#sentenceBrowserDialog::backdrop{background:#05070bcc;backdrop-filter:blur(4px)}
+.sentence-browser-inner{padding:20px;display:grid;gap:14px}.sentence-browser-tools{display:grid;grid-template-columns:1fr minmax(130px,200px);gap:9px}
+.sentence-browser-tools input,.sentence-browser-tools select{min-width:0;width:100%;padding:12px;border-radius:11px;border:1px solid var(--line,#444);background:var(--panel2,#202635);color:inherit}
+#sentenceBrowserList{display:grid;gap:8px;max-height:48vh;overflow:auto;padding-right:3px}
+.sentence-idea{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line,#383e4c);border-radius:12px;background:var(--panel2,#202635)}
+.sentence-idea strong{display:block;font-size:14px;font-weight:600}.sentence-idea small{display:block;margin-top:4px;opacity:.65;font-size:12px}
+.sentence-idea button,.sentence-browser-page button{border:1px solid var(--line,#555);border-radius:9px;padding:8px 12px;background:var(--brand,#5865e8);color:white;cursor:pointer}
+.sentence-browser-page{display:flex;align-items:center;justify-content:space-between;gap:10px}.sentence-browser-page button:disabled{opacity:.4;cursor:not-allowed}
+.sentence-empty{padding:22px;text-align:center;opacity:.7}
+@media(max-width:560px){.sentence-browser-tools{grid-template-columns:1fr}.sentence-browser-inner{padding:14px}.sentence-idea{align-items:flex-start}.sentence-idea button{flex-shrink:0}}
+</style>
+<dialog id="sentenceBrowserDialog" class="settings-dialog" aria-labelledby="sentenceBrowserTitle">
+ <div class="sentence-browser-inner">
+  <div class="dialog-head"><div><span class="eyebrow">DAX AI · IDEA LIBRARY</span><h2 id="sentenceBrowserTitle">Browse 10,000 sentence ideas</h2></div><button id="closeSentenceBrowser" class="close" type="button" aria-label="Close">×</button></div>
+  <p class="who">Search by keyword, filter by topic, or pick a random idea. Press Use to put a sentence into your chat box.</p>
+  <div class="sentence-browser-tools"><input id="sentenceBrowserSearch" type="search" placeholder="Search sentences or topics…" aria-label="Search sentence ideas"><select id="sentenceBrowserTopic" aria-label="Filter by topic"><option value="">All topics</option></select></div>
+  <div class="row" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong id="sentenceBrowserCount">Loading…</strong><button class="settings-btn" id="sentenceBrowserRandom" type="button">🎲 Random idea</button></div>
+  <div id="sentenceBrowserList" aria-live="polite"></div>
+  <div class="sentence-browser-page"><button id="sentenceBrowserPrev" type="button" disabled>← Previous</button><span id="sentenceBrowserPage" class="who">Page 1</span><button id="sentenceBrowserNext" type="button" disabled>Next →</button></div>
+ </div>
+</dialog>
+<script src="/sentence-browser.js"></script>
+<dialog id="v11ToolsDialog" class="settings-dialog"><div class="settings-inner">
 <div class="dialog-head"><div><span class="eyebrow">DAX AI V12.2</span><h2>Feature Catalogue</h2></div><button id="closeV11Tools" type="button" class="close" aria-label="Close">×</button></div>
 <p class="muted">This is the older prompt-based catalogue. Choose a workflow. It prepares a prompt in chat; review it before sending.</p>
 <input id="v11ToolSearch" type="search" placeholder="Search legacy workflows…" aria-label="Search V11 features">
