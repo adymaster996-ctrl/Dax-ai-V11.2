@@ -634,8 +634,8 @@ plusMenu.addEventListener("click", e => {
   else if (act === "camera") $("cameraInput").click();
   else if (act === "file") $("fileInput").click();
   else if (act === "research") { $("style").value = "research"; input.focus(); toast("Deep Research Mode on."); }
-  else if (act === "math-mode") { $("style").value = "math"; input.focus(); toast("Advanced Math on. Type your question in the message bar."); }
-  else if (act === "coding") { $("style").value = "coding"; toast("Coding mode on. Ask for code, bugs or explanations."); input.focus(); }
+  else if (act === "math-mode") { $("style").value = "math-coding"; input.focus(); toast("Maths / Coding mode on. Ask a maths or programming question."); }
+  else if (act === "coding") { $("style").value = "math-coding"; toast("Maths / Coding mode on. Ask for calculations, code or debugging."); input.focus(); }
   else if (act === "search-chats") openHistory({ search: true });
   else if (act === "pinned-chats") openHistory({ pinned: true });
   else if (act === "daily-knowledge") showDailyFact();
