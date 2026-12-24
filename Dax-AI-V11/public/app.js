@@ -641,7 +641,7 @@ plusMenu.addEventListener("click", e => {
   else if (act === "daily-knowledge") showDailyFact();
   else if (act === "export-txt") exportCurrentChat("txt");
   else if (act === "export-pdf") exportCurrentChat("pdf");
-  else if (act === "template") { if (b.dataset.code) $("style").value = "coding"; input.value = b.dataset.text.replace(/\\n/g, "\n"); input.dispatchEvent(new Event("input")); input.focus(); }
+  else if (act === "template") { if (b.dataset.code) $("style").value = "math-coding"; input.value = b.dataset.text.replace(/\\n/g, "\n"); input.dispatchEvent(new Event("input")); input.focus(); }
 });
 $("photoRemove").addEventListener("click", () => setPhoto(null));
 
