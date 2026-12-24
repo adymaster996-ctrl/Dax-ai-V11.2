@@ -524,3 +524,16 @@ body[data-theme="light"] .answer-content{color:var(--chat-assistant-text, #30344
 .learning-launchers .suggestion{justify-content:flex-start;gap:12px;min-height:76px;padding:13px 16px}
 .learning-launchers .suggestion>span:first-child{flex:0 0 34px;width:34px;text-align:center;font-size:20px}
 .learning-launchers .suggestion>span:nth-child(2){flex:1;min-width:0}
+
+
+/* V12 custom user chat bubble design */
+.user-bubble{
+  max-width:var(--chat-user-width,85%);
+  padding:var(--chat-user-padding,13px 16px);
+  border-radius:var(--chat-user-radius,18px) var(--chat-user-radius,18px) 5px var(--chat-user-radius,18px);
+  background:var(--chat-user-bg,#272638)!important;
+  color:var(--chat-user-text,#fff)!important;
+  overflow-wrap:anywhere;
+}
+.chat-colour-panel input[type="range"]{width:100%;accent-color:var(--brand,#9b8aff);margin:7px 0 14px}
+.chat-colour-panel output{float:right;color:var(--muted);font-size:12px}
