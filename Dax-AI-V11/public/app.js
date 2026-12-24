@@ -644,12 +644,51 @@ function restoreDraft(raw, photo, file) {
   input.value = [PHOTO_DEFAULT, FILE_DEFAULT].includes(raw) ? "" : raw;
   input.dispatchEvent(new Event("input")); setPhoto(photo); setFile(file);
 }
+// Small on-device answer cache: successful online answers can be reused when the network drops.
+const DAX_LOCAL_ANSWER_CACHE = "dax_local_answer_cache_v1";
+function daxNormalizeQuestion(value) {
+  return String(value || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, " ").trim();
+}
+function daxRememberAnswer(question, answer) {
+  const q = String(question || "").trim(), a = String(answer || "").trim();
+  if (q.length < 8 || a.length < 30 || q.length > 1200 || a.length > 12000) return;
+  try {
+    const items = JSON.parse(localStorage.getItem(DAX_LOCAL_ANSWER_CACHE) || "[]");
+    const key = daxNormalizeQuestion(q);
+    const next = [{ question:q.slice(0,1200), answer:a.slice(0,12000), key, savedAt:Date.now() },
+      ...items.filter(x => x && x.key !== key)].slice(0, 150);
+    localStorage.setItem(DAX_LOCAL_ANSWER_CACHE, JSON.stringify(next));
+  } catch {}
+}
+function daxFindCachedAnswer(question) {
+  const key = daxNormalizeQuestion(question);
+  if (!key) return null;
+  try {
+    const items = JSON.parse(localStorage.getItem(DAX_LOCAL_ANSWER_CACHE) || "[]");
+    const exact = items.find(x => x?.key === key);
+    if (exact) return exact;
+    const words = new Set(key.split(" ").filter(w => w.length > 2));
+    if (words.size < 4) return null;
+    let best = null, bestScore = 0;
+    for (const item of items) {
+      const other = new Set(String(item?.key || "").split(" ").filter(w => w.length > 2));
+      if (!other.size) continue;
+      let overlap = 0; for (const word of words) if (other.has(word)) overlap++;
+      const score = overlap / (words.size + other.size - overlap);
+      if (score > bestScore) { bestScore = score; best = item; }
+    }
+    return bestScore >= 0.82 ? best : null;
+  } catch { return null; }
+}
+
 async function offlineTurn(turn, text, photo, file, uid = rid(), aid = rid()) {
   let encyclopediaAnswer = null;
+  const cachedAnswer = !photo && !file ? daxFindCachedAnswer(text) : null;
+  if (cachedAnswer) encyclopediaAnswer = cachedAnswer.answer + "\n\n[Saved answer · available offline on this device]";
   const sentence = text.trim();
   const isBuiltInCommand = /^(?:hi+|hello+|hey+|yo|sup|good morning|good afternoon|good evening|remember(?: that)?\b|save fact\b|summarize this\b|check spelling\b|spell check\b|translate this\b|help me study\b|study\b|teach me\b)/i.test(sentence);
   const looksLikeSentence = sentence.length > 5 && /[a-z]{2,}/i.test(sentence) && (/[?!.]/.test(sentence) || sentence.split(/\s+/).length >= 4);
-  if (!photo && !file && looksLikeSentence && !isBuiltInCommand) {
+  if (!encyclopediaAnswer && !photo && !file && looksLikeSentence && !isBuiltInCommand) {
     try {
       const knowledge = await window.daxAnswerOfflineSentence?.(text);
       if (knowledge?.topics?.length) encyclopediaAnswer = knowledge.answer;
@@ -787,6 +826,7 @@ async function sendMessage(raw, photo, file) {
       appendAnswer(turn, { content: data.error || `Request failed (${response.status}).`, error: true });
       restoreDraft(raw, photo, file);   // let them retry; failed turns aren't saved
     } else {
+      daxRememberAnswer(text, data.combined);
       const reply = { id: aid, role: "assistant", content: data.combined, warning: data.synthesisWarning || undefined };
       appendAnswer(turn, reply);
       current.messages.push({ id: uid, role: "user", content: text, ...(photo ? { image: photo.thumb } : {}), ...(file ? { fileName: file.name } : {}) }, reply);
@@ -805,7 +845,8 @@ async function sendMessage(raw, photo, file) {
       turn.remove(); restoreDraft(raw, photo, file);
       welcome.hidden = current.messages.length > 0;
       toast("Stopped.");
-    } else if (forceOffline || !navigator.onLine) {
+    } else if (forceOffline || !navigator.onLine || e instanceof TypeError || /server unavailable|failed to fetch|networkerror/i.test(String(e.message || e))) {
+      // Hybrid failover: if Gemini or the app server cannot be reached, answer locally.
       sent = await offlineTurn(turn, text, photo, file, uid, aid);
     } else {
       appendAnswer(turn, { content: `Couldn't reach the app server. Make sure it is running, then try again. ${e.message}`, error: true });
