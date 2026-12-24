@@ -15,7 +15,7 @@
     root.style.setProperty('--line',valid(d.line)?d.line:defaults.line);
     root.style.setProperty('--brand',d.accent); root.style.setProperty('--brand2',d.accent);
     root.style.setProperty('--brand-soft',d.accent+'33');
-    root.style.setProperty('--accent',d.accent);
+    root.style.setProperty('--accent',d.accent); root.style.setProperty('--accent2',d.accent);
     root.style.setProperty('--dax-corner',Math.max(4,Math.min(28,Number(d.corners)||14))+'px');
     root.style.setProperty('--dax-bg-image',safeUrl(d.image)?'url("'+safeUrl(d.image).replace(/["\\\\]/g,'')+'")':'none');
     root.style.setProperty('--dax-bg-dim',String(Math.max(0,Math.min(85,Number(d.dim)||0))/100));
@@ -32,7 +32,7 @@
   }
   function reset(){
     try{localStorage.removeItem(KEY);}catch{}
-    ['--bg','--panel','--panel2','--text','--line','--brand','--brand2','--brand-soft','--accent','--dax-corner','--dax-bg-image','--dax-bg-dim','--dax-font'].forEach(k=>document.documentElement.style.removeProperty(k));
+    ['--bg','--panel','--panel2','--text','--line','--brand','--brand2','--brand-soft','--accent','--accent2','--dax-corner','--dax-bg-image','--dax-bg-dim','--dax-font'].forEach(k=>document.documentElement.style.removeProperty(k));
     document.body.removeAttribute('data-custom-theme'); fill(defaults);
   }
   $('applyCustomTheme')?.addEventListener('click',()=>{
