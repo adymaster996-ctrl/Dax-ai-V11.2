@@ -552,16 +552,3 @@ body[data-custom-theme="true"] .suggestion,
 body[data-custom-theme="true"] .status-card{border-radius:var(--dax-corner,14px)}
 .custom-theme-panel input[type="range"]{width:100%;accent-color:var(--brand);margin:7px 0 14px}
 .custom-theme-panel output{float:right;color:var(--muted);font-size:12px}
-
-/* V12.2: consistent, easier-to-use controls across the whole app. */
-:root{--dax-ui-gap:12px;--dax-control-pad:11px}
-body[data-density="compact"]{--dax-ui-gap:7px;--dax-control-pad:8px}
-body[data-density="balanced"]{--dax-ui-gap:10px;--dax-control-pad:10px}
-body[data-density="comfortable"]{--dax-ui-gap:14px;--dax-control-pad:12px}
-body[data-controlsize="large"] button,body[data-controlsize="large"] input,body[data-controlsize="large"] select,body[data-controlsize="large"] textarea{min-height:46px}
-body[data-controlsize="small"] button,body[data-controlsize="small"] input,body[data-controlsize="small"] select{min-height:32px;font-size:.92em}
-button,input,select,textarea{touch-action:manipulation}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--brand,var(--accent));outline-offset:2px}
-.settings-section,.v11-tool-card,.dax-chart-card,.custom-theme-panel{scroll-margin-top:14px}
-body[data-motion="reduced"] *,body[data-motion="reduced"] *::before,body[data-motion="reduced"] *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-@media(max-width:600px){.settings-inner{padding:12px}.settings-section{margin-block:var(--dax-ui-gap)}.setting-select,.setting-input{width:100%;box-sizing:border-box}.v11-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.v11-tool-card{padding:10px;min-width:0}}
