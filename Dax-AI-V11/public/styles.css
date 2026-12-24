@@ -537,3 +537,18 @@ body[data-theme="light"] .answer-content{color:var(--chat-assistant-text, #30344
 }
 .chat-colour-panel input[type="range"]{width:100%;accent-color:var(--brand,#9b8aff);margin:7px 0 14px}
 .chat-colour-panel output{float:right;color:var(--muted);font-size:12px}
+
+
+/* V12 expanded theme customisation */
+body[data-custom-theme="true"]{font-family:var(--dax-font,Inter,ui-sans-serif,system-ui,sans-serif)}
+body[data-custom-theme="true"] .app-shell{
+  background-color:var(--bg);
+  background-image:linear-gradient(rgba(0,0,0,var(--dax-bg-dim,0)),rgba(0,0,0,var(--dax-bg-dim,0))),var(--dax-bg-image,none);
+  background-position:center;background-size:cover;background-attachment:fixed;
+}
+body[data-custom-theme="true"] .settings-btn,
+body[data-custom-theme="true"] .new-chat,
+body[data-custom-theme="true"] .suggestion,
+body[data-custom-theme="true"] .status-card{border-radius:var(--dax-corner,14px)}
+.custom-theme-panel input[type="range"]{width:100%;accent-color:var(--brand);margin:7px 0 14px}
+.custom-theme-panel output{float:right;color:var(--muted);font-size:12px}
