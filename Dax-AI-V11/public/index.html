@@ -382,6 +382,12 @@
         <small id="whoEmail" class="who"></small>
       </div>
       
+      <div class="settings-section" id="capabilityCenter">
+        <div class="side-label">AI CAPABILITIES</div>
+        <small class="who">Live status for this Dax deployment. Provider quotas, billing, model availability and device support still apply.</small>
+        <div id="capabilityStatus" class="capability-list"><small class="who">Checking available capabilities…</small></div>
+        <button class="settings-btn" id="refreshCapabilities" type="button">↻ Refresh capability status</button>
+      </div>
       <div class="settings-section">
         <div class="side-label">YOUR DATA</div>
         <small class="who">Your conversations are saved on this device and can sync to this browser profile when the server is available. Export a backup to move them to another device.</small>
@@ -547,6 +553,7 @@
   <script src="/v114-features.js"></script>
   <script src="/file-editor.js"></script>
   <script src="/app.js"></script>
+  <script src="/capability-center.js"></script>
   <script src="/v10-custom-theme.js"></script>
   <script src="/chat-colours.js"></script>
   <script src="/voice.js"></script>
