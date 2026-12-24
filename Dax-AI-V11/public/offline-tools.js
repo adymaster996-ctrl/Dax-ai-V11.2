@@ -47,9 +47,34 @@
     const w=workspace();
     const wrap=(title,body)=>{w.innerHTML=`<h3>${title}</h3>${body}`;};
     if(tool==='sentences') {
-      w.innerHTML='<h3>Offline Sentence Lab</h3><p>Ask complete questions. Dax searches your on-device A–Z encyclopedia for several related topics and combines the information it finds. This tool does not call Gemini, Google or a remote AI service.</p><label for="offlineSentenceInput"><b>Your question</b></label><textarea id="offlineSentenceInput" rows="4" maxlength="1200" placeholder="Example: Why does an aeroplane stay up when gravity pulls it down?"></textarea><div class="hub-row"><button type="button" data-sentence-example="Why does an aeroplane stay up when gravity pulls it down?">Aeroplane and gravity</button><button type="button" data-sentence-example="How did the Roman Empire fall?">Fall of Rome</button><button type="button" data-sentence-example="What happened between the United States and the United Kingdom?">US and UK history</button></div><div class="hub-row"><button type="button" id="askOfflineSentence">🔎 Search offline knowledge</button><button type="button" id="sendOfflineSentence">Send question to chat</button></div><p id="offlineSentenceStatus" role="status"></p><div id="offlineSentenceAnswer" class="tool-result" style="white-space:pre-wrap;padding:12px"></div><p class="tool-help-note">Honest limitation: this version retrieves and connects matching stored entries. A bundled local language model is still needed for fully fluent, open-ended reasoning. Missing facts are not invented.</p>';
+      w.innerHTML='<h3>Offline Sentence Lab</h3><p>Ask complete questions. Dax searches your on-device A–Z encyclopedia for several related topics and combines the information it finds. This tool does not call Gemini, Google or a remote AI service.</p><label for="offlineSentenceInput"><b>Your question</b></label><textarea id="offlineSentenceInput" rows="4" maxlength="1200" placeholder="Example: Why does an aeroplane stay up when gravity pulls it down?"></textarea><div class="hub-row"><button type="button" data-sentence-example="Why does an aeroplane stay up when gravity pulls it down?">Aeroplane and gravity</button><button type="button" data-sentence-example="How did the Roman Empire fall?">Fall of Rome</button><button type="button" data-sentence-example="What happened between the United States and the United Kingdom?">US and UK history</button></div><div class="hub-row"><button type="button" id="askOfflineSentence">🔎 Search offline knowledge</button><button type="button" id="sendOfflineSentence">Send question to chat</button><button type="button" id="browseSentenceIdeas">💡 Browse 10,000 sentence ideas</button></div><div id="offlineSentenceIdeas" class="hub-row" aria-live="polite"></div><p id="offlineSentenceStatus" role="status"></p><div id="offlineSentenceAnswer" class="tool-result" style="white-space:pre-wrap;padding:12px"></div><p class="tool-help-note">Honest limitation: this version retrieves and connects matching stored entries. A bundled local language model is still needed for fully fluent, open-ended reasoning. Missing facts are not invented.</p>';
       const input=$('offlineSentenceInput'), output=$('offlineSentenceAnswer'), status=$('offlineSentenceStatus');
       w.querySelectorAll('[data-sentence-example]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.sentenceExample;input.focus();}));
+      $('browseSentenceIdeas').onclick=async()=>{
+        const list=$('offlineSentenceIdeas');
+        list.replaceChildren();
+        status.textContent='Loading the offline sentence idea library…';
+        try {
+          const response=await fetch('/sentence-ideas.json');
+          if(!response.ok) throw new Error('Sentence ideas have not been built into this deployment yet.');
+          const data=await response.json();
+          const ideas=Array.isArray(data.ideas)?data.ideas:[];
+          const picked=[];
+          const used=new Set();
+          while(picked.length<5 && used.size<ideas.length) {
+            const index=Math.floor(Math.random()*ideas.length);
+            if(used.has(index)) continue;
+            used.add(index); picked.push(ideas[index]);
+          }
+          picked.forEach(item=>{
+            const button=document.createElement('button');
+            button.type='button'; button.textContent=item.question;
+            button.addEventListener('click',()=>{input.value=item.question;input.focus();});
+            list.append(button);
+          });
+          status.textContent='Showing 5 of '+ideas.length.toLocaleString()+' offline sentence ideas. Tap one to put it in the question box.';
+        } catch(error) { status.textContent=error.message||'Could not load sentence ideas.'; }
+      };
       $('askOfflineSentence').onclick=async()=>{const q=input.value.trim();if(!q){status.textContent='Type a question first.';return;}status.textContent='Searching the offline encyclopedia…';output.textContent='';const result=await window.daxAnswerOfflineSentence?.(q);if(!result){status.textContent='Offline sentence engine is unavailable in this build.';return;}output.textContent=result.answer;status.textContent=result.topics.length?'Matched topics: '+result.topics.join(' · '):'No matching encyclopedia topics found.';};
       $('sendOfflineSentence').onclick=()=>{const q=input.value.trim();if(!q){status.textContent='Type a question first.';return;}const message=$('message');if(!message){status.textContent='Chat message box is unavailable.';return;}message.value=q;message.dispatchEvent(new Event('input',{bubbles:true}));panel.hidden=true;message.focus();status.textContent='Question added to chat. Make sure Offline mode is switched on before sending.';};
       return;
