@@ -818,7 +818,7 @@ async function sendMessage(raw, photo, file) {
   let sent = false;
   try {
     const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal, body: chatBody(text, historyBefore, photo, file) });
-    if (response.status >= 502 && response.status <= 504) throw new TypeError("Server unavailable");   // server asleep or restarting
+    if (response.status === 429 || response.status >= 500) throw new TypeError("AI service unavailable; switching to offline knowledge");   // server asleep or restarting
     const data = await response.json();
     loading.remove();
     const ok = response.ok && data.combined;
