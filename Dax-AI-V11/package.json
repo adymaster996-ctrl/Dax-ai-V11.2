@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "encyclopedia:build": "node scripts/build-encyclopedia.mjs"
+    "encyclopedia:build": "node scripts/build-encyclopedia.mjs",
+    "sentence-ideas:build": "node scripts/build-sentence-ideas.mjs"
   },
   "engines": {
     "node": ">=20"
