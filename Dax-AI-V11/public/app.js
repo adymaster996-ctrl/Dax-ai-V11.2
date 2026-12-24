@@ -646,11 +646,13 @@ function restoreDraft(raw, photo, file) {
 }
 async function offlineTurn(turn, text, photo, file, uid = rid(), aid = rid()) {
   let encyclopediaAnswer = null;
-  if (!photo && !file && (/^(?:what is|what are|who is|where is|when was|define|explain|tell me about|what happened to)\s+/i.test(text.trim()) || /^what about (?:its|their|the) (?:history|background|characteristics|examples|definition)\??$/i.test(text.trim()))) {
-    const topic = text.trim().replace(/^(?:what is|what are|who is|where is|when was|define|explain|tell me about|what happened to)\s+/i, "").replace(/[?.!]+$/, "");
-    encyclopediaAnswer = await window.daxFindEncyclopediaTopic?.(topic);
+  if (!photo && !file && text.trim().length > 5 && (/\?\s*$/.test(text.trim()) || /^(?:why|how|what|who|where|when|which|explain|compare|describe|tell me about|what happened|how did)\b/i.test(text.trim()))) {
+    try {
+      const knowledge = await window.daxAnswerOfflineSentence?.(text);
+      if (knowledge?.topics?.length) encyclopediaAnswer = knowledge.answer;
+    } catch {}
   }
-  const reply = { id: aid, role: "assistant", content: encyclopediaAnswer || window.daxOfflineReply(text, Boolean(photo || file), current.messages), warning: "Offline mode · using Dax’s built-in replies, saved chats and encyclopedia." };
+  const reply = { id: aid, role: "assistant", content: encyclopediaAnswer || window.daxOfflineReply(text, Boolean(photo || file), current.messages), warning: "Offline mode · using on-device tools, multi-topic encyclopedia search and saved chats." };
   appendAnswer(turn, reply);
   current.messages.push({ id: uid, role: "user", content: text, ...(photo ? { image: photo.thumb } : {}), ...(file ? { fileName: file.name } : {}) }, reply);
   if (photo || file) attachCache.set(uid, { photo, file });
