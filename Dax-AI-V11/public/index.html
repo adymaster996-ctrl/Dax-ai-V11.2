@@ -97,33 +97,12 @@
             <button class="stop-btn" type="button" id="stopBtn" aria-label="Stop generating" title="Stop generating" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor"/></svg></button>
           </div>
           <div class="plus-menu" id="plusMenu" role="menu" hidden>
-            <div class="plus-mode"><label class="select-wrap"><span>Mode</span><select id="style" aria-label="Dax AI response mode"><option value="detailed">Detailed</option><option value="fast">Fast</option><option value="simple">Simple</option><option value="math-coding">Maths / Coding</option></select></label></div>
+            <div class="plus-mode"><label class="select-wrap"><span>Response mode</span><select id="style" aria-label="Dax AI response mode"><option value="detailed">Detailed</option><option value="fast">Fast</option><option value="simple">Simple</option><option value="math-coding">Maths / Coding</option></select></label></div>
             <div class="plus-sep"></div>
-            <button type="button" class="plus-item" role="menuitem" data-act="voice-type">🎙️ <span><strong>Voice typing</strong><small>Speak a message into the chat box</small></span></button>
-            <button type="button" class="plus-item" role="menuitem" data-act="photo">🖼 <span><strong>Scan a photo</strong><small>Pick one from your gallery</small></span></button>
-            <button type="button" class="plus-item" role="menuitem" data-act="camera">📸 <span><strong>Take a photo</strong><small>Use your camera</small></span></button>
-            <button type="button" class="plus-item" role="menuitem" data-act="file">📎 <span><strong>Attach a file or video</strong><small>Video, PDF or text file</small></span></button>
-            <button type="button" class="plus-item" role="menuitem" data-act="coding">💻 <span><strong>Coding mode</strong><small>Write, debug and explain code</small></span></button>
-            <button type="button" class="plus-item" role="menuitem" data-act="pinned-chats">📌 <span><strong>Pinned chats</strong><small>Your saved favourites</small></span></button>
-            <button type="button" class="plus-item" role="menuitem" data-act="daily-knowledge">💡 <span><strong>Daily knowledge</strong><small>Show a saved fact</small></span></button>
-            <button type="button" class="plus-item" role="menuitem" data-act="export-txt">📤 <span><strong>Export this chat</strong><small>Download as TXT</small></span></button>
-            <button type="button" class="plus-item" role="menuitem" data-act="export-pdf">🖨 <span><strong>Print / Save as PDF</strong><small>Export this conversation</small></span></button>
-            <button type="button" class="plus-item" role="menuitem" data-act="math-mode">🧮 <span><strong>Advanced Math</strong><small>Type your maths question in the message bar</small></span></button>
-            <div class="plus-sep"></div>
-            <div class="plus-label">CODING</div>
-            <button type="button" class="plus-item" role="menuitem" data-act="template" data-code="1" data-text="Write code for this (include the language and a short explanation):\n">⌨️ <span><strong>Write code</strong></span></button>
-            <button type="button" class="plus-item" role="menuitem" data-act="template" data-code="1" data-text="Find and fix the bug in this code, then explain what was wrong:\n```\n\n```">🐞 <span><strong>Debug my code</strong></span></button>
-            <button type="button" class="plus-item" role="menuitem" data-act="template" data-code="1" data-text="Explain this code line by line in simple words:\n```\n\n```">🧩 <span><strong>Explain this code</strong></span></button>
-            <button type="button" class="plus-item" role="menuitem" data-act="template" data-code="1" data-text="Improve and clean up this code (keep it working):\n```\n\n```">✨ <span><strong>Improve my code</strong></span></button>
-            <div class="plus-sep"></div>
-            <div class="plus-label">QUICK ACTIONS</div>
-            <button type="button" class="plus-item" role="menuitem" data-act="template" data-text="Summarize this:\n">📝 <span><strong>Summarize</strong></span></button>
-            <button type="button" class="plus-item" role="menuitem" data-act="template" data-text="Explain this in simple words:\n">💡 <span><strong>Explain simply</strong></span></button>
-            <button type="button" class="plus-item" role="menuitem" data-act="template" data-text="Translate this into English:\n">🌍 <span><strong>Translate</strong></span></button>
-            <button type="button" class="plus-item" role="menuitem" data-act="template" data-text="Fix the grammar and improve this text:\n">✍️ <span><strong>Improve my writing</strong></span></button>
-            <button type="button" class="plus-item" role="menuitem" data-act="template" data-text="Help me study ">📚 <span><strong>Offline study helper</strong><small>Works without internet for saved topics</small></span></button>
-            <button type="button" class="plus-item" role="menuitem" data-act="template" data-text="Check spelling: ">🔤 <span><strong>Check spelling</strong><small>Basic local spelling suggestions</small></span></button>
-            <button type="button" class="plus-item" role="menuitem" data-act="template" data-text="Show my saved facts">🧠 <span><strong>Show saved memory</strong></span></button>
+            <button type="button" class="plus-item" role="menuitem" data-act="photo">🖼 <span><strong>Choose photo</strong><small>Attach an image from your gallery</small></span></button>
+            <button type="button" class="plus-item" role="menuitem" data-act="camera">📸 <span><strong>Take photo</strong><small>Use your camera</small></span></button>
+            <button type="button" class="plus-item" role="menuitem" data-act="file">📎 <span><strong>Attach file or video</strong><small>PDFs, documents, code and videos</small></span></button>
+            <button type="button" class="plus-item" role="menuitem" data-act="voice-type">🎙️ <span><strong>Voice typing</strong><small>Speak your message</small></span></button>
           </div>
           <input type="file" id="photoInput" accept="image/*" hidden>
           <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
