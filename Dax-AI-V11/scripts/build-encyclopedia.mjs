@@ -7,7 +7,7 @@ import path from "node:path";
 
 const PUBLIC = path.resolve("public");
 const TARGET = 50000;
-const BATCH = 5000;
+const BATCH = 1000;
 const API = "https://query.wikidata.org/sparql";
 const templateSections = new Set([
   "connections", "everyday examples", "examples", "features", "history and development",
@@ -39,18 +39,20 @@ async function sparql(offset) {
   } ORDER BY ?item LIMIT ${BATCH} OFFSET ${offset}`;
   const url = API + "?query=" + encodeURIComponent(query) + "&format=json";
   let last;
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 10; attempt++) {
     try {
       const response = await fetch(url, {
         headers: { "Accept": "application/sparql-results+json", "User-Agent": "DaxAI-OfflineEncyclopedia/1.0 (educational project)" },
-        signal: AbortSignal.timeout(90000)
+        signal: AbortSignal.timeout(120000)
       });
       if (!response.ok) throw new Error(`Wikidata HTTP ${response.status}`);
       const data = await response.json();
       return data.results.bindings;
     } catch (error) {
       last = error;
-      await pause(1500 * (attempt + 1));
+      const retryDelay = Math.min(45000, 5000 * (attempt + 1));
+      console.warn(`Wikidata request failed (${last?.message || "unknown error"}); retrying in ${retryDelay / 1000}s (${attempt + 1}/10).`);
+      await pause(retryDelay);
     }
   }
   throw last;
