@@ -552,3 +552,12 @@ body[data-custom-theme="true"] .suggestion,
 body[data-custom-theme="true"] .status-card{border-radius:var(--dax-corner,14px)}
 .custom-theme-panel input[type="range"]{width:100%;accent-color:var(--brand);margin:7px 0 14px}
 .custom-theme-panel output{float:right;color:var(--muted);font-size:12px}
+
+
+/* V12.2 live capability centre */
+.capability-list{display:grid;gap:7px;margin:10px 0}
+.capability-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2,transparent)}
+.capability-name{font-size:13px;color:var(--text)}
+.capability-state{font-size:11px;font-weight:700;white-space:nowrap;padding:3px 8px;border-radius:999px}
+.capability-state.is-ready{color:#0d9668;background:rgba(16,185,129,.12)}
+.capability-state.needs-setup{color:var(--muted);background:var(--line)}
