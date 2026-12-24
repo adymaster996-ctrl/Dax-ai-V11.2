@@ -688,12 +688,12 @@ async function offlineTurn(turn, text, photo, file, uid = rid(), aid = rid()) {
   const sentence = text.trim();
   const isBuiltInCommand = /^(?:hi+|hello+|hey+|yo|sup|good morning|good afternoon|good evening|remember(?: that)?\b|save fact\b|summarize this\b|check spelling\b|spell check\b|translate this\b|help me study\b|study\b|teach me\b)/i.test(sentence);
   const looksLikeSentence = sentence.length > 5 && /[a-z]{2,}/i.test(sentence) && (/[?!.]/.test(sentence) || sentence.split(/\s+/).length >= 4);
-  // Use encyclopedia retrieval only for explicit definition/topic requests.
-  // General questions and full sentences must not be answered by dumping a
-  // matching topic definition; leave those to the online model or the honest
-  // offline fallback instead.
-  const asksForDefinition = /^(?:what is|what are|define|explain)\\s+/i.test(sentence);
-  if (!encyclopediaAnswer && !photo && !file && asksForDefinition && !isBuiltInCommand) {
+  // Offline knowledge lookup must accept natural topic prompts too, not only
+  // messages beginning with "explain" or "what is". The encyclopedia matcher
+  // requires a strong title/keyword match, so unrelated body-only mentions are
+  // still excluded (for example, "acid" must not match "adjective").
+  const asksForKnowledge = sentence.length > 2 && /[a-z]{2,}/i.test(sentence);
+  if (!encyclopediaAnswer && !photo && !file && asksForKnowledge && !isBuiltInCommand) {
     try {
       const knowledge = await window.daxAnswerOfflineSentence?.(text);
       if (knowledge?.topics?.length) encyclopediaAnswer = knowledge.answer;
