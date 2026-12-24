@@ -367,6 +367,10 @@
     <label class="file-label">Choose a video<input id="faceTrackerInput" type="file" accept="video/*"></label>
     <div class="face-stage" id="faceStage"><video id="faceVideo" controls playsinline></video><canvas id="faceCanvas"></canvas></div>
     <div class="actions"><button class="settings-btn" id="faceTrackStart" type="button" disabled>▶ Start tracking</button><button class="settings-btn" id="faceTrackStop" type="button" disabled>Stop</button></div>
+    <label class="file-label">Which face should Dax follow?
+      <select id="faceTargetSelect" class="setting-select" aria-label="Choose face to track"><option value="all">All detected faces</option></select>
+    </label>
+    <small class="who">Choose a temporary label such as Face 1 or Face 2. You do not need a person's name; Dax tracks positions in this clip and does not identify anyone.</small>
     <label class="file-label">Ask about the video <input id="videoQuestion" type="text" maxlength="500" placeholder="e.g. Describe what happens from 00:12 to 00:25"></label>
     <div class="actions"><button class="settings-btn" id="videoSummaryToChat" type="button" disabled>📝 Summarize in Dax chat</button><button class="settings-btn" id="videoAskToChat" type="button" disabled>💬 Ask Dax</button><button class="settings-btn" id="videoFaceDescribeToChat" type="button" disabled>🙂 Describe visible faces</button></div>
     <p id="faceTrackerStatus" class="muted" role="status">Choose a video to begin.</p>
