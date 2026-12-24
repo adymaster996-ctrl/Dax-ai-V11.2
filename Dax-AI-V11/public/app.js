@@ -23,7 +23,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 // Personality, appearance and task assistant settings are stored locally.
 const PREF_KEY = "dax_v6_preferences";
 const TASK_KEY = "dax_v6_tasks";
-const preferences = Object.assign({ personality: "friendly", responseDetail: "adaptive", explanationStyle: "clear", answerStructure: "auto", theme: "midnight", accent: "", textSize: "medium" }, lsGet(PREF_KEY, {}));
+const preferences = Object.assign({ personality: "friendly", responseDetail: "adaptive", explanationStyle: "clear", answerStructure: "auto", interfaceDensity: "comfortable", controlSize: "normal", motion: "normal", theme: "midnight", accent: "", textSize: "medium" }, lsGet(PREF_KEY, {}));
 const readTasks = () => { const v = lsGet(TASK_KEY, []); return Array.isArray(v) ? v : []; };
 const writeTasks = v => lsSet(TASK_KEY, v.slice(0, 100));
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -31,6 +31,9 @@ function shade(hex, f) { const n = parseInt(hex.slice(1), 16); const c = s => Ma
 function applyPreferences() {
   document.body.dataset.theme = preferences.theme;
   document.body.dataset.textsize = preferences.textSize || "medium";
+  document.body.dataset.density = preferences.interfaceDensity || "comfortable";
+  document.body.dataset.controlsize = preferences.controlSize || "normal";
+  document.body.dataset.motion = preferences.motion || "normal";
   const accent = HEX.test(preferences.accent) ? preferences.accent : "";
   if (accent) { document.body.style.setProperty("--brand", accent); document.body.style.setProperty("--brand2", shade(accent, .62)); document.body.style.setProperty("--brand-soft", shade(accent, 1.25)); }
   else { ["--brand", "--brand2", "--brand-soft"].forEach(k => document.body.style.removeProperty(k)); }
@@ -42,6 +45,12 @@ function applyPreferences() {
   const x = $("explanationStyleSelect"), y = $("answerStructureSelect");
   if (x) x.value = preferences.explanationStyle || "clear";
   if (y) y.value = preferences.answerStructure || "auto";
+  const density = $("interfaceDensitySelect"), controls = $("controlSizeSelect"), motion = $("motionSelect");
+  if (density) density.value = preferences.interfaceDensity || "comfortable";
+  if (controls) controls.value = preferences.controlSize || "normal";
+  if (motion) motion.value = preferences.motion || "normal";
+  const customInstructions = $("daxCustomInstructionsInput");
+  if (customInstructions && document.activeElement !== customInstructions) customInstructions.value = window.daxCustomInstructions || "";
   document.querySelectorAll("#accentSwatches .swatch[data-color]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.color === accent)));
   const cu = $("accentCustom"); if (cu && accent) cu.value = accent;
   const custom = document.querySelector("#accentSwatches .custom");
@@ -225,7 +234,7 @@ async function loadBackup(file) {
     }
     if (Array.isArray(data.memory)) { for (const fact of data.memory.slice(0, 50)) window.daxMemory?.saveFact?.(fact); }
     if (data.preferences && typeof data.preferences === "object") {
-      for (const key of ["personality", "responseDetail", "explanationStyle", "answerStructure", "theme", "textSize"]) if (typeof data.preferences[key] === "string") preferences[key] = data.preferences[key];
+      for (const key of ["personality", "responseDetail", "explanationStyle", "answerStructure", "interfaceDensity", "controlSize", "motion", "theme", "textSize"]) if (typeof data.preferences[key] === "string") preferences[key] = data.preferences[key];
       if (typeof data.preferences.accent === "string" && (data.preferences.accent === "" || HEX.test(data.preferences.accent))) preferences.accent = data.preferences.accent;
       lsSet(PREF_KEY, preferences); applyPreferences();
     }
@@ -733,7 +742,7 @@ function chatBody(text, history, photo, file) {
     plain: "Use natural paragraphs; use lists only when they genuinely help."
   }[preferences.answerStructure || "auto"];
   return JSON.stringify({
-    message: featurePrefix + "If the user message is too unclear to answer reliably, ask one concise clarification question instead of guessing.\\n\\nAnswer preferences: " + explanationGuide + " " + structureGuide + "\\n\\n" + text + (window.daxCustomInstructions ? "\\n\\nUser response preferences: " + window.daxCustomInstructions : "") + (window.daxLearningLevel ? "\\n\\nExplain at this learning level: " + window.daxLearningLevel : ""), style: $("style").value, history, personality: preferences.personality, responseDetail: preferences.responseDetail, assistant: activeAssistant,
+    message: featurePrefix + "If the user message is too unclear to answer reliably, ask one concise clarification question instead of guessing.\\n\\nAnswer quality: Answer the exact topic asked; do not add unrelated topics. Answer each requested part separately. Be accurate and appropriately detailed, define unfamiliar terms, and use relevant examples. Never invent facts or sources. State uncertainty clearly. Avoid repetitive introductions and filler. Answer directly when the question is clear.\\n\\nAnswer preferences: " + explanationGuide + " " + structureGuide + "\\n\\n" + text + (window.daxCustomInstructions ? "\\n\\nUser response preferences: " + window.daxCustomInstructions : "") + (window.daxLearningLevel ? "\\n\\nExplain at this learning level: " + window.daxLearningLevel : ""), style: $("style").value, history, personality: preferences.personality, responseDetail: preferences.responseDetail, assistant: activeAssistant,
     image: photo ? { mimeType: "image/jpeg", data: photo.data } : undefined,
     file: file ? (file.text !== undefined ? { name: file.name, text: file.text } : { name: file.name, mimeType: file.mimeType, data: file.data }) : undefined
   });
@@ -1195,14 +1204,16 @@ const settingsDialog = $("settingsDialog");
 $("settingsBtn").addEventListener("click", () => { closeSidebar(); renderWho(); settingsDialog.showModal(); });
 $("closeSettings").addEventListener("click", () => settingsDialog.close());
 settingsDialog.addEventListener("click", e => { if (e.target === settingsDialog) settingsDialog.close(); });   // tap outside to close
-[ ["personalitySelect", "personality"], ["detailSelect", "responseDetail"], ["explanationStyleSelect", "explanationStyle"], ["answerStructureSelect", "answerStructure"], ["themeSelect", "theme"], ["textSizeSelect", "textSize"] ].forEach(([id, key]) => {
+[ ["personalitySelect", "personality"], ["detailSelect", "responseDetail"], ["explanationStyleSelect", "explanationStyle"], ["answerStructureSelect", "answerStructure"], ["interfaceDensitySelect", "interfaceDensity"], ["controlSizeSelect", "controlSize"], ["motionSelect", "motion"], ["themeSelect", "theme"], ["textSizeSelect", "textSize"] ].forEach(([id, key]) => {
   const control = $(id); if (control) control.addEventListener("change", () => savePreference(key, control.value));
 });
+window.daxCustomInstructions = (() => { try { return localStorage.getItem("dax_custom_instructions") || ""; } catch { return ""; } })();
+$("daxCustomInstructionsInput")?.addEventListener("change", e => { window.daxCustomInstructions = e.target.value.trim().slice(0,1200); try { localStorage.setItem("dax_custom_instructions", window.daxCustomInstructions); } catch {} toast("Answer preferences saved."); });
 $("taskAddBtn")?.addEventListener("click", () => { const field = $("taskInput"); if (!addTask(field.value)) return toast("Enter a task first."); field.value = ""; toast("Task added"); });
 $("taskInput")?.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("taskAddBtn").click(); } });
 document.querySelectorAll("#accentSwatches .swatch[data-color]").forEach(b => b.addEventListener("click", () => savePreference("accent", b.dataset.color)));
 $("accentCustom")?.addEventListener("input", e => savePreference("accent", e.target.value));
-$("resetAppearance")?.addEventListener("click", () => { preferences.theme = "midnight"; preferences.accent = ""; preferences.textSize = "medium"; lsSet(PREF_KEY, preferences); applyPreferences(); toast("Appearance reset."); });
+$("resetAppearance")?.addEventListener("click", () => { preferences.theme = "midnight"; preferences.accent = ""; preferences.textSize = "medium"; preferences.interfaceDensity = "comfortable"; preferences.controlSize = "normal"; preferences.motion = "normal"; lsSet(PREF_KEY, preferences); applyPreferences(); toast("Appearance reset."); });
 function renderMemory() {
   const host = $("memoryList"); if (!host) return; host.innerHTML = "";
   const facts = window.daxMemory?.facts?.() || [];
