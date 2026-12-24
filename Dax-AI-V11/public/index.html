@@ -421,7 +421,22 @@
           <button type="button" class="swatch" data-color="#d946ef" style="--c:#d946ef" role="radio" aria-label="Magenta" title="Magenta"></button><button type="button" class="swatch" data-color="#14b8a6" style="--c:#14b8a6" role="radio" aria-label="Turquoise" title="Turquoise"></button><button type="button" class="swatch" data-color="#eab308" style="--c:#eab308" role="radio" aria-label="Gold" title="Gold"></button><button type="button" class="swatch" data-color="#e11d48" style="--c:#e11d48" role="radio" aria-label="Ruby" title="Ruby"></button><button type="button" class="swatch" data-color="#0ea5e9" style="--c:#0ea5e9" role="radio" aria-label="Sky" title="Sky"></button><button type="button" class="swatch" data-color="#fb923c" style="--c:#fb923c" role="radio" aria-label="Peach" title="Peach"></button><button type="button" class="swatch" data-color="#2dd4bf" style="--c:#2dd4bf" role="radio" aria-label="Seafoam" title="Seafoam"></button><button type="button" class="swatch" data-color="#818cf8" style="--c:#818cf8" role="radio" aria-label="Periwinkle" title="Periwinkle"></button><button type="button" class="swatch" data-color="#b7791f" style="--c:#b7791f" role="radio" aria-label="Bronze" title="Bronze"></button><button type="button" class="swatch" data-color="#64748b" style="--c:#64748b" role="radio" aria-label="Charcoal" title="Charcoal"></button><label class="swatch custom" title="Pick any colour" aria-label="Custom colour"><input type="color" id="accentCustom" value="#7c5cff"><span>+</span></label>
         </div>
         <details class="custom-theme-panel"><summary>🖌️ Custom theme creator</summary>
-          <div class="image-options"><label>Background <input type="color" id="customThemeBg" value="#07070d"></label><label>Panel <input type="color" id="customThemePanel" value="#11131b"></label><label>Accent <input type="color" id="customThemeAccent" value="#7c5cff"></label></div>
+          <div class="image-options">
+            <label>Page background <input type="color" id="customThemeBg" value="#07070d"></label>
+            <label>Panel colour <input type="color" id="customThemePanel" value="#11131b"></label>
+            <label>Secondary panel <input type="color" id="customThemePanel2" value="#202331"></label>
+            <label>Main text <input type="color" id="customThemeText" value="#f3f4fa"></label>
+            <label>Accent colour <input type="color" id="customThemeAccent" value="#7c5cff"></label>
+            <label>Border colour <input type="color" id="customThemeLine" value="#2d3040"></label>
+          </div>
+          <label class="setting-label" for="customThemeImage">Background image URL</label>
+          <input class="setting-input" type="url" id="customThemeImage" placeholder="https://example.com/background.jpg" autocomplete="url">
+          <label class="setting-label" for="customThemeDim">Background dim <output id="customThemeDimValue">35%</output></label>
+          <input type="range" id="customThemeDim" min="0" max="85" value="35" step="5">
+          <label class="setting-label" for="customThemeCorners">Interface roundness <output id="customThemeCornersValue">14 px</output></label>
+          <input type="range" id="customThemeCorners" min="4" max="28" value="14" step="1">
+          <label class="setting-label" for="customThemeFont">Interface font</label>
+          <select class="setting-select" id="customThemeFont"><option value="system">System default</option><option value="rounded">Rounded</option><option value="mono">Monospace</option></select>
           <div class="tool-actions"><button type="button" class="primary" id="applyCustomTheme">Apply custom theme</button><button type="button" id="resetCustomTheme">Reset</button></div>
           <small class="who">Your custom colours are saved on this device and work offline.</small>
         </details>
