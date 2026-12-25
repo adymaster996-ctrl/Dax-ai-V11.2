@@ -5,8 +5,8 @@
   const search = $("sentenceBrowserSearch"), topic = $("sentenceBrowserTopic");
   const list = $("sentenceBrowserList"), count = $("sentenceBrowserCount"), pageLabel = $("sentenceBrowserPage");
   const prev = $("sentenceBrowserPrev"), next = $("sentenceBrowserNext"), random = $("sentenceBrowserRandom");
-  let ideas = [], filtered = [], page = 0;
-  const PAGE_SIZE = 30;
+  const pageNumbers = $("sentenceBrowserPageNumbers"), pageSizeSelect = $("sentenceBrowserPageSize");
+  let ideas = [], filtered = [], page = 0, PAGE_SIZE = 25;
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function filter() {
     const q = search.value.trim().toLowerCase(), selected = topic.value;
@@ -28,6 +28,15 @@
     count.textContent = filtered.length.toLocaleString() + " sentence ideas";
     pageLabel.textContent = "Page " + (page + 1) + " of " + totalPages;
     prev.disabled = page === 0; next.disabled = page >= totalPages - 1;
+    const windowStart = Math.max(0, Math.min(page - 2, totalPages - 5));
+    const pageList = [...new Set([0, ...Array.from({length: Math.min(5, totalPages)}, (_, i) => windowStart + i), totalPages - 1])].filter(n => n >= 0 && n < totalPages).sort((a,b) => a-b);
+    let previousPage = -1;
+    pageNumbers.innerHTML = pageList.map(n => {
+      const gap = n > previousPage + 1 ? '<span class="who" aria-hidden="true">…</span>' : '';
+      previousPage = n;
+      return gap + '<button type="button" data-page="' + n + '"' + (n === page ? ' aria-current="page" disabled' : '') + '>' + (n + 1) + '</button>';
+    }).join("");
+    pageNumbers.querySelectorAll("[data-page]").forEach(button => button.addEventListener("click", () => { page = Number(button.dataset.page); render(); }));
     list.innerHTML = shown.length ? shown.map((item, i) =>
       '<article class="sentence-idea"><div><strong>' + esc(item.question) + '</strong><small>' + esc(item.topic) + '</small></div><button type="button" data-idea-index="' + i + '">Use</button></article>'
     ).join("") : '<p class="sentence-empty">No matching ideas. Try another keyword or choose All topics.</p>';
@@ -55,6 +64,7 @@
   $("browseSentenceIdeasBtn")?.addEventListener("click", openBrowser);
   $("closeSentenceBrowser")?.addEventListener("click", () => dialog.close());
   search.addEventListener("input", filter); topic.addEventListener("change", filter);
+  pageSizeSelect.addEventListener("change", () => { PAGE_SIZE = Math.max(1, Math.min(100, Number(pageSizeSelect.value) || 25)); page = 0; render(); });
   prev.addEventListener("click", () => { if (page > 0) { page--; render(); } });
   next.addEventListener("click", () => { if ((page + 1) * PAGE_SIZE < filtered.length) { page++; render(); } });
   random.addEventListener("click", () => {
