@@ -1502,7 +1502,7 @@ $("conversationSummaryBtn")?.addEventListener("click",()=>{
   const dlg=$("workflowToolsDialog"), grid=$("workflowToolsGrid"), search=$("workflowToolsSearch"), count=$("workflowToolsCount"), showAll=$("workflowToolsShowAll");
   if(!dlg||!grid||!search) return;
   const selectors='[data-dax-prompt],[data-v9-prompt],[data-v114-tool]';
-  const featuredNames=["Smart File Manager","Smart Notes","Dax Translator","AI Diagram Maker","Dax Calculator Pro","Offline Search Engine","Conversation Summarizer","Dax Code Assistant"];
+  const featuredNames=["Deep Research","Image Understanding","Video Understanding","Video Summarisation","Diagram Creation","File Analysis","Code Generation & Review","Research Comparison"];
   let v11Items=[], v12Items=[], expanded=false;
   fetch('/v11-features.json').then(r=>r.ok?r.json():[]).then(v=>{v11Items=Array.isArray(v)?v:[];if(dlg.open)render();}).catch(()=>{});
   fetch('/v12-workspace-features.json').then(r=>r.ok?r.json():[]).then(v=>{v12Items=Array.isArray(v)?v:[];if(dlg.open)render();}).catch(()=>{});
@@ -1522,7 +1522,7 @@ $("conversationSummaryBtn")?.addEventListener("click",()=>{
     grid.replaceChildren();
     shown.forEach((item,index)=>{
       const b=document.createElement("button");b.type="button";b.className="workflow-tool-card";
-      const icon=["📁","📝","🌐","🔀","🧮","🔎","📚","💻"][index%8];
+      const icon=["🔎","🖼️","🎬","▶️","🔀","📁","💻","📊"][index%8];
       const top=document.createElement("span");top.className="workflow-tool-icon";top.textContent=icon;
       const title=document.createElement("strong");title.textContent=item.label;
       const category=document.createElement("small");category.className="workflow-tool-category";category.textContent=item.category;
