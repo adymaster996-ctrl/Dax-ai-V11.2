@@ -245,7 +245,7 @@
   }
 
   function menu() {
-    return `<div class="arcade-hero"><div style="font-size:12px;letter-spacing:2px;color:#b9a9ff;font-weight:800">DAX ARCADE · OFFLINE PLAY</div><h3>🎮 Choose your game</h3><p>16 games, quick rounds and local play — no Wi-Fi required.</p></div>
+    return `<div class="arcade-hero"><div style="font-size:12px;letter-spacing:2px;color:#b9a9ff;font-weight:800">DAX ARCADE · OFFLINE PLAY</div><h3>🎮 Choose your game</h3><p>18 games · quick play · saved high scores · works offline.</p></div>
       <div class="hub-row">
         <button type="button" data-game="guess"><b>Guess the Number</b><br><small>Guess the secret number.</small></button>
         <button type="button" data-game="ttt"><b>Tic-Tac-Toe</b><br><small>Play against Dax.</small></button>
@@ -263,12 +263,85 @@
         <button type="button" data-game="tap"><b>🚀 Tap Rush</b><br><small>Score as many taps as you can.</small></button>
         <button type="button" data-game="dodge"><b>☄️ Neon Dodge</b><br><small>Dodge the falling meteors.</small></button>
         <button type="button" data-game="jokes"><b>😂 Joke Station</b><br><small>Fresh silly jokes and random laughs.</small></button>
+        <button type="button" data-game="breaker"><b>🧱 Neon Breaker</b><br><small>Smash glowing blocks with your paddle.</small></button>
+        <button type="button" data-game="2048"><b>🔢 2048</b><br><small>Slide, merge and beat your best score.</small></button>
       </div>`;
   }
   function openGame(name) {
     const w = $('offlineToolWorkspace'); if (!w) return;
     arcadeStyle(); w.classList.add('dax-arcade');
     const back = `<div class="tool-actions"><button type="button" data-game="menu">← Back to arcade</button></div>`;
+    if (name === 'breaker') {
+      let score=0, lives=3, raf=0, running=true, won=false;
+      const W=600,H=360, canvas=document.createElement('canvas'); canvas.width=W; canvas.height=H;
+      canvas.style.cssText='display:block;width:100%;max-width:600px;aspect-ratio:5/3;border:1px solid #655b8b;border-radius:16px;background:#090d1c;touch-action:none;box-shadow:0 0 28px #6d4aff33';
+      const blocks=Array.from({length:5},(_,r)=>Array.from({length:9},(_,c)=>({x:24+c*61,y:28+r*27,alive:true,hue:(r*36+c*9)%360})));
+      const paddle={x:W/2-48,y:H-28,w:96,h:11}, ball={x:W/2,y:H-55,vx:3.2,vy:-3.7,r:7};
+      w.innerHTML='<h3>🧱 Neon Breaker</h3><p>Move your paddle with your finger or mouse. Break every glowing block. Three lives!</p><div class="tool-result" id="breakerStats">Score: 0 · Lives: 3</div>';
+      w.append(canvas);
+      const ctx=canvas.getContext('2d');
+      const backNode=document.createElement('div'); backNode.className='tool-actions';
+      backNode.innerHTML='<button type="button" id="breakerLaunch" class="arcade-action">Launch / resume</button> <button type="button" id="breakerReset">Restart</button> <button type="button" data-game="menu">← Back to arcade</button>';
+      w.append(backNode);
+      const resetBall=()=>{ball.x=paddle.x+paddle.w/2;ball.y=paddle.y-12;ball.vx=(Math.random()>.5?1:-1)*3.2;ball.vy=-3.7;};
+      const paint=()=>{
+        if(!canvas.isConnected)return;
+        ctx.clearRect(0,0,W,H);
+        const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#11142c');bg.addColorStop(1,'#071c2a');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+        ctx.strokeStyle='#ffffff0d';ctx.lineWidth=1;for(let x=0;x<W;x+=30){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+        for(const row of blocks)for(const b of row)if(b.alive){ctx.save();ctx.shadowBlur=13;ctx.shadowColor='hsl('+b.hue+' 95% 65%)';ctx.fillStyle='hsl('+b.hue+' 82% 58%)';ctx.beginPath();ctx.roundRect(b.x,b.y,51,15,5);ctx.fill();ctx.restore();}
+        ctx.save();ctx.shadowBlur=20;ctx.shadowColor='#54e6ff';ctx.fillStyle='#b4f6ff';ctx.beginPath();ctx.roundRect(paddle.x,paddle.y,paddle.w,paddle.h,7);ctx.fill();ctx.restore();
+        ctx.save();ctx.shadowBlur=20;ctx.shadowColor='#d8a4ff';ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);ctx.fill();ctx.restore();
+        if(!running){ctx.fillStyle='#ffffff';ctx.font='bold 24px system-ui';ctx.textAlign='center';ctx.fillText(won?'LEVEL CLEAR!':'PAUSED',W/2,H/2);}
+      };
+      const tick=()=>{
+        if(!canvas.isConnected)return;
+        if(running){
+          ball.x+=ball.vx;ball.y+=ball.vy;
+          if(ball.x<ball.r||ball.x>W-ball.r)ball.vx*=-1;
+          if(ball.y<ball.r)ball.vy=Math.abs(ball.vy);
+          if(ball.vy>0&&ball.y+ball.r>=paddle.y&&ball.y-ball.r<=paddle.y+paddle.h&&ball.x>=paddle.x&&ball.x<=paddle.x+paddle.w){ball.vy=-Math.abs(ball.vy);ball.vx+=((ball.x-(paddle.x+paddle.w/2))/paddle.w)*2.2;}
+          let remaining=0;
+          for(const row of blocks)for(const b of row){if(!b.alive)continue;remaining++;if(ball.x+ball.r>b.x&&ball.x-ball.r<b.x+51&&ball.y+ball.r>b.y&&ball.y-ball.r<b.y+15){b.alive=false;ball.vy*=-1;score+=10;remaining--;}}
+          if(ball.y>H+10){lives--;if(lives<=0){running=false;}else resetBall();}
+          if(remaining===0){won=true;running=false;}
+          $('breakerStats').textContent='Score: '+score+' · Lives: '+lives;
+        }
+        paint();raf=requestAnimationFrame(tick);
+      };
+      const move=e=>{const rect=canvas.getBoundingClientRect();const x=(e.clientX-rect.left)/rect.width*W;paddle.x=Math.max(0,Math.min(W-paddle.w,x-paddle.w/2));};
+      canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerdown',move);
+      $('breakerLaunch').onclick=()=>{if(lives<=0||won)return;running=!running;};
+      $('breakerReset').onclick=()=>{score=0;lives=3;won=false;running=true;for(const row of blocks)for(const b of row)b.alive=true;paddle.x=W/2-paddle.w/2;resetBall();$('breakerStats').textContent='Score: 0 · Lives: 3';};
+      resetBall();raf=requestAnimationFrame(tick);
+    }
+    if (name === '2048') {
+      const SIZE=4;let board=Array.from({length:SIZE},()=>Array(SIZE).fill(0)),score=0,over=false;
+      const bestKey='dax_arcade_2048_best';
+      let best=Number(localStorage.getItem(bestKey)||0);
+      const spawn=()=>{const empty=[];for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++)if(!board[r][c])empty.push([r,c]);if(empty.length){const [r,c]=pick(empty);board[r][c]=Math.random()<.9?2:4;}};
+      const draw=()=>{
+        const cells=board.flat().map((v,i)=>'<div style="aspect-ratio:1;display:grid;place-items:center;border-radius:10px;font-size:clamp(19px,5vw,30px);font-weight:900;background:'+(v?'hsl('+(32+Math.min(v,2048)/2048*220)+' 72% '+(v>64?'48':'65')+'%)':'#ffffff12')+';color:'+(v>64?'#fff':'#172033')+';box-shadow:inset 0 1px #ffffff30">'+(v||'')+'</div>').join('');
+        w.innerHTML='<h3>🔢 2048</h3><p>Use the arrow keys or swipe to slide matching tiles together. Reach 2048!</p><div class="tool-result">Score: '+score+' · Best: '+best+'</div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:9px;background:#29243f;border-radius:15px;max-width:420px">'+cells+'</div><div class="tool-actions"><button type="button" class="arcade-action" id="g2048New">New game</button><button type="button" data-game="menu">← Back to arcade</button></div><p class="tool-help-note">'+(over?'No more moves. Start a new game!':'Swipe or use ← ↑ → ↓')+'</p>';
+        $('g2048New').onclick=init;
+      };
+      const slide=line=>{const a=line.filter(Boolean);for(let i=0;i<a.length-1;i++)if(a[i]===a[i+1]){a[i]*=2;score+=a[i];a.splice(i+1,1);}while(a.length<SIZE)a.push(0);return a;};
+      const move=dir=>{
+        if(over)return;const before=JSON.stringify(board);
+        for(let i=0;i<SIZE;i++){
+          let line=[];for(let j=0;j<SIZE;j++)line.push(dir==='left'?board[i][j]:dir==='right'?board[i][SIZE-1-j]:dir==='up'?board[j][i]:board[SIZE-1-j][i]);
+          line=slide(line);for(let j=0;j<SIZE;j++){const r=dir==='left'||dir==='right'?i:dir==='up'?j:SIZE-1-j,c=dir==='left'?j:dir==='right'?SIZE-1-j:i;board[r][c]=line[j];}
+        }
+        if(JSON.stringify(board)!==before){spawn();best=Math.max(best,score);localStorage.setItem(bestKey,String(best));}
+        over=!board.some(row=>row.includes(0))&&!board.some((row,r)=>row.some((v,c)=>v&&((r<3&&board[r+1][c]===v)||(c<3&&board[r][c+1]===v))));draw();
+      };
+      const key=e=>{const dirs={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};if(dirs[e.key]&&w.contains(document.activeElement)){e.preventDefault();move(dirs[e.key]);}};
+      const touchStart=e=>{const t=e.changedTouches[0];touchX=t.clientX;touchY=t.clientY;};
+      let touchX=0,touchY=0;const touchEnd=e=>{const t=e.changedTouches[0],dx=t.clientX-touchX,dy=t.clientY-touchY;if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));};
+      const init=()=>{board=Array.from({length:SIZE},()=>Array(SIZE).fill(0));score=0;over=false;spawn();spawn();draw();};
+      draw();w.addEventListener('touchstart',touchStart,{passive:true});w.addEventListener('touchend',touchEnd,{passive:true});
+      w.tabIndex=0;w.addEventListener('keydown',key);
+    }
     if (name === 'guess') {
       let secret = Math.floor(Math.random() * 50) + 1, tries = 0;
       w.innerHTML = `<h3>Guess the Number</h3><p>I'm thinking of a number from 1 to 50.</p><input id="ag" type="number" min="1" max="50"><button type="button" id="agGo">Guess</button><div id="agOut" class="tool-result">Make your first guess.</div><button type="button" id="agNew">New game</button>${back}`;
@@ -444,7 +517,7 @@
     const plus = $('plusMenu'); if (!plus || plus.dataset.arcadePlus) return;
     plus.dataset.arcadePlus = '1';
     const item = document.createElement('button'); item.type = 'button'; item.className = 'plus-item'; item.setAttribute('role', 'menuitem'); item.dataset.arcadePlusItem = '1';
-    item.innerHTML = '🎮 <span><strong>Dax Mini Arcade</strong><small>Twelve games, no Wi-Fi needed</small></span>';
+    item.innerHTML = '🎮 <span><strong>Dax Mini Arcade</strong><small>18 games, no Wi-Fi needed</small></span>';
     plus.append(item);
     plus.addEventListener('click', e => {
       if (!e.target.closest('[data-arcade-plus-item]')) return;
