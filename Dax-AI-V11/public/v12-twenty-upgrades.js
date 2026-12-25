@@ -1,4 +1,4 @@
-/* Dax AI V12 — 20 practical intelligence, study and chat upgrades.
+/* Dax AI V12 — 35 practical intelligence, study, research and productivity workflows.
    Local-first utilities; AI-assisted actions are sent to the existing Dax composer only when the user chooses. */
 (()=>{'use strict';
 if(window.__dax20Loaded)return;window.__dax20Loaded=true;
@@ -61,9 +61,9 @@ const style=document.createElement('style');style.textContent=`
 #dax20Dialog pre{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:560px){#dax20Dialog .d20grid{grid-template-columns:repeat(2,minmax(0,1fr))}#dax20Dialog .d20card{padding:9px;min-height:112px}}
 `;document.head.append(style);
-const launch=document.createElement('button');launch.id='dax20Launch';launch.type='button';launch.textContent='✳ 20 New Dax AI Upgrades'; 
+const launch=document.createElement('button');launch.id='dax20Launch';launch.type='button';launch.textContent='✳ Dax AI Feature Hub · 35 tools'; 
 const side=document.querySelector('.sidebar');if(side){const target=side.querySelector('.sidebar-bottom')||side;target.prepend(launch)}else document.body.append(launch);
-const dlg=document.createElement('dialog');dlg.id='dax20Dialog';dlg.innerHTML='<div class="d20head"><div><b>Dax AI · 20 Upgrades</b><div><small>Local tools and Dax-assisted actions</small></div></div><button class="d20btn" id="d20Close">Close</button></div><div class="d20body"><input id="d20Search" type="search" placeholder="Search the 20 upgrades…"><div id="d20Grid" class="d20grid"></div><section id="d20Work" class="d20work" hidden><button class="d20btn" id="d20Back">← All upgrades</button><h3 id="d20Title"></h3><p id="d20Desc"><small></small></p><div id="d20Content"></div></section></div>';document.body.append(dlg);
+const dlg=document.createElement('dialog');dlg.id='dax20Dialog';dlg.innerHTML='<div class="d20head"><div><b>Dax AI · Feature Hub</b><div><small>Local tools and Dax-assisted actions</small></div></div><button class="d20btn" id="d20Close">Close</button></div><div class="d20body"><input id="d20Search" type="search" placeholder="Search the 20 upgrades…"><div id="d20Grid" class="d20grid"></div><section id="d20Work" class="d20work" hidden><button class="d20btn" id="d20Back">← All upgrades</button><h3 id="d20Title"></h3><p id="d20Desc"><small></small></p><div id="d20Content"></div></section></div>';document.body.append(dlg);
 const grid=$('d20Grid'),work=$('d20Work'),content=$('d20Content');
 function render(){const q=$('d20Search').value.toLowerCase();grid.innerHTML=features.map((f,i)=>({f,i})).filter(x=>x.f.join(' ').toLowerCase().includes(q)).map(x=>'<button class="d20card" data-i="'+x.i+'"><b>'+esc(x.f[0])+'</b><small>'+esc(x.f[2])+'</small></button>').join('')}
 function open(){render();dlg.showModal()}
