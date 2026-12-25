@@ -532,7 +532,8 @@ app.post("/api/chat", async (req, res) => {
   const prompt = `${facts}${assistantInstruction}${styleInstruction}\n${personalityInstruction}\n${detailInstruction}\n\nADVANCED ANSWER ENGINE: Identify the actual task and any sub-questions. Connect relevant concepts instead of answering isolated keywords. For explanations, cover the mechanism and cause-and-effect; for history, distinguish established facts from debated interpretations; for comparisons, compare the same criteria on both sides. Use the supplied conversation context without repeating it unnecessarily. Check names, dates, calculations and internal consistency before answering. If evidence is incomplete, say what is missing rather than inventing details. Give the clearest direct answer first, then useful reasoning and examples. Never reveal private chain-of-thought; provide a concise explanation of the method instead.\n\n${context}${fileNote}${videoNote}${websiteNote}${photo ? "The user attached a photo. Look at it carefully, describe what is in it, read out any text you can see, then answer their request.\n\n" : ""}User question:\n${message.trim()}`;
 
   try {
-    // Do not impose a Dax-side short-answer token cap. The selected Gemini model and provider quota govern output limits.\n    const generationOptions = {};
+    // Do not impose a Dax-side short-answer token cap. The selected Gemini model and provider quota govern output limits.
+    const generationOptions = {};
     let answer, usedBackup = false;
     try {
       answer = await geminiAnswer(prompt, photo, doc, video, generationOptions);
