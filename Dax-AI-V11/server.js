@@ -439,12 +439,12 @@ app.post("/api/generate-image", async (req, res) => {
       return res.status(response.status === 429 ? 429 : 502).json({ error: response.status === 429 ? "The image model's current quota or rate limit has been reached. Try later or check your Google AI Studio quota." : "Gemini could not generate that image. " + reason });
     }
     const parts = data.candidates?.[0]?.content?.parts || [];
-    const imagePart = parts.find(part => part.inlineData?.data && /^image\\/(png|jpeg|webp)$/.test(part.inlineData.mimeType || ""));
+    const imagePart = parts.find(part => part.inlineData?.data && /^image\/(png|jpeg|webp)$/.test(part.inlineData.mimeType || ""));
     if (!imagePart) {
       const note = parts.map(part => part.text || "").filter(Boolean).join(" ").slice(0, 300);
       return res.status(502).json({ error: note || "The image model returned no image. Try a clearer description." });
     }
-    const text = parts.map(part => part.text || "").filter(Boolean).join("\\n").slice(0, 800);
+    const text = parts.map(part => part.text || "").filter(Boolean).join("\n").slice(0, 800);
     res.json({ text, image: { mimeType: imagePart.inlineData.mimeType, data: imagePart.inlineData.data } });
   } catch (error) {
     console.error("Image generation request failed:", error.message);
