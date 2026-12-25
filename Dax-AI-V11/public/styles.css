@@ -561,3 +561,20 @@ body[data-custom-theme="true"] .status-card{border-radius:var(--dax-corner,14px)
 .capability-state{font-size:11px;font-weight:700;white-space:nowrap;padding:3px 8px;border-radius:999px}
 .capability-state.is-ready{color:#0d9668;background:rgba(16,185,129,.12)}
 .capability-state.needs-setup{color:var(--muted);background:var(--line)}
+
+/* Compact composer menu and polished workflow catalogue */
+.composer-mode{display:flex;justify-content:flex-end;margin:0 2px 7px}
+.composer-mode .select-wrap{background:transparent;border:1px solid var(--line);padding:5px 9px;border-radius:10px}
+.plus-menu{width:min(260px,calc(100% - 20px));padding:8px}
+.workflow-tools-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
+.workflow-tools-toolbar .settings-btn{white-space:nowrap;padding:9px 12px}
+.workflow-tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px;max-height:58vh;overflow:auto;padding:2px}
+.workflow-tool-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:174px;padding:16px;text-align:left;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,var(--panel2),var(--panel));color:var(--text);cursor:pointer;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.workflow-tool-card:hover{transform:translateY(-2px);border-color:var(--accent2);box-shadow:0 10px 28px #0003}
+.workflow-tool-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#8d7bd51c;font-size:20px}
+.workflow-tool-card strong{font-size:14px;line-height:1.35}
+.workflow-tool-category{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.workflow-tool-description{font-size:12px;line-height:1.45;color:var(--muted)}
+.workflow-tool-open{margin-top:auto;padding-top:5px;font-size:11px;font-weight:700;color:var(--accent)}
+.workflow-tool-card:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
+@media(max-width:560px){.workflow-tools-grid{grid-template-columns:1fr 1fr;gap:8px}.workflow-tool-card{min-height:165px;padding:12px}.workflow-tools-toolbar{align-items:flex-start;flex-direction:column}}
