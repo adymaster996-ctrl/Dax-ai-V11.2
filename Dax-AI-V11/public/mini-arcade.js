@@ -229,6 +229,13 @@
       #offlineToolWorkspace.dax-arcade .mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;max-width:420px}
       #offlineToolWorkspace.dax-arcade .mem-cell{aspect-ratio:1;border:1px solid #625a82;border-radius:14px;background:linear-gradient(145deg,#3b315e,#1d3a4a);color:#fff;font-size:clamp(22px,6vw,34px)}
       #offlineToolWorkspace.dax-arcade [data-sq],#offlineToolWorkspace.dax-arcade [data-ck]{border:1px solid #ffffff20;box-shadow:inset 0 0 10px #0002}
+      #offlineToolWorkspace.dax-arcade .arcade-hero{padding:clamp(16px,4vw,26px);border:1px solid #7662a8;border-radius:20px;background:linear-gradient(115deg,#563b91aa,#146a77aa),radial-gradient(circle at 80% 0%,#8b5cf6aa,transparent 45%);box-shadow:inset 0 1px #ffffff30,0 14px 35px #0003}
+      #offlineToolWorkspace.dax-arcade .arcade-hero h3{font-size:clamp(27px,5vw,38px);margin:9px 0 4px}
+      #offlineToolWorkspace.dax-arcade [data-game]{overflow:hidden}
+      #offlineToolWorkspace.dax-arcade [data-game] b{font-size:15px;letter-spacing:.1px}
+      #offlineToolWorkspace.dax-arcade .arcade-score{font-size:clamp(30px,7vw,48px);font-weight:900;letter-spacing:-1px;color:#c4b5fd;text-shadow:0 0 24px #8b5cf688}
+      #offlineToolWorkspace.dax-arcade .arcade-action{padding:12px 17px;border:1px solid #9b8acb;background:linear-gradient(135deg,#7655c9,#286b83);color:white;font-weight:800;box-shadow:0 8px 20px #0003}
+      #offlineToolWorkspace.dax-arcade .joke-card{padding:22px;border-radius:18px;border:1px solid #66568f;background:linear-gradient(135deg,#322650,#193b4b);font-size:clamp(18px,3vw,23px);line-height:1.5;box-shadow:0 12px 28px #0003}
       #offlineToolWorkspace.dax-arcade .tool-actions{margin-top:18px}
       #offlineToolWorkspace.dax-arcade .tool-actions button,#offlineToolWorkspace.dax-arcade #agNew{padding:10px 14px;border:1px solid #71668f;background:#302b49;color:#fff}
       @media(prefers-reduced-motion:no-preference){#offlineToolWorkspace.dax-arcade .hub-row>button{animation:arcadeRise .35s both}#offlineToolWorkspace.dax-arcade .hub-row>button:nth-child(2n){animation-delay:.04s}@keyframes arcadeRise{from{opacity:.5;transform:translateY(7px)}to{opacity:1;transform:none}}}
@@ -238,7 +245,7 @@
   }
 
   function menu() {
-    return `<div class="arcade-hero"><div style="font-size:12px;letter-spacing:2px;color:#b9a9ff;font-weight:800">DAX ARCADE · OFFLINE PLAY</div><h3>🎮 Choose your game</h3><p>12 games, quick rounds and local play — no Wi-Fi required.</p></div>
+    return `<div class="arcade-hero"><div style="font-size:12px;letter-spacing:2px;color:#b9a9ff;font-weight:800">DAX ARCADE · OFFLINE PLAY</div><h3>🎮 Choose your game</h3><p>15 games, quick rounds and local play — no Wi-Fi required.</p></div>
       <div class="hub-row">
         <button type="button" data-game="guess"><b>Guess the Number</b><br><small>Guess the secret number.</small></button>
         <button type="button" data-game="ttt"><b>Tic-Tac-Toe</b><br><small>Play against Dax.</small></button>
@@ -252,6 +259,10 @@
         <button type="button" data-game="scramble"><b>Word Scramble</b><br><small>Unscramble letters.</small></button>
         <button type="button" data-game="maths"><b>Math Sprint</b><br><small>Solve quick maths questions.</small></button>
         <button type="button" data-game="sequence"><b>Sequence Memory</b><br><small>Remember the number pattern.</small></button>
+        <button type="button" data-game="reaction"><b>⚡ Reaction Test</b><br><small>Test how fast you react.</small></button>
+        <button type="button" data-game="tap"><b>🚀 Tap Rush</b><br><small>Score as many taps as you can.</small></button>
+        <button type="button" data-game="dodge"><b>☄️ Neon Dodge</b><br><small>Dodge the falling meteors.</small></button>
+        <button type="button" data-game="jokes"><b>😂 Joke Station</b><br><small>Fresh silly jokes and random laughs.</small></button>
       </div>`;
   }
   function openGame(name) {
@@ -343,6 +354,48 @@
       const draw=()=>{sequence=Array.from({length:level},()=>Math.floor(Math.random()*9)+1);hidden=false;w.innerHTML=`<h3>Sequence Memory</h3><p>Level ${level} — memorise this sequence:</p><h2 id="agPattern" style="letter-spacing:8px">${sequence.join(' ')}</h2><button id="agHide" type="button">Hide sequence</button><div id="agPlay"></div>${back}`;
         $('agHide').onclick=()=>{hidden=true;$('agPattern').textContent='? '.repeat(sequence.length).trim();$('agPlay').innerHTML=`<p>Type the numbers in order:</p><input id="agSeq" inputmode="numeric" placeholder="Example: 123"><button id="agCheck" type="button">Check</button><div id="agOut" class="tool-result"></div>`;$('agCheck').onclick=()=>{if($('agSeq').value.replace(/\D/g,'')===sequence.join('')){$('agOut').innerHTML=`Correct! <button type="button" id="agNextLevel">Next level</button>`;$('agNextLevel').onclick=()=>{level++;draw();};}else{$('agOut').textContent=`Not quite. The sequence was ${sequence.join(' ')}. Try this level again.`;}};};
       }; draw();
+    }
+    if (name === 'reaction') {
+      let waiting = false, readyAt = 0, timer = null, started = false;
+      const draw = (message, cls='') => { w.innerHTML = `<h3>⚡ Reaction Test</h3><p>Tap the panel only when it turns green. Early taps count as a false start.</p><div id="reactionPad" class="joke-card" style="min-height:150px;display:grid;place-items:center;text-align:center;background:${cls || 'linear-gradient(135deg,#322650,#193b4b)'}"><div><div class="arcade-score" id="reactionText">${esc(message)}</div><small>Focus. Wait for green.</small></div></div><p id="agOut" class="tool-result">Your best time this round will be shown here.</p><button type="button" class="arcade-action" id="reactionStart">Start test</button>${back}`; };
+      draw('READY?');
+      $('reactionStart').onclick = () => { clearTimeout(timer); waiting=true; started=true; draw('WAIT…'); $('reactionPad').onclick = () => { if(waiting){waiting=false;clearTimeout(timer);$('reactionText').textContent='TOO SOON!';$('agOut').textContent='False start — try again.';} else if(readyAt){const ms=Date.now()-readyAt;readyAt=0;$('reactionText').textContent=ms+' ms';$('agOut').textContent=ms<250?'Lightning fast!':ms<400?'Nice reaction!':'Good try — can you beat that?';} }; timer=setTimeout(()=>{if(waiting){waiting=false;readyAt=Date.now();$('reactionPad').style.background='linear-gradient(135deg,#087f55,#27b77b)';$('reactionText').textContent='TAP NOW!';}},1200+Math.random()*3000); };
+      $('reactionPad').onclick = () => { if(waiting){waiting=false;clearTimeout(timer);$('reactionText').textContent='TOO SOON!';$('agOut').textContent='False start — try again.';} else if(readyAt){const ms=Date.now()-readyAt;readyAt=0;$('reactionText').textContent=ms+' ms';$('agOut').textContent=ms<250?'Lightning fast!':ms<400?'Nice reaction!':'Good try — can you beat that?';} };
+    }
+    if (name === 'tap') {
+      let score=0, left=10, running=false, clock=null;
+      const draw=()=>{w.innerHTML=`<h3>🚀 Tap Rush</h3><p>Get ready. You have 10 seconds to score as many taps as possible.</p><div class="joke-card" style="text-align:center"><div class="arcade-score" id="tapScore">${score}</div><small>POINTS</small><p id="tapTime">10 seconds</p><button type="button" class="arcade-action" id="tapTarget" style="font-size:22px;padding:18px 28px">TAP ME!</button></div><button type="button" id="tapStart">Start round</button>${back}`;
+      $('tapTarget').disabled=true;
+      $('tapTarget').onclick=()=>{if(!running)return;score++;$('tapScore').textContent=score;};
+      $('tapStart').onclick=()=>{clearInterval(clock);score=0;left=10;running=true;$('tapTarget').disabled=false;$('tapScore').textContent='0';$('tapTime').textContent='10 seconds';$('tapStart').disabled=true;clock=setInterval(()=>{left--;$('tapTime').textContent=left+' seconds';if(left<=0){clearInterval(clock);running=false;$('tapTarget').disabled=true;$('tapStart').disabled=false;$('tapStart').textContent='Play again';$('tapTime').textContent='Time up! Final score: '+score;}},1000);};};
+      draw();
+    }
+    if (name === 'dodge') {
+      let lane=1, round=0, score=0, obstacle=-1, ended=false;
+      const draw=()=>{const lanes=[0,1,2];w.innerHTML=`<h3>☄️ Neon Dodge</h3><p>Move between three lanes and avoid the meteor. Survive 12 turns!</p><div class="joke-card" style="text-align:center"><div class="arcade-score">${score} / 12</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0">${lanes.map(i=>`<div style="padding:20px 4px;border-radius:12px;background:${i===lane?'#315f88':'#171b31'};border:1px solid #74639c;font-size:26px">${i===obstacle?'☄️':i===lane?'🚀':'·'}</div>`).join('')}</div><small>Round ${round} of 12</small></div><div class="hub-row"><button type="button" id="dodgeLeft">⬅️ Left</button><button type="button" id="dodgeStay">Hold</button><button type="button" id="dodgeRight">Right ➡️</button></div><div id="agOut" class="tool-result">${ended?'Round finished.':'Tap a direction, then advance.'}</div><button type="button" id="dodgeNext" class="arcade-action" ${ended?'disabled':''}>Next meteor</button><button type="button" id="dodgeReset">Restart</button>${back}`;
+      const move=d=>{lane=Math.max(0,Math.min(2,lane+d));draw();};
+      $('dodgeLeft').onclick=()=>move(-1);$('dodgeRight').onclick=()=>move(1);$('dodgeStay').onclick=()=>draw();
+      $('dodgeNext').onclick=()=>{if(ended)return;obstacle=Math.floor(Math.random()*3);round++;if(lane===obstacle){ended=true;$('agOut').textContent='Meteor hit! Final score: '+score+'. Try another run.';}else{score++;$('agOut').textContent='Nice dodge! Keep going.';if(round>=12){ended=true;$('agOut').textContent='You cleared the meteor field! Perfect run!';}}draw();};
+      $('dodgeReset').onclick=()=>{lane=1;round=0;score=0;obstacle=-1;ended=false;draw();};};
+      draw();
+    }
+    if (name === 'jokes') {
+      const jokes = [
+        ['Why did the computer go to the doctor?','Because it caught a virus. 🖥️'],
+        ['Why was the maths book sad?','It had too many problems. 📚'],
+        ['What do you call a bear with no teeth?','A gummy bear. 🐻'],
+        ['Why did the bicycle fall over?','It was two-tired. 🚲'],
+        ['What do clouds wear under their shorts?','Thunderwear. ☁️'],
+        ['Why did the banana go to the doctor?','It was not peeling well. 🍌'],
+        ['What is a computer’s favourite snack?','Microchips. 💻'],
+        ['Why did the student eat their homework?','The teacher said it was a piece of cake. 🍰'],
+        ['What do you call cheese that is not yours?','Nacho cheese. 🧀'],
+        ['Why can’t your nose be 12 inches long?','Because then it would be a foot. 👃']
+      ];
+      let index=-1;
+      w.innerHTML=`<h3>😂 Joke Station</h3><p>Offline laughs, freshly shuffled.</p><div class="joke-card"><div id="jokeQuestion">Ready for a joke?</div><p id="jokeAnswer" style="color:#c4b5fd;font-weight:800"></p></div><button type="button" class="arcade-action" id="jokeNext">Tell me a joke</button><button type="button" id="jokeReveal" disabled>Reveal punchline</button>${back}`;
+      $('jokeNext').onclick=()=>{let n;do{n=Math.floor(Math.random()*jokes.length);}while(n===index&&jokes.length>1);index=n;$('jokeQuestion').textContent=jokes[index][0];$('jokeAnswer').textContent='';$('jokeReveal').disabled=false;};
+      $('jokeReveal').onclick=()=>{if(index>=0)$('jokeAnswer').textContent=jokes[index][1];};
     }
     if (name === 'chess') chessGame(w, back);
     if (name === 'checkers') checkersGame(w, back);
