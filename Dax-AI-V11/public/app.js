@@ -799,69 +799,6 @@ async function makeChatImageThumbnail(base64, mimeType) {
   } finally { URL.revokeObjectURL(objectUrl); }
 }
 
-// Generate an image from a "generate <description>" chat command.
-async function generateImageMessage(description) {
-  if (!description || busy) return false;
-  const command = "generate " + description;
-  welcome.hidden = true;
-  const uid = rid(), aid = rid();
-  const turn = appendUser(command);
-  const loading = el("div", "loading");
-  loading.innerHTML = "<span></span><span></span><span></span>";
-  loading.appendChild(document.createTextNode(" Dax is creating your image…"));
-  turn.appendChild(loading);
-  scrollEnd();
-  if (!isOnline()) {
-    loading.remove();
-    appendAnswer(turn, { content: "Image generation needs an internet connection. Your description is still in the message box so you can try again when online.", error: true });
-    restoreDraft(command, null, null);
-    return false;
-  }
-  setBusy(true);
-  const ctl = abortCtl = new AbortController();
-  try {
-    const response = await fetch("/api/generate-image", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      signal: ctl.signal,
-      body: JSON.stringify({ prompt: description })
-    });
-    const data = await response.json();
-    loading.remove();
-    if (!response.ok || !data.image?.data) {
-      appendAnswer(turn, { content: data.error || `Image generation failed (${response.status}).`, error: true });
-      restoreDraft(command, null, null);
-      return false;
-    }
-    const thumbnail = await makeChatImageThumbnail(data.image.data, data.image.mimeType);
-    const reply = { id: aid, role: "assistant", content: data.text || "Here's your generated image.", image: thumbnail };
-    appendAnswer(turn, reply);
-    current.messages.push({ id: uid, role: "user", content: command }, reply);
-    addEditButton(turn, uid);
-    if (current.title === "New chat") current.title = command.replace(/\s+/g, " ").slice(0, 40);
-    await saveChatSafe(current);
-    try { await refreshList(); } catch {}
-    scrollEnd();
-    return true;
-  } catch (error) {
-    loading.remove();
-    if (error.name === "AbortError") {
-      turn.remove();
-      restoreDraft(command, null, null);
-      toast("Image generation stopped.");
-    } else {
-      appendAnswer(turn, { content: "Couldn't generate the image. " + String(error.message || error), error: true });
-      restoreDraft(command, null, null);
-    }
-    return false;
-  } finally {
-    setBusy(false);
-    abortCtl = null;
-    input.focus();
-    scrollEnd();
-  }
-}
-
 // Returns true when the message was answered and saved, false otherwise (error, stopped, ...).
 async function sendMessage(raw, photo, file) {
   const text = raw;
@@ -1153,19 +1090,6 @@ form.addEventListener("submit", async e => {
   e.preventDefault();
   const message = input.value.trim(), photo = pendingPhoto, file = pendingFile;
   if ((!message && !photo && !file) || busy) return;
-  // "Generate <description>" creates an image directly in the chat.
-  const generateMatch = message.match(/^generate(?:\s*[:,-]\s*|\s+)([\s\S]+)$/i);
-  if (/^generate[.!?]*$/i.test(message)) {
-    toast("Type generate followed by a description of the image you want.");
-    input.focus();
-    return;
-  }
-  if (generateMatch) {
-    if (photo || file) return toast("For image generation, remove the attachment and send your description with Generate.");
-    input.value = ""; input.style.height = "auto";
-    await generateImageMessage(generateMatch[1].trim());
-    return;
-  }
   // "Track face" is a direct command for the local video tracker, not a normal chat question.
   if (/^track\s+(?:a\s+)?face(?:s)?[.!?]*$/i.test(message)) {
     if (photo) return toast("Face tracking works with videos. Attach a video instead of a photo.");
