@@ -1154,7 +1154,7 @@ form.addEventListener("submit", async e => {
   const message = input.value.trim(), photo = pendingPhoto, file = pendingFile;
   if ((!message && !photo && !file) || busy) return;
   // "Generate <description>" creates an image directly in the chat.
-  const generateMatch = message.match(/^generate(?:\s*[:,-]\s*|\s+)([\s\\S]+)$/i);
+  const generateMatch = message.match(/^generate(?:\s*[:,-]\s*|\s+)([\s\S]+)$/i);
   if (/^generate[.!?]*$/i.test(message)) {
     toast("Type generate followed by a description of the image you want.");
     input.focus();
