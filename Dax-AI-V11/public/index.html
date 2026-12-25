@@ -83,7 +83,7 @@
       <header class="topbar">
         <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
         <div><span class="eyebrow">YOUR PERSONAL AI WORKSPACE</span><h1>Chat, research and ideas in one place.</h1></div>
-        <div class="top-actions"><button class="beta-pill" id="browseSentenceIdeasBtn" type="button">📚 Browse 10K sentences</button><button class="beta-pill" id="aiStudioBtn" type="button">🤖 AI Studio</button><button class="beta-pill" id="imageCreatorBtn" type="button" data-dax-prompt="AI image generation image creator art illustration photo">🎨 Image Creator</button><button class="beta-pill" id="faceTrackerBtn" type="button">🙂 Face Tracker</button><button class="beta-pill" id="fileEditorBtn" type="button">🛠 File Editor</button><button class="beta-pill" id="daxFeaturesBtn" type="button" aria-haspopup="dialog">✦ New features</button></div>
+        <div class="top-actions"><button class="beta-pill" id="browseSentenceIdeasBtn" type="button">📚 Browse 10K sentences</button><button class="beta-pill" id="aiStudioBtn" type="button">🤖 AI Studio</button><button class="beta-pill" id="faceTrackerBtn" type="button">🙂 Face Tracker</button><button class="beta-pill" id="fileEditorBtn" type="button">🛠 File Editor</button><button class="beta-pill" id="daxFeaturesBtn" type="button" aria-haspopup="dialog">✦ New features</button></div>
       </header>
 
       <section class="welcome" id="welcome">
@@ -154,19 +154,6 @@
     <div id="aiStudioWorkspace"></div>
   </div>
 </dialog>
-<dialog id="imageCreatorDialog" class="settings-dialog v10-dialog">
-  <div class="settings-inner">
-    <div class="dialog-head"><div><span class="eyebrow">DAX AI V10</span><h2>AI Image Creator</h2></div><button class="close" type="button" data-close-dialog="imageCreatorDialog" aria-label="Close">×</button></div>
-    <form id="imageCreatorForm" class="image-creator-form">
-      <label>Describe the image<textarea id="imagePrompt" rows="4" maxlength="4000" placeholder="A futuristic island city at sunset, cinematic lighting…" required></textarea></label>
-      <div class="image-options"><label>Style<select id="imageStyle"><option value="">Automatic</option><option>Photorealistic</option><option>Digital illustration</option><option>Anime</option><option>3D render</option><option>Watercolour</option><option>Pixel art</option><option>Comic book</option><option>Minimalist</option></select></label><label>Shape<select id="imageAspect"><option>1:1</option><option>3:2</option><option>2:3</option><option>16:9</option><option>9:16</option></select></label></div>
-      <button class="primary" id="imageGenerateBtn" type="submit">✨ Generate image</button>
-      <p id="imageCreatorStatus" class="tool-help-note" role="status">Uses Gemini image generation on the server. Requires internet, a GEMINI_API_KEY, and access to the configured image model.</p>
-      <div id="imageCreatorResult" class="image-creator-result" hidden></div>
-    </form>
-  </div>
-</dialog>
-
 <dialog id="daxOnlineToolDialog" class="settings-dialog">
     <div class="settings-inner">
       <div class="dialog-head"><div><span class="eyebrow">DAX AI V10 · ONLINE TOOLS</span><h2>Online workspace</h2></div><button class="close" type="button" id="closeDaxOnlineTool" aria-label="Close">×</button></div>
@@ -183,7 +170,6 @@
         <div class="side-label">DAX AI V10 · CREATE</div>
         <div class="feature-grid">
           <button class="settings-btn" type="button" data-open-dialog="aiStudioDialog">🤖 Custom AI Studio</button>
-          <button class="settings-btn" type="button" data-open-dialog="imageCreatorDialog">🎨 AI Image Creator</button>
         </div>
       </div>
       <div class="settings-section">
