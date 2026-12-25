@@ -533,7 +533,7 @@ function textHistory() {
 }
 
 // ---------- Photos: shrink on this device, send to Gemini, keep a small thumbnail in the chat ----------
-const PHOTO_DEFAULT = "Scan this photo.";
+const PHOTO_DEFAULT = "Describe this photo in detail. Explain what is visibly present, including objects, surroundings, readable text and relevant details. Do not guess uncertain details.";
 let pendingPhoto = null;   // { data: base64 JPEG, thumb: small data URL }
 function setPhoto(p) { pendingPhoto = p || null; $("photoPreview").hidden = !p; if (p) $("photoThumb").src = p.thumb; }
 function loadImage(file) {
@@ -567,7 +567,7 @@ $("cameraInput").addEventListener("change", onPhotoPicked);
 // ---------- Files: PDFs go to Gemini to read; text files are sent as text ----------
 const FILE_DEFAULT = "Summarize this file.";
 let pendingFile = null;   // { name, mimeType, data } for a PDF, or { name, text } for a text file
-function setFile(f) { pendingFile = f || null; $("fileChip").hidden = !f; if (f) $("fileChipName").textContent = "📄 " + f.name; }
+function setFile(f) { pendingFile = f || null; $("fileChip").hidden = !f; if (f) $("fileChipName").textContent = (String(f.mimeType || "").startsWith("video/") ? "🎬 " : f.mimeType === "application/pdf" ? "📕 " : "📄 ") + f.name; }
 async function prepareFile(file) {
   const name = file.name.slice(0, 100);
   if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
@@ -590,6 +590,15 @@ async function prepareFile(file) {
 $("fileInput").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   try { setFile(await prepareFile(f)); input.focus(); } catch (err) { alert(err.message || "Couldn't read that file."); }
+});
+$("videoInput").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    if (!String(f.type || "").startsWith("video/") && !/\.(mp4|webm|mov|qt|mpeg)$/i.test(f.name)) throw new Error("Choose a supported video file.");
+    setFile(await prepareFile(f));
+    input.value = "Describe this video in detail. Explain what happens in order and include approximate timestamps where possible. Describe only what is visible and state uncertainty.";
+    input.focus(); input.dispatchEvent(new Event("input", { bubbles: true }));
+  } catch (err) { alert(err.message || "Could not read that video."); }
 });
 $("fileRemove").addEventListener("click", () => setFile(null));
 
@@ -632,6 +641,7 @@ plusMenu.addEventListener("click", e => {
   if (act === "voice-type") startVoiceTyping();
   else if (act === "photo") $("photoInput").click();
   else if (act === "camera") $("cameraInput").click();
+  else if (act === "video") $("videoInput").click();
   else if (act === "file") $("fileInput").click();
   else if (act === "research") { $("style").value = "research"; input.focus(); toast("Deep Research Mode on."); }
   else if (act === "math-mode") { $("style").value = "math-coding"; input.focus(); toast("Maths / Coding mode on. Ask a maths or programming question."); }
@@ -1110,7 +1120,7 @@ form.addEventListener("submit", async e => {
     return;
   }
   input.value = ""; input.style.height = "auto"; setPhoto(null); setFile(null);
-  await sendMessage(message || (file ? (String(file.mimeType || "").startsWith("video/") ? "Summarize this video. Describe the main events in order and include timestamps where possible." : FILE_DEFAULT) : PHOTO_DEFAULT), photo, file);
+  await sendMessage(message || (file ? (String(file.mimeType || "").startsWith("video/") ? "Describe this video in detail. Explain what happens in order and include approximate timestamps where possible. Describe only what is visible and state uncertainty." : FILE_DEFAULT) : PHOTO_DEFAULT), photo, file);
 });
 input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 180) + "px"; });
 input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !/Mobi|Android/i.test(navigator.userAgent)) { e.preventDefault(); form.requestSubmit(); } });
