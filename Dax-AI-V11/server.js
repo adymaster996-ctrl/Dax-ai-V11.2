@@ -102,7 +102,6 @@ app.get("/api/capabilities", (_req, res) => {
       chat: { available: gemini || backup, provider: gemini ? "Gemini" : (backup ? "Configured backup" : "Not configured") },
       reasoning: { available: gemini || backup, provider: gemini ? "Gemini" : (backup ? "Configured backup" : "Not configured") },
       imageUnderstanding: { available: gemini, formats: ["image/jpeg", "image/png", "image/webp"] },
-      imageGeneration: { available: gemini, model: process.env.GEMINI_IMAGE_MODEL || "gemini-3.1-flash-image" },
       documentUnderstanding: { available: gemini, formats: ["text/plain", "application/pdf"] },
       videoUnderstanding: { available: gemini, formats: ["video/mp4", "video/webm", "video/quicktime", "video/mpeg"] },
       webResearch: { available: gemini && grounding, provider: "Google Search grounding" },
@@ -402,54 +401,6 @@ app.get("/api/health", (_req, res) => {
     },
     storage: pool ? "postgres" : "files"
   });
-});
-
-// Generate an image for the chat composer. The API key stays on the server.
-const imageGenerationHits = new Map();
-app.post("/api/generate-image", async (req, res) => {
-  const prompt = typeof req.body?.prompt === "string" ? req.body.prompt.trim() : "";
-  if (!prompt) return res.status(400).json({ error: "Describe the image you want after the word generate." });
-  if (prompt.length > 3000) return res.status(400).json({ error: "Image descriptions must be 3,000 characters or fewer." });
-  if (!process.env.GEMINI_API_KEY) return res.status(503).json({ error: "Image generation is not configured. Add GEMINI_API_KEY in the hosting environment." });
-  const ip = String(req.ip || req.socket.remoteAddress || "unknown");
-  const now = Date.now();
-  const recent = (imageGenerationHits.get(ip) || []).filter(t => now - t < 60000);
-  if (recent.length >= 4) return res.status(429).json({ error: "Please wait a minute before generating more images." });
-  recent.push(now);
-  imageGenerationHits.set(ip, recent);
-  if (imageGenerationHits.size > 1000) {
-    for (const [key, times] of imageGenerationHits) if (!times.some(t => now - t < 60000)) imageGenerationHits.delete(key);
-  }
-  const model = process.env.GEMINI_IMAGE_MODEL || "gemini-3.1-flash-image";
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`;
-  try {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: "Generate one high-quality image based on this description. Return an image, not just a written description. Follow the description while respecting the model's safety rules. Description: " + prompt }] }],
-        generationConfig: { responseModalities: ["TEXT", "IMAGE"] }
-      }),
-      signal: AbortSignal.timeout(120000)
-    });
-    const data = await response.json();
-    if (!response.ok) {
-      const reason = String(data.error?.message || `Gemini image request failed (${response.status})`).slice(0, 350);
-      console.error("Gemini image generation failed:", reason);
-      return res.status(response.status === 429 ? 429 : 502).json({ error: response.status === 429 ? "The image model's current quota or rate limit has been reached. Try later or check your Google AI Studio quota." : "Gemini could not generate that image. " + reason });
-    }
-    const parts = data.candidates?.[0]?.content?.parts || [];
-    const imagePart = parts.find(part => part.inlineData?.data && /^image\/(png|jpeg|webp)$/.test(part.inlineData.mimeType || ""));
-    if (!imagePart) {
-      const note = parts.map(part => part.text || "").filter(Boolean).join(" ").slice(0, 300);
-      return res.status(502).json({ error: note || "The image model returned no image. Try a clearer description." });
-    }
-    const text = parts.map(part => part.text || "").filter(Boolean).join("\n").slice(0, 800);
-    res.json({ text, image: { mimeType: imagePart.inlineData.mimeType, data: imagePart.inlineData.data } });
-  } catch (error) {
-    console.error("Image generation request failed:", error.message);
-    res.status(502).json({ error: "The image service could not be reached. " + String(error.message || error).slice(0, 220) });
-  }
 });
 
 app.post("/api/chat", async (req, res) => {
