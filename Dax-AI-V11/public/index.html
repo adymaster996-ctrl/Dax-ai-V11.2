@@ -99,13 +99,15 @@
           <div class="plus-menu" id="plusMenu" role="menu" hidden>
             <div class="plus-mode"><label class="select-wrap"><span>Response mode</span><select id="style" aria-label="Dax AI response mode"><option value="detailed">Detailed</option><option value="fast">Fast</option><option value="simple">Simple</option><option value="math-coding">Maths / Coding</option></select></label></div>
             <div class="plus-sep"></div>
-            <button type="button" class="plus-item" role="menuitem" data-act="photo">🖼 <span><strong>Choose photo</strong><small>Attach an image from your gallery</small></span></button>
+            <button type="button" class="plus-item" role="menuitem" data-act="photo">🖼 <span><strong>Choose photo</strong><small>Attach a picture from your gallery</small></span></button>
             <button type="button" class="plus-item" role="menuitem" data-act="camera">📸 <span><strong>Take photo</strong><small>Use your camera</small></span></button>
-            <button type="button" class="plus-item" role="menuitem" data-act="file">📎 <span><strong>Attach file or video</strong><small>PDFs, documents, code and videos</small></span></button>
+            <button type="button" class="plus-item" role="menuitem" data-act="video">🎬 <span><strong>Choose video</strong><small>Attach a video to describe or ask about</small></span></button>
+            <button type="button" class="plus-item" role="menuitem" data-act="file">📎 <span><strong>Attach file</strong><small>PDFs, documents and code files</small></span></button>
             <button type="button" class="plus-item" role="menuitem" data-act="voice-type">🎙️ <span><strong>Voice typing</strong><small>Speak your message</small></span></button>
           </div>
           <input type="file" id="photoInput" accept="image/*" hidden>
           <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+          <input type="file" id="videoInput" accept="video/*,.mp4,.webm,.mov,.mpeg" hidden>
           <input type="file" id="fileInput" accept=".pdf,.txt,.md,.csv,.json,.html,.css,.js,.py,.log,text/*,application/pdf,video/mp4,video/webm,video/quicktime,video/mpeg" hidden>
         </form>
         <p class="disclaimer">AI can make mistakes. Check important information.</p>
