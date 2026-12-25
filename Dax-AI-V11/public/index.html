@@ -14,27 +14,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="/styles.css">
   <script>
-  // Surface JavaScript failures instead of leaving the chat composer silently inactive.
-  (() => {
-    const show = message => {
-      let bar = document.getElementById("daxRuntimeError");
-      if (!bar) {
-        bar = document.createElement("div");
-        bar.id = "daxRuntimeError";
-        bar.setAttribute("role", "alert");
-        bar.style.cssText = "position:fixed;z-index:99999;top:8px;left:8px;right:8px;padding:12px 14px;border-radius:10px;background:#7f1d1d;color:#fff;font:14px/1.45 system-ui;box-shadow:0 4px 24px #0008";
-        document.body.appendChild(bar);
-      }
-      bar.textContent = "Dax encountered a JavaScript error: " + String(message || "Unknown error").slice(0, 240) + " — refresh the page. If it continues, send this message to support.";
-    };
-    window.addEventListener("error", event => show(event.message || event.error?.message));
-    window.addEventListener("unhandledrejection", event => show(event.reason?.message || event.reason));
-  })();
+  // Keep diagnostics in the browser console without covering chat messages.
+  window.addEventListener("error", event => console.error("Dax JavaScript error:", event.message || event.error));
+  window.addEventListener("unhandledrejection", event => console.error("Dax unhandled rejection:", event.reason));
 </script>
 <script src="/auto-backup.js?v=20261225-chatfix1"></script>
 </head>
 <body>
-  <button id="v11ToolsBtn" type="button" class="v11-launch">✨ Legacy V11 Workflows</button>
   <div class="app-shell">
     <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
     <aside class="sidebar" id="sidebar">
@@ -109,7 +95,7 @@
           <div class="file-chip" id="fileChip" hidden><span id="fileChipName"></span><button type="button" id="fileRemove" aria-label="Remove file">×</button></div>
           <div class="composer-row">
             <button class="plus-btn" type="button" id="plusBtn" aria-label="Add" aria-haspopup="true" aria-expanded="false" title="Add photo, file and more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-            <textarea id="message" rows="1" placeholder="Message Dax AI… Try: generate a ..." aria-label="Your message"></textarea>
+            <textarea id="message" rows="1" placeholder="Message Dax AI…" aria-label="Your message"></textarea>
             <button class="voice-btn" type="button" id="voiceBtn" aria-label="Talk to Dax AI" title="Talk to Dax AI"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></button>
             <button class="send" type="submit" id="sendBtn" aria-label="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.5l7 3 3 7z"/></svg></button>
             <button class="stop-btn" type="button" id="stopBtn" aria-label="Stop generating" title="Stop generating" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor"/></svg></button>
@@ -560,7 +546,7 @@
 <script src="/face-tracker.js"></script>
   <script src="/v114-features.js"></script>
   <script src="/file-editor.js"></script>
-  <script src="/app.js?v=20261225-chatfix1"></script>
+  <script src="/app.js?v=20261225-no-image1"></script>
   <script src="/capability-center.js"></script>
   <script src="/v10-custom-theme.js"></script>
   <script src="/chat-colours.js"></script>
