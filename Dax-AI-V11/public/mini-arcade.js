@@ -272,7 +272,7 @@
     arcadeStyle(); w.classList.add('dax-arcade');
     const back = `<div class="tool-actions"><button type="button" data-game="menu">← Back to arcade</button></div>`;
     if (name === 'breaker') {
-      let score=0, lives=3, raf=0, running=true, won=false;
+      let score=0, lives=3, raf=0, running=false, won=false;
       const W=600,H=360, canvas=document.createElement('canvas'); canvas.width=W; canvas.height=H;
       canvas.style.cssText='display:block;width:100%;max-width:600px;aspect-ratio:5/3;border:1px solid #655b8b;border-radius:16px;background:#090d1c;touch-action:none;box-shadow:0 0 28px #6d4aff33';
       const blocks=Array.from({length:5},(_,r)=>Array.from({length:9},(_,c)=>({x:24+c*61,y:28+r*27,alive:true,hue:(r*36+c*9)%360})));
@@ -292,7 +292,7 @@
         for(const row of blocks)for(const b of row)if(b.alive){ctx.save();ctx.shadowBlur=13;ctx.shadowColor='hsl('+b.hue+' 95% 65%)';ctx.fillStyle='hsl('+b.hue+' 82% 58%)';ctx.beginPath();ctx.roundRect(b.x,b.y,51,15,5);ctx.fill();ctx.restore();}
         ctx.save();ctx.shadowBlur=20;ctx.shadowColor='#54e6ff';ctx.fillStyle='#b4f6ff';ctx.beginPath();ctx.roundRect(paddle.x,paddle.y,paddle.w,paddle.h,7);ctx.fill();ctx.restore();
         ctx.save();ctx.shadowBlur=20;ctx.shadowColor='#d8a4ff';ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);ctx.fill();ctx.restore();
-        if(!running){ctx.fillStyle='#ffffff';ctx.font='bold 24px system-ui';ctx.textAlign='center';ctx.fillText(won?'LEVEL CLEAR!':'PAUSED',W/2,H/2);}
+        if(!running){ctx.fillStyle='#ffffff';ctx.font='bold 24px system-ui';ctx.textAlign='center';ctx.fillText(won?'LEVEL CLEAR!':lives<=0?'GAME OVER':'READY — TAP LAUNCH',W/2,H/2);}
       };
       const tick=()=>{
         if(!canvas.isConnected)return;
@@ -339,8 +339,8 @@
       const touchStart=e=>{const t=e.changedTouches[0];touchX=t.clientX;touchY=t.clientY;};
       let touchX=0,touchY=0;const touchEnd=e=>{const t=e.changedTouches[0],dx=t.clientX-touchX,dy=t.clientY-touchY;if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));};
       const init=()=>{board=Array.from({length:SIZE},()=>Array(SIZE).fill(0));score=0;over=false;spawn();spawn();draw();};
-      draw();w.addEventListener('touchstart',touchStart,{passive:true});w.addEventListener('touchend',touchEnd,{passive:true});
-      w.tabIndex=0;w.addEventListener('keydown',key);
+      draw();w.ontouchstart=touchStart;w.ontouchend=touchEnd;
+      w.tabIndex=0;w.onkeydown=key;w.focus();
     }
     if (name === 'guess') {
       let secret = Math.floor(Math.random() * 50) + 1, tries = 0;
