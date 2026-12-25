@@ -103,6 +103,7 @@
           <div class="composer-mode"><label class="select-wrap"><span>Mode</span><select id="style" aria-label="Dax AI response mode"><option value="detailed">Detailed</option><option value="fast">Fast</option><option value="simple">Simple</option><option value="math-coding">Maths / Coding</option></select></label></div>
           <div class="plus-menu" id="plusMenu" role="menu" hidden>
             <button type="button" class="plus-item" role="menuitem" data-act="media">🖼️ <span><strong>Add photo or video</strong><small>Choose from your device</small></span></button>
+            <button type="button" class="plus-item" role="menuitem" data-act="voice-type">🎙️ <span><strong>Voice typing</strong><small>Speak your message</small></span></button>
             <button type="button" class="plus-item" role="menuitem" data-act="file">📎 <span><strong>Attach file</strong><small>Documents and supported files</small></span></button>
           </div>
           <input type="file" id="mediaInput" accept="image/*,video/*,.mp4,.webm,.mov,.mpeg" hidden>
@@ -149,157 +150,37 @@
   </dialog>
 
   <dialog id="daxFeaturesDialog" class="settings-dialog">
-    <div class="settings-inner">
-      <div class="dialog-head"><div><span class="eyebrow">DAX AI 2.0</span><h2>New features</h2></div><button class="close" id="closeDaxFeatures" aria-label="Close">×</button></div>
-
-      <div class="settings-section">
-        <div class="side-label">DAX AI V10 · CREATE</div>
-        <div class="feature-grid">
-          <button class="settings-btn" type="button" data-open-dialog="aiStudioDialog">🤖 Custom AI Studio</button>
-        </div>
+  <div class="settings-inner">
+    <div class="dialog-head"><div><span class="eyebrow">DAX AI</span><h2>Tools & preferences</h2></div><button class="close" id="closeDaxFeatures" type="button" aria-label="Close">×</button></div>
+    <p class="who">The essentials, kept in one simple place.</p>
+    <div class="settings-section">
+      <div class="side-label">QUICK TOOLS</div>
+      <div class="feature-grid">
+        <button class="settings-btn" type="button" data-web-research="true" data-prompt="Browse the web for this request. Search current, relevant websites, compare trustworthy sources, include direct links and separate confirmed facts from uncertainty. My request: ">🌐 Browse the Web</button>
+        <button class="settings-btn" type="button" data-prompt="Act as my study tutor. Explain the topic clearly, give an example, then ask me one practice question at a time. Topic: ">🎓 Study Tutor</button>
+        <button class="settings-btn" type="button" data-prompt="Read the attached file carefully. Summarise its key points and answer my questions using evidence from the file. My request: ">📄 Analyse a File</button>
+        <button class="settings-btn" type="button" data-prompt="Search your available offline knowledge for this topic. Use only stored local information, explain what is known and say clearly if the offline library does not contain the answer. Topic: ">📚 Offline Knowledge</button>
       </div>
-      <div class="settings-section">
-        <div class="side-label">DAX AI V11.5 · EXPANDED WORKFLOWS</div>
-        <p class="who">Explore additional AI, study and offline workflows. Availability depends on the files, device features and Gemini connection described by each tool.</p>
-        <div class="feature-grid" id="v114FeatureGrid"></div>
-      </div>
-      <div class="settings-section">
-        <div class="side-label">DAX AI V10 · CREATOR & PRODUCTIVITY SUITE</div>
-        <div class="feature-grid">
-          <button class="settings-btn" data-dax-prompt="presentationmaker">📽️ Presentation Maker</button>
-          <button class="settings-btn" data-dax-prompt="spreadsheet">📊 Spreadsheet AI</button>
-          <button class="settings-btn" data-dax-prompt="languagetutor">🌐 Language Tutor</button>
-          <button class="settings-btn" data-dax-prompt="storystudio">📖 Story Creator</button>
-          <button class="settings-btn" data-dax-prompt="websitebuilder">🌍 Website Builder</button>
-          <button class="settings-btn" data-dax-prompt="graphingstudio">📈 Graphing Studio</button>
-          <button class="settings-btn" data-dax-prompt="brainstormstudio">💡 Brainstorm Studio</button>
-          <button class="settings-btn" data-dax-prompt="pdfeditor">📝 PDF Editor</button>
-          <button class="settings-btn" data-dax-prompt="logodesigner">🎨 Logo Designer</button>
-          <button class="settings-btn" data-dax-prompt="musicstudio">🎵 Music Studio</button>
-          <button class="settings-btn" data-dax-prompt="homeworkscanner">📷 Homework Scanner</button>
-          <button class="settings-btn" data-dax-prompt="debatecoach">🗣️ Debate Coach</button>
-          <button class="settings-btn" data-dax-prompt="researchnotebook">📚 Research Notebook</button>
-          <button class="settings-btn" data-dax-prompt="goalsteps">🎯 Goal Planner</button>
-          <button class="settings-btn" data-dax-prompt="appbuilder">📱 App Builder</button>
-        </div>
-        <small class="who">All 15 workspaces and their launch buttons remain available offline. Gemini-powered content generation requires internet and a configured Gemini API; the existing offline tools continue to work separately.</small>
-      </div>
-      <div class="settings-section">
-        <div class="side-label">PLUGIN INTEGRATIONS</div>
-        <small class="who">Built-in Dax tools are available below. External app connectors need a selected service and secure account authorization before they can be enabled.</small>
-      </div>
-      <div class="settings-section">
-        <div class="side-label">DAX AI V10 · NEW ONLINE FEATURES</div>
-        <div class="feature-grid">
-          <button class="settings-btn" data-v9-prompt="document">📄 Document Intelligence</button>
-          <button class="settings-btn" data-v9-prompt="graph">🕸️ Knowledge Graph</button>
-          <button class="settings-btn" data-v9-prompt="experts">🧠 Multiple Expert Mode</button>
-          <button class="settings-btn" data-v9-prompt="project">📋 Project Manager</button>
-          <button class="settings-btn" data-v9-prompt="mindmap">🗺️ Mind Map Generator</button>
-        </div>
-      </div>
-      <div class="settings-section">
-        <div class="side-label">DAX AI V10 · OFFLINE FEATURES</div>
-        <div class="feature-grid">
-          <button class="settings-btn" data-v9-prompt="vault">🔐 Personal Knowledge Vault</button>
-          <button class="settings-btn" data-v9-prompt="quiz">🎓 Adaptive Quiz Generator</button>
-          <button class="settings-btn" data-v9-prompt="notes">📝 Smart Notes Assistant</button>
-          <button class="settings-btn" data-v9-prompt="language">🌐 Language Learning Pack</button>
-          <button class="settings-btn" data-v9-prompt="planner">📅 Smart Study Planner</button>
-        </div>
-        <small class="who">Offline tools use saved local content and device storage. AI-generated answers still require a downloaded local model or an internet connection.</small>
-      </div>
-      <div class="settings-section">
-        <div class="side-label">DAX AI V10 · ONLINE + OFFLINE</div>
-        <div class="feature-grid">
-          <button class="settings-btn" data-v9-prompt="memory">🧠 Smart Memory 2.0</button>
-          <button class="settings-btn" data-v9-prompt="search">🔎 Universal File Search</button>
-          <button class="settings-btn" data-v9-prompt="assistant">✨ Personal Assistant</button>
-        </div>
-      </div>
-      <div class="settings-section">
-        <div class="side-label">DAX AI V10 · NEW ONLINE TOOLS</div>
-        <div class="feature-grid">
-          <button class="settings-btn" data-dax-prompt="timeline">🗓️ Timeline Builder</button>
-          <button class="settings-btn" data-dax-prompt="citation">📚 Citation Formatter</button>
-          <button class="settings-btn" data-dax-prompt="accessibility">♿ Accessibility Reviewer</button>
-          <button class="settings-btn" data-dax-prompt="sourcecompare">🔍 Source Comparison Matrix</button>
-          <button class="settings-btn" data-dax-prompt="emailcoach">✉️ Email Writing Coach</button>
-          <button class="settings-btn" data-dax-prompt="meetingextract">🗒️ Meeting Action Extractor</button>
-          <button class="settings-btn" data-dax-prompt="dataexplain">📊 Data Story Explainer</button>
-          <button class="settings-btn" data-dax-prompt="weboutline">🧭 Website Structure Planner</button>
-        </div>
-      </div>
-      <div class="settings-section">
-        <div class="side-label">DAX AI V10 · NEW OFFLINE STUDY TOOLS</div>
-        <div class="feature-grid">
-          <button class="settings-btn" data-dax-prompt="spelling">🔤 Spelling Practice</button>
-          <button class="settings-btn" data-dax-prompt="roots">🌱 Word Roots Explorer</button>
-          <button class="settings-btn" data-dax-prompt="reading">📖 Reading Comprehension</button>
-          <button class="settings-btn" data-dax-prompt="labbook">🧪 Science Lab Notebook</button>
-          <button class="settings-btn" data-dax-prompt="geography">🌍 Geography Revision Cards</button>
-          <button class="settings-btn" data-dax-prompt="logic">🧩 Logic Puzzle Maker</button>
-        </div>
-        <small class="who">Offline study shortcuts use saved local topic data. Generative explanations require a local model; otherwise they need internet access.</small>
-      </div>
-      <div class="settings-section">
-        <div class="side-label">DAX AI V10 · NEW ONLINE + OFFLINE TOOLS</div>
-        <div class="feature-grid">
-          <button class="settings-btn" data-dax-prompt="decision">⚖️ Decision Matrix Builder</button>
-          <button class="settings-btn" data-dax-prompt="reflection">📔 Daily Reflection</button>
-          <button class="settings-btn" data-dax-prompt="presentationcoach">🎤 Presentation Practice Coach</button>
-          <button class="settings-btn" data-dax-prompt="revisionmap">🧠 Revision Route Builder</button>
-        </div>
-      </div>
-      <div class="settings-section">
-        <div class="side-label">DAX AI V10 · 10 NEW PRODUCTIVITY TOOLS</div>
-        <div class="feature-grid">
-          <button class="settings-btn" data-dax-prompt="flashcards">🗂️ Flashcard Deck Builder</button>
-          <button class="settings-btn" data-dax-prompt="lessonplan">📚 Lesson Plan Designer</button>
-          <button class="settings-btn" data-dax-prompt="travelplan">🧳 Travel Itinerary Planner</button>
-          <button class="settings-btn" data-dax-prompt="mealplanner">🥗 Recipe & Meal Planner</button>
-          <button class="settings-btn" data-dax-prompt="chores">🧹 Household Chore Organizer</button>
-          <button class="settings-btn" data-dax-prompt="careerexplorer">🧭 Career Exploration Guide</button>
-          <button class="settings-btn" data-dax-prompt="resumebuilder">📄 Resume Builder</button>
-          <button class="settings-btn" data-dax-prompt="bookclub">📖 Book Discussion Guide</button>
-          <button class="settings-btn" data-dax-prompt="budgetplanner">💰 Personal Budget Planner</button>
-          <button class="settings-btn" data-dax-prompt="eventplanner">🎉 Event Planner</button>
-        </div>
-      </div>
-      <div class="settings-section">
-        <div class="side-label">PERSONALISE DAX</div>
-        <label class="setting-label" for="daxLearningLevel">Learning level</label>
-        <select id="daxLearningLevel" class="setting-select"><option value="">Default (no adjustment)</option><option value="simple">Simple explanations</option><option value="year7">Year 7 / middle school</option><option value="high">Advanced</option><option value="expert">Expert</option></select>
-        <label class="setting-label" for="daxCustomInstructions">Custom instructions</label>
-        <textarea id="daxCustomInstructions" rows="3" placeholder="Example: Use short answers and give examples…"></textarea>
-        <button class="settings-btn" id="saveDaxPersonal">Save preferences</button>
-      </div>
-      <div class="settings-section">
-        <div class="side-label">CHAT CONTROLS</div>
-        <div class="actions"><button class="settings-btn" id="temporaryChatBtn">Start temporary chat</button><button class="settings-btn" id="conversationSummaryBtn">Summarise this chat</button><button class="settings-btn" id="chatLockBtn">Set up chat lock</button></div>
-        <small class="who" id="temporaryChatStatus">Normal chats are saved to your history.</small>
-      </div>
-      <div class="settings-section">
-        <div class="side-label">ADVANCED AI</div>
-        <div class="feature-grid">
-          <button class="settings-btn" data-dax-prompt="debate">⚖️ AI Debate Mode</button>
-          <button class="settings-btn" data-dax-prompt="assumptions">🔎 Assumption Detector</button>
-          <button class="settings-btn" data-dax-prompt="knowledge">📚 Knowledge Gap Detector</button>
-          <button class="settings-btn" data-dax-prompt="error">🧩 Smart Error Recovery</button>
-        </div>
-      </div>
-      <div class="settings-section">
-        <div class="side-label">ADVANCED TOOLS</div>
-        <div class="feature-grid">
-          <button class="settings-btn" data-dax-prompt="diagram">🖼️ AI Diagram Explainer</button>
-          <button class="settings-btn" data-dax-prompt="coding">💻 Interactive Coding Tutor</button>
-          <button class="settings-btn" data-dax-prompt="report">📝 AI Report Generator</button>
-        </div>
-      </div>
-      <p class="who">AI tools require an internet connection. Diagram Explainer uses the image attachment button. Chat Lock depends on device/browser authentication support.</p>
     </div>
-  </dialog>
-  <div id="daxLockScreen" class="dax-lock-screen" hidden><div class="lock-card"><h2>Dax AI is locked</h2><p>Use your device authentication to unlock your chats.</p><button id="unlockDaxBtn" class="settings-btn">Unlock Dax</button><small id="lockError" class="who"></small></div></div>
+    <div class="settings-section">
+      <div class="side-label">PERSONALISE DAX</div>
+      <label class="setting-label" for="daxLearningLevel">Explanation level</label>
+      <select id="daxLearningLevel" class="setting-select"><option value="">Adaptive</option><option value="simple">Simple</option><option value="year7">Middle school</option><option value="high">Advanced</option><option value="expert">Expert</option></select>
+      <label class="setting-label" for="daxCustomInstructions">Your preferences</label>
+      <textarea id="daxCustomInstructions" rows="2" placeholder="Example: Keep answers clear and use examples…"></textarea>
+      <button class="settings-btn" id="saveDaxPersonal" type="button">Save preferences</button>
+    </div>
+    <div class="settings-section">
+      <div class="side-label">CHAT</div>
+      <div class="actions">
+        <button class="settings-btn" id="temporaryChatBtn" type="button">Start temporary chat</button>
+        <button class="settings-btn" id="conversationSummaryBtn" type="button">Summarise this chat</button>
+        <button class="settings-btn" id="chatLockBtn" type="button">Chat lock</button>
+      </div>
+      <small class="who" id="temporaryChatStatus">Normal chats are saved to your history.</small>
+    </div>
+  </div>
+</dialog>  <div id="daxLockScreen" class="dax-lock-screen" hidden><div class="lock-card"><h2>Dax AI is locked</h2><p>Use your device authentication to unlock your chats.</p><button id="unlockDaxBtn" class="settings-btn">Unlock Dax</button><small id="lockError" class="who"></small></div></div>
 
   <div class="net-pill" id="netPill" role="status" aria-live="polite"><i></i><span>Online</span></div>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
