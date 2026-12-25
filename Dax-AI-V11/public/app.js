@@ -562,6 +562,21 @@ async function onPhotoPicked(e) {
   try { setPhoto(await preparePhoto(f)); input.focus(); } catch { alert("Couldn't read that photo. Try a JPG or PNG."); }
 }
 $("photoInput").addEventListener("change", onPhotoPicked);
+$("mediaInput").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const isVideo = String(f.type || "").startsWith("video/") || /\.(mp4|webm|mov|qt|mpeg)$/i.test(f.name);
+  if (!isVideo) {
+    const transfer = new DataTransfer(); transfer.items.add(f);
+    $("photoInput").files = transfer.files;
+    $("photoInput").dispatchEvent(new Event("change", { bubbles: true }));
+    return;
+  }
+  try {
+    setFile(await prepareFile(f));
+    input.value = "Describe this video in detail. Explain what happens in order and include approximate timestamps where possible. Describe only what is visible and state uncertainty.";
+    input.focus(); input.dispatchEvent(new Event("input", { bubbles: true }));
+  } catch (err) { alert(err.message || "Could not read that video."); }
+});
 $("cameraInput").addEventListener("change", onPhotoPicked);
 
 // ---------- Files: PDFs go to Gemini to read; text files are sent as text ----------
@@ -639,6 +654,7 @@ plusMenu.addEventListener("click", e => {
   setPlus(false);
   const act = b.dataset.act;
   if (act === "voice-type") startVoiceTyping();
+  else if (act === "media") $("mediaInput").click();
   else if (act === "photo") $("photoInput").click();
   else if (act === "camera") $("cameraInput").click();
   else if (act === "video") $("videoInput").click();
