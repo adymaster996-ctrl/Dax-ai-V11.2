@@ -1497,36 +1497,45 @@ $("conversationSummaryBtn")?.addEventListener("click",()=>{
   window.daxFeaturePrefix="CONVERSATION SUMMARY: Summarise the conversation below. Include key points, decisions, unanswered questions and next steps.\\n\\n";
   featureDialog.close(); input.value=transcript; form.requestSubmit();
 });
-// Dedicated Workflow Tools hub: gather every existing workflow shortcut into one searchable catalogue.
+// Dedicated Workflow Tools hub — curated first screen with searchable full catalogue.
 (() => {
-  const dlg=$("workflowToolsDialog"), grid=$("workflowToolsGrid"), search=$("workflowToolsSearch"), count=$("workflowToolsCount");
+  const dlg=$("workflowToolsDialog"), grid=$("workflowToolsGrid"), search=$("workflowToolsSearch"), count=$("workflowToolsCount"), showAll=$("workflowToolsShowAll");
   if(!dlg||!grid||!search) return;
   const selectors='[data-dax-prompt],[data-v9-prompt],[data-v114-tool]';
-  let v11Items=[], v12Items=[];
+  const featuredNames=["Smart File Manager","Smart Notes","Dax Translator","AI Diagram Maker","Dax Calculator Pro","Offline Search Engine","Conversation Summarizer","Dax Code Assistant"];
+  let v11Items=[], v12Items=[], expanded=false;
   fetch('/v11-features.json').then(r=>r.ok?r.json():[]).then(v=>{v11Items=Array.isArray(v)?v:[];if(dlg.open)render();}).catch(()=>{});
   fetch('/v12-workspace-features.json').then(r=>r.ok?r.json():[]).then(v=>{v12Items=Array.isArray(v)?v:[];if(dlg.open)render();}).catch(()=>{});
-  function sources(){ return [...document.querySelectorAll(selectors)].filter(b=>!b.closest("#workflowToolsDialog")); }
+  function sources(){return [...document.querySelectorAll(selectors)].filter(b=>!b.closest("#workflowToolsDialog"));}
   function render(){
-    const q=search.value.trim().toLowerCase();
-    const items=sources().map(source=>({label:source.textContent.trim(),run:()=>source.click(),search:(source.textContent+" "+(source.dataset.daxPrompt||"")+" "+(source.dataset.v9Prompt||"")).toLowerCase()}));
-    v11Items.forEach(item=>items.push({label:"✨ "+item.name,search:(item.name+" "+(item.category||"")).toLowerCase(),run:()=>{input.value=item.prompt+'\n\nMy request: ';input.focus();input.dispatchEvent(new Event('input',{bubbles:true}));}}));
-    v12Items.forEach(item=>items.push({
-      label:"🧠 "+item.name,
-      search:(item.name+" "+(item.category||"")+" "+(item.description||"")).toLowerCase(),
-      run:()=>{
-        input.value="Help me use the "+item.name+" workflow. "+(item.description||"")+"\n\nMy request: ";
-        input.focus();
-        input.dispatchEvent(new Event('input',{bubbles:true}));
-      }
-    }));
-    items.push({label:"🎓 Smart Tutor",search:"smart tutor learning skill course",run:()=>window.daxTutor?.open?.()});
-    const seen=new Set(), matches=items.filter(x=>{const k=x.label.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();if(seen.has(k))return false;seen.add(k);return !q||x.search.includes(q);});
-    count.textContent=`${matches.length} workflow tools available`; grid.replaceChildren();
-    matches.forEach(item=>{ const b=document.createElement("button"); b.type="button"; b.className="settings-btn workflow-tool-item"; b.textContent=item.label; b.addEventListener("click",()=>{item.run();dlg.close();}); grid.appendChild(b); });
-    if(!matches.length) grid.append(Object.assign(document.createElement("p"),{className:"who",textContent:"No matching workflows found."}));
+    const q=search.value.trim().toLowerCase(), items=[];
+    sources().forEach(source=>items.push({label:source.textContent.trim(),category:"Quick action",description:source.dataset.daxPrompt||source.dataset.v9Prompt||"Open this Dax tool.",run:()=>source.click(),search:(source.textContent+" "+(source.dataset.daxPrompt||"")+" "+(source.dataset.v9Prompt||"")).toLowerCase()}));
+    v11Items.forEach(item=>items.push({label:item.name,category:item.category||"Guided workflow",description:item.description||"Prepare this workflow in chat.",run:()=>{input.value=item.prompt+'\n\nMy request: ';input.focus();input.dispatchEvent(new Event('input',{bubbles:true}));},search:(item.name+" "+(item.category||"")).toLowerCase()}));
+    v12Items.forEach(item=>items.push({label:item.name,category:item.category||"Dax workspace",description:item.description||"Open this Dax workflow.",run:()=>{input.value="Help me use the "+item.name+" workflow. "+(item.description||"")+"\n\nMy request: ";input.focus();input.dispatchEvent(new Event('input',{bubbles:true}));},search:(item.name+" "+(item.category||"")+" "+(item.description||"")).toLowerCase()}));
+    items.push({label:"Smart Tutor",category:"Education",description:"Learn a subject with guided lessons and practice.",run:()=>window.daxTutor?.open?.(),search:"smart tutor learning skill course"});
+    const seen=new Set(), unique=items.filter(x=>{const k=x.label.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();if(seen.has(k))return false;seen.add(k);return true;});
+    const matches=unique.filter(x=>!q||x.search.includes(q)||x.description.toLowerCase().includes(q)||x.category.toLowerCase().includes(q));
+    const featured=matches.filter(x=>featuredNames.some(n=>x.label.toLowerCase().includes(n.toLowerCase())));
+    const shown=q||expanded?matches:featured.slice(0,8);
+    count.textContent=q?(`${matches.length} matching workflows`):expanded?(`${matches.length} workflows in the library`):"Popular workflows";
+    showAll.hidden=!!q||expanded; showAll.textContent="Browse all workflows";
+    grid.replaceChildren();
+    shown.forEach((item,index)=>{
+      const b=document.createElement("button");b.type="button";b.className="workflow-tool-card";
+      const icon=["📁","📝","🌐","🔀","🧮","🔎","📚","💻"][index%8];
+      const top=document.createElement("span");top.className="workflow-tool-icon";top.textContent=icon;
+      const title=document.createElement("strong");title.textContent=item.label;
+      const category=document.createElement("small");category.className="workflow-tool-category";category.textContent=item.category;
+      const desc=document.createElement("span");desc.className="workflow-tool-description";desc.textContent=item.description;
+      const action=document.createElement("span");action.className="workflow-tool-open";action.textContent="Open →";
+      b.append(top,category,title,desc,action);b.addEventListener("click",()=>{item.run();dlg.close();});grid.appendChild(b);
+    });
+    if(!shown.length){const empty=document.createElement("p");empty.className="who";empty.textContent=q?"No matching workflows. Try another search.":"No featured workflows are available.";grid.append(empty);}
   }
-  $("workflowToolsBtn")?.addEventListener("click",()=>{search.value="";render();dlg.showModal();closeSidebar();});
-  $("closeWorkflowTools")?.addEventListener("click",()=>dlg.close()); search.addEventListener("input",render);
+  $("workflowToolsBtn")?.addEventListener("click",()=>{search.value="";expanded=false;render();dlg.showModal();closeSidebar();});
+  showAll?.addEventListener("click",()=>{expanded=true;render();});
+  $("closeWorkflowTools")?.addEventListener("click",()=>dlg.close());
+  search.addEventListener("input",render);
 })();
 
 // Temporary Chat is discarded; Private Chat is separately stored on this device and excluded from normal history.
