@@ -96,12 +96,10 @@
             <button class="send" type="submit" id="sendBtn" aria-label="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.5l7 3 3 7z"/></svg></button>
             <button class="stop-btn" type="button" id="stopBtn" aria-label="Stop generating" title="Stop generating" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor"/></svg></button>
           </div>
+          <div class="composer-mode"><label class="select-wrap"><span>Mode</span><select id="style" aria-label="Dax AI response mode"><option value="detailed">Detailed</option><option value="fast">Fast</option><option value="simple">Simple</option><option value="math-coding">Maths / Coding</option></select></label></div>
           <div class="plus-menu" id="plusMenu" role="menu" hidden>
-            <div class="plus-mode"><label class="select-wrap"><span>Response mode</span><select id="style" aria-label="Dax AI response mode"><option value="detailed">Detailed</option><option value="fast">Fast</option><option value="simple">Simple</option><option value="math-coding">Maths / Coding</option></select></label></div>
-            <div class="plus-sep"></div>
-            <button type="button" class="plus-item" role="menuitem" data-act="media">🖼️ <span><strong>Add photo or video</strong><small>Choose either from your gallery</small></span></button>
-            <button type="button" class="plus-item" role="menuitem" data-act="camera">📸 <span><strong>Take photo</strong><small>Use your camera</small></span></button>
-            <button type="button" class="plus-item" role="menuitem" data-act="file">📎 <span><strong>Attach file</strong><small>PDFs, documents and code files</small></span></button>
+            <button type="button" class="plus-item" role="menuitem" data-act="media">🖼️ <span><strong>Add photo or video</strong><small>Choose from your device</small></span></button>
+            <button type="button" class="plus-item" role="menuitem" data-act="file">📎 <span><strong>Attach file</strong><small>Documents and supported files</small></span></button>
           </div>
           <input type="file" id="mediaInput" accept="image/*,video/*,.mp4,.webm,.mov,.mpeg" hidden>
           <input type="file" id="photoInput" accept="image/*" hidden>
@@ -116,10 +114,10 @@
 <dialog id="workflowToolsDialog" class="settings-dialog">
   <div class="settings-inner">
     <div class="dialog-head"><div><span class="eyebrow">DAX AI · WORKSPACE</span><h2>Workflow Tools</h2></div><button class="close" type="button" id="closeWorkflowTools" aria-label="Close">×</button></div>
-    <p class="who">A dedicated home for Dax workflows. Choose a tool to load its guided workflow into the chat. AI-powered workflows need an internet connection; offline study shortcuts use locally available content.</p>
-    <input id="workflowToolsSearch" type="search" placeholder="Search workflow tools…" aria-label="Search workflow tools">
-    <div id="workflowToolsCount" class="who" aria-live="polite"></div>
-    <div id="workflowToolsGrid" class="feature-grid"></div>
+    <p class="who">Start with a popular workflow, or search the full library when you need something specific.</p>
+    <input id="workflowToolsSearch" type="search" placeholder="Search all workflows…" aria-label="Search workflow tools">
+    <div class="workflow-tools-toolbar"><div id="workflowToolsCount" class="who" aria-live="polite"></div><button id="workflowToolsShowAll" class="settings-btn" type="button">Browse all workflows</button></div>
+    <div id="workflowToolsGrid" class="feature-grid workflow-tools-grid"></div>
   </div>
 </dialog>
 <dialog id="fileEditorDialog" class="settings-dialog v10-dialog"><div class="settings-inner">
