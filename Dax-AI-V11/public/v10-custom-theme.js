@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const KEY = 'dax_v10_custom_theme';
   const valid = v => /^#[0-9a-f]{6}$/i.test(String(v || ''));
-  const defaults = {bg:'#07070d',panel:'#11131b',panel2:'#202331,text:'#f3f4fa',accent:'#7c5cff',line:'#2d3040',image:'',dim:35,corners:14,font:'system'};
+  const defaults = {bg:'#07070d',panel:'#11131b',panel2:'#202331',text:'#f3f4fa',accent:'#7c5cff',line:'#2d3040',image:'',dim:35,corners:14,font:'system'};
   const safeUrl = value => { try { const u=new URL(value); return u.protocol==='https:'||u.protocol==='http:' ? u.href : ''; } catch { return ''; } };
   function apply(data) {
     if (!data || !valid(data.bg) || !valid(data.panel) || !valid(data.accent)) return;
