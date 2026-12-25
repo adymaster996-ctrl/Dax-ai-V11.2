@@ -512,21 +512,6 @@
     grid.append(b);
     grid.addEventListener('click', e => { if (e.target.closest('[data-arcade]')) setTimeout(() => { const w = $('offlineToolWorkspace'); if (w) { arcadeStyle(); w.classList.add('dax-arcade'); w.innerHTML = menu(); bind(); } }, 0); });
   }
-  // Also show Mini Arcade in the + menu next to the message bar.
-  function installPlus() {
-    const plus = $('plusMenu'); if (!plus || plus.dataset.arcadePlus) return;
-    plus.dataset.arcadePlus = '1';
-    const item = document.createElement('button'); item.type = 'button'; item.className = 'plus-item'; item.setAttribute('role', 'menuitem'); item.dataset.arcadePlusItem = '1';
-    item.innerHTML = '🎮 <span><strong>Dax Mini Arcade</strong><small>18 games, no Wi-Fi needed</small></span>';
-    plus.append(item);
-    plus.addEventListener('click', e => {
-      if (!e.target.closest('[data-arcade-plus-item]')) return;
-      e.stopPropagation(); e.preventDefault();
-      plus.hidden = true; $('plusBtn').setAttribute('aria-expanded', 'false');
-      open();
-    }, true);
-  }
-  new MutationObserver(() => { installPlus(); }).observe(document.body, { childList: true, subtree: true });
   new MutationObserver(install).observe(document.body, { childList: true, subtree: true });
   window.daxArcade = { open };
 })();
