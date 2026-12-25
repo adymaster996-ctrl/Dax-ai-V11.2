@@ -1096,6 +1096,19 @@ form.addEventListener("submit", async e => {
   e.preventDefault();
   const message = input.value.trim(), photo = pendingPhoto, file = pendingFile;
   if ((!message && !photo && !file) || busy) return;
+  // "Track face" is a direct command for the local video tracker, not a normal chat question.
+  if (/^track\\s+(?:a\\s+)?face(?:s)?[.!?]*$/i.test(message)) {
+    if (photo) return toast("Face tracking works with videos. Attach a video instead of a photo.");
+    if (file && String(file.mimeType || "").startsWith("video/")) {
+      input.value = ""; input.style.height = "auto"; setFile(null);
+      document.dispatchEvent(new CustomEvent("dax:open-face-tracker", { detail: { file } }));
+    } else {
+      input.value = ""; input.style.height = "auto";
+      document.dispatchEvent(new CustomEvent("dax:open-face-tracker"));
+      toast("Choose a video in Face Tracker, then press Start tracking.");
+    }
+    return;
+  }
   input.value = ""; input.style.height = "auto"; setPhoto(null); setFile(null);
   await sendMessage(message || (file ? (String(file.mimeType || "").startsWith("video/") ? "Summarize this video. Describe the main events in order and include timestamps where possible." : FILE_DEFAULT) : PHOTO_DEFAULT), photo, file);
 });
