@@ -838,7 +838,7 @@ async function generateImageMessage(description) {
     appendAnswer(turn, reply);
     current.messages.push({ id: uid, role: "user", content: command }, reply);
     addEditButton(turn, uid);
-    if (current.title === "New chat") current.title = command.replace(/\\s+/g, " ").slice(0, 40);
+    if (current.title === "New chat") current.title = command.replace(/\s+/g, " ").slice(0, 40);
     await saveChatSafe(current);
     try { await refreshList(); } catch {}
     scrollEnd();
@@ -1154,7 +1154,7 @@ form.addEventListener("submit", async e => {
   const message = input.value.trim(), photo = pendingPhoto, file = pendingFile;
   if ((!message && !photo && !file) || busy) return;
   // "Generate <description>" creates an image directly in the chat.
-  const generateMatch = message.match(/^generate(?:\\s*[:,-]\\s*|\\s+)([\\s\\S]+)$/i);
+  const generateMatch = message.match(/^generate(?:\s*[:,-]\s*|\s+)([\s\\S]+)$/i);
   if (/^generate[.!?]*$/i.test(message)) {
     toast("Type generate followed by a description of the image you want.");
     input.focus();
@@ -1167,7 +1167,7 @@ form.addEventListener("submit", async e => {
     return;
   }
   // "Track face" is a direct command for the local video tracker, not a normal chat question.
-  if (/^track\\s+(?:a\\s+)?face(?:s)?[.!?]*$/i.test(message)) {
+  if (/^track\s+(?:a\s+)?face(?:s)?[.!?]*$/i.test(message)) {
     if (photo) return toast("Face tracking works with videos. Attach a video instead of a photo.");
     if (file && String(file.mimeType || "").startsWith("video/")) {
       input.value = ""; input.style.height = "auto"; setFile(null);
