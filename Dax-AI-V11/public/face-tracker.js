@@ -12,14 +12,27 @@
     if(e.target.closest("#faceTrackerBtn") && !dialog.open) dialog.showModal();
     if(e.target.closest('[data-close-dialog="faceTrackerDialog"]')) dialog.close();
   });
-  input.addEventListener("change", () => {
-    const f=input.files?.[0]; if(!f) return;
-    if(!f.type.startsWith("video/")) { status.textContent="Choose a video file."; return; }
+  function loadVideoFile(file){
+    if(!file) return;
+    if(!String(file.type||"").startsWith("video/")) { status.textContent="Choose a video file."; return; }
     if(lastUrl) URL.revokeObjectURL(lastUrl);
-    selectedFile=f;
+    selectedFile=file;
     if(targetSelect) targetSelect.innerHTML='<option value="all">All detected faces</option>';
-    lastUrl=URL.createObjectURL(f); video.src=lastUrl; video.load();
-    start.disabled=false; summaryBtn.disabled=false; askBtn.disabled=false; if(describeBtn) describeBtn.disabled=false; status.textContent="Video ready. Start tracking, summarize it, ask a question, or describe visible faces.";
+    lastUrl=URL.createObjectURL(file); video.src=lastUrl; video.load();
+    start.disabled=false; summaryBtn.disabled=false; askBtn.disabled=false; if(describeBtn) describeBtn.disabled=false;
+    status.textContent="Video ready. Press Start tracking, or choose a face after detections appear.";
+  }
+  input.addEventListener("change", () => loadVideoFile(input.files?.[0]));
+  document.addEventListener("dax:open-face-tracker", event => {
+    if(!dialog.open) dialog.showModal();
+    const prepared=event.detail?.file;
+    if(prepared?.data && String(prepared.mimeType||"").startsWith("video/")){
+      try{
+        const binary=atob(prepared.data), bytes=new Uint8Array(binary.length);
+        for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+        loadVideoFile(new File([bytes],prepared.name||"video", {type:prepared.mimeType}));
+      }catch(error){status.textContent="Couldn't load the attached video: "+(error.message||"unsupported video");}
+    }
   });
   video.addEventListener("loadedmetadata", () => {
     canvas.width=video.videoWidth||640; canvas.height=video.videoHeight||360;
