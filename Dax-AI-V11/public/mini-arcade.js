@@ -1,4 +1,4 @@
-// Dax Mini Arcade. Six games that run on this device with no internet.
+// Dax Mini Arcade. Eighteen games that run on this device with no internet.
 (() => {
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -218,6 +218,9 @@
       #offlineToolWorkspace.dax-arcade .hub-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:18px 0}
       #offlineToolWorkspace.dax-arcade .hub-row>button,#offlineToolWorkspace.dax-arcade [data-game]{position:relative;min-height:76px;text-align:left;padding:15px;border:1px solid #514b70;border-radius:16px;background:linear-gradient(145deg,#292640,#1b2638);color:#f6f2ff;box-shadow:0 7px 18px #0002;transition:transform .16s,border-color .16s,background .16s}
       #offlineToolWorkspace.dax-arcade .hub-row>button:active,#offlineToolWorkspace.dax-arcade [data-game]:active{transform:scale(.98)}
+      #offlineToolWorkspace.dax-arcade button:focus-visible{outline:3px solid #c4b5fd;outline-offset:3px}
+      #offlineToolWorkspace.dax-arcade button:disabled{opacity:.48;cursor:not-allowed}
+      #offlineToolWorkspace.dax-arcade .hub-row>button:hover{transform:translateY(-2px)}
       #offlineToolWorkspace.dax-arcade .hub-row>button:hover,#offlineToolWorkspace.dax-arcade [data-game]:hover{border-color:#b7a3ff;background:linear-gradient(145deg,#39305c,#20394b)}
       #offlineToolWorkspace.dax-arcade .hub-row b{display:block;font-size:14px;margin-bottom:5px}
       #offlineToolWorkspace.dax-arcade .hub-row small{color:#c1badb;font-size:11px;line-height:1.4}
@@ -445,10 +448,10 @@
     }
     if (name === 'dodge') {
       let lane=1, round=0, score=0, obstacle=-1, ended=false;
-      const draw=()=>{const lanes=[0,1,2];w.innerHTML=`<h3>☄️ Neon Dodge</h3><p>Move between three lanes and avoid the meteor. Survive 12 turns!</p><div class="joke-card" style="text-align:center"><div class="arcade-score">${score} / 12</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0">${lanes.map(i=>`<div style="padding:20px 4px;border-radius:12px;background:${i===lane?'#315f88':'#171b31'};border:1px solid #74639c;font-size:26px">${i===obstacle?'☄️':i===lane?'🚀':'·'}</div>`).join('')}</div><small>Round ${round} of 12</small></div><div class="hub-row"><button type="button" id="dodgeLeft">⬅️ Left</button><button type="button" id="dodgeStay">Hold</button><button type="button" id="dodgeRight">Right ➡️</button></div><div id="agOut" class="tool-result">${ended?'Round finished.':'Tap a direction, then advance.'}</div><button type="button" id="dodgeNext" class="arcade-action" ${ended?'disabled':''}>Next meteor</button><button type="button" id="dodgeReset">Restart</button>${back}`;
-      const move=d=>{lane=Math.max(0,Math.min(2,lane+d));draw();};
-      $('dodgeLeft').onclick=()=>move(-1);$('dodgeRight').onclick=()=>move(1);$('dodgeStay').onclick=()=>draw();
-      $('dodgeNext').onclick=()=>{if(ended)return;obstacle=Math.floor(Math.random()*3);round++;if(lane===obstacle){ended=true;$('agOut').textContent='Meteor hit! Final score: '+score+'. Try another run.';}else{score++;$('agOut').textContent='Nice dodge! Keep going.';if(round>=12){ended=true;$('agOut').textContent='You cleared the meteor field! Perfect run!';}}draw();};
+      const draw=(message='Tap a direction, then advance.')=>{const lanes=[0,1,2];w.innerHTML=`<h3>☄️ Neon Dodge</h3><p>Move between three lanes and avoid the meteor. Survive 12 turns!</p><div class="joke-card" style="text-align:center"><div class="arcade-score">${score} / 12</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0">${lanes.map(i=>`<div style="padding:20px 4px;border-radius:12px;background:${i===lane?'#315f88':'#171b31'};border:1px solid #74639c;font-size:26px">${i===obstacle?'☄️':i===lane?'🚀':'·'}</div>`).join('')}</div><small>Round ${round} of 12</small></div><div class="hub-row"><button type="button" id="dodgeLeft">⬅️ Left</button><button type="button" id="dodgeStay">Hold</button><button type="button" id="dodgeRight">Right ➡️</button></div><div id="agOut" class="tool-result">${esc(message)}</div><button type="button" id="dodgeNext" class="arcade-action" ${ended?'disabled':''}>Next meteor</button><button type="button" id="dodgeReset">Restart</button>${back}`;
+      const move=d=>{lane=Math.max(0,Math.min(2,lane+d));draw(message);};
+      $('dodgeLeft').onclick=()=>move(-1);$('dodgeRight').onclick=()=>move(1);$('dodgeStay').onclick=()=>draw(message);
+      $('dodgeNext').onclick=()=>{if(ended)return;obstacle=Math.floor(Math.random()*3);round++;let status;if(lane===obstacle){ended=true;status='Meteor hit! Final score: '+score+'. Try another run.';}else{score++;status='Nice dodge! Keep going.';if(round>=12){ended=true;status='You cleared the meteor field! Perfect run!';}}draw(status);};
       $('dodgeReset').onclick=()=>{lane=1;round=0;score=0;obstacle=-1;ended=false;draw();};};
       draw();
     }
@@ -508,7 +511,7 @@
     panel.dataset.arcadeInstalled = '1';
     const grid = panel.querySelector('.offline-tool-grid'); if (!grid) return;
     const b = document.createElement('button'); b.type = 'button'; b.dataset.arcade = '1';
-    b.innerHTML = '🎮<b>Mini Arcade</b><small>16 games, no Wi-Fi needed</small>';
+    b.innerHTML = '🎮<b>Mini Arcade</b><small>18 games, no Wi-Fi needed</small>';
     grid.append(b);
     grid.addEventListener('click', e => { if (e.target.closest('[data-arcade]')) setTimeout(() => { const w = $('offlineToolWorkspace'); if (w) { arcadeStyle(); w.classList.add('dax-arcade'); w.innerHTML = menu(); bind(); } }, 0); });
   }
