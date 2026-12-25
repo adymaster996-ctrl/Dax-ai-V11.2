@@ -27,7 +27,21 @@ const features=[
 ['Document Question Answering','Productivity','Prepare a focused question about text you paste or a document.','doc'],
 ['Study Mode','Productivity','Turns a topic into a lesson with examples and practice.','study'],
 ['Quick Actions','Productivity','Save reusable prompt shortcuts.','quick'],
-['Answer Feedback','Productivity','Save feedback about answers to improve your next prompt.','feedback']
+['Answer Feedback','Productivity','Save feedback about answers to improve your next prompt.','feedback'],
+['Smart Task Planner','Productivity','Break a goal into realistic steps, dependencies and checkpoints.','taskplan'],
+['Deep Research Planner','Research','Build a research plan with questions, evidence needs and source checks.','researchplan'],
+['Source Comparison','Research','Compare sources by evidence, date, reliability and disagreements.','compare'],
+['Research Report Builder','Research','Turn supplied research into a structured report with limitations.','report'],
+['Decision Matrix','Productivity','Compare options against criteria without choosing for you.','decision'],
+['Revision Route Builder','Learning','Create a staged revision plan with recall and practice.','revision'],
+['Coding Coach','Creation','Explain code, debug errors and suggest safe tests.','coding'],
+['Diagram Planner','Creation','Create a clear flowchart or mind-map specification.','diagram'],
+['Brainstorm Studio','Creation','Generate, group and refine ideas around a goal.','brainstorm'],
+['Presentation Coach','Learning','Plan slides, speaker notes and practice prompts.','presentation'],
+['Meeting Action Extractor','Productivity','Extract decisions, owners and follow-up tasks from notes.','actions'],
+['Timeline Builder','Research','Arrange supplied events chronologically and flag uncertain dates.','timeline'],
+['Writing Coach','Creation','Improve clarity, structure and grammar while preserving meaning.','writing'],
+['Smart Router','Intelligence','Choose the right available Dax capability and disclose when online access is needed.','router']
 ];
 const style=document.createElement('style');style.textContent=`
 #dax20Launch{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--text);text-align:left;font-weight:700;cursor:pointer}
@@ -82,6 +96,26 @@ else if(id==='doc')promptTool(i,'Answer questions using only the document text I
 else if(id==='study')promptTool(i,'Act as a patient tutor. Teach this topic with a simple explanation, key terms, one worked example and a short practice question:');
 else if(id==='quick'){localList(i,'quick','Shortcut name and prompt','shortcut')}
 else if(id==='feedback')localList(i,'feedback','Answer feedback title','feedback');
+else {
+const prompts={
+taskplan:'Act as a practical project planner. Turn the goal into small ordered steps, realistic checkpoints, dependencies, and a short first action. Do not invent dates or claim tasks are completed:',
+researchplan:'Create a deep-research plan. Define the question, subquestions, evidence to seek, reliable source types, possible disagreements and a verification checklist. Do not pretend research has already been performed:',
+compare:'Compare the supplied sources or options in a table. Assess evidence, date, relevance, limitations and disagreements. Distinguish facts from judgement:',
+report:'Create a structured research report from the material I provide. Include an executive summary, headings, evidence, uncertainties and a source list only when real sources are supplied:',
+decision:'Build a neutral decision matrix for the options I provide. Suggest useful criteria, show trade-offs and explain uncertainty; do not make the decision for me:',
+revision:'Create a manageable revision route with short sessions, retrieval practice, spaced review, examples and a self-check. Adapt it to the time I provide:',
+coding:'Act as a coding coach. Explain the code, identify likely bugs, propose a minimal fix and give safe tests. Never claim code was run unless it was actually executed:',
+diagram:'Turn the topic into a flowchart or mind-map plan. Return clearly named nodes, connections and a short explanation:',
+brainstorm:'Run a structured brainstorm. Generate varied ideas, group them by theme, note practical constraints and suggest low-risk first experiments:',
+presentation:'Create a presentation outline with slide titles, concise key points, speaker notes and practice questions. Avoid overcrowding slides:',
+actions:'Extract decisions, action items, owners and due dates from the notes I provide. Mark missing owners or dates as unspecified:',
+timeline:'Build a chronological timeline from the events I provide. Preserve source dates, mark uncertain dates and do not invent missing chronology:',
+writing:'Act as a writing coach. Improve clarity, grammar and structure while preserving my meaning and voice. Explain the most important edits:',
+router:'Act as Dax Smart Router. First decide whether this request needs chat reasoning, maths/code, offline local knowledge, file/image/video understanding, or online research. Use only capabilities actually available in this session. If a capability is unavailable or requires internet, say so clearly and offer the closest available route. Then handle the request:'
+};
+const prefix=prompts[id];
+if(prefix)promptTool(i,prefix);
+}
 }
 launch.addEventListener('click',open);$('d20Close').onclick=()=>dlg.close();$('d20Back').onclick=back;$('d20Search').oninput=render;
 grid.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)renderTool(+b.dataset.i)});
