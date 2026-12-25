@@ -824,38 +824,6 @@ async function sendMessage(raw, photo, file) {
     scrollEnd();
     return true;
   }
-  const imageRequest = !photo && !file ? text.match(/^(?:\/image|\/imagine|generate(?: an)? image|create(?: an)? image|make(?: me)? (?:an )?image|draw)\s*[:,-]?\s*(.+)$/i) : null;
-  if (imageRequest && isOnline()) {
-    const prompt = imageRequest[1].trim();
-    if (!prompt) { appendAnswer(turn, { content: "Describe the picture you want me to create.", error: true }); return false; }
-    const loading = el("div", "loading"); loading.innerHTML = "<span></span><span></span><span></span>";
-    loading.appendChild(document.createTextNode(" Dax is creating your image…"));
-    turn.appendChild(loading); scrollEnd(); setBusy(true);
-    const ctl = abortCtl = new AbortController();
-    try {
-      const response = await fetch("/api/images", {
-        method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
-        body: JSON.stringify({ prompt, style: "high-quality, detailed digital artwork", aspect: "1:1" })
-      });
-      const data = await response.json();
-      if (!response.ok || !data.image || !data.mimeType) throw new Error(data.error || "Image generation failed.");
-      const thumbnail = await makeChatImageThumbnail(data.image, data.mimeType);
-      const reply = { id: aid, role: "assistant", content: data.text || "Here's the image you requested.", image: thumbnail };
-      loading.remove(); appendAnswer(turn, reply);
-      current.messages.push({ id: uid, role: "user", content: text }, reply);
-      addEditButton(turn, uid);
-      if (current.title === "New chat") current.title = text.replace(/\s+/g, " ").slice(0, 40);
-      await saveChatSafe(current);
-      try { await refreshList(); } catch {}
-      scrollEnd();
-      return true;
-    } catch (error) {
-      loading.remove();
-      appendAnswer(turn, { content: error.name === "AbortError" ? "Image creation was cancelled." : (error.message || "Image generation failed."), error: true });
-      if (error.name !== "AbortError") restoreDraft(raw, photo, file);
-      return false;
-    } finally { setBusy(false); abortCtl = null; input.focus(); }
-  }
   if (!isOnline()) return offlineTurn(turn, text, photo, file, uid, aid);
   const loading = el("div", "loading"); loading.innerHTML = "<span></span><span></span><span></span>";
   loading.appendChild(document.createTextNode(" Dax is thinking…"));
