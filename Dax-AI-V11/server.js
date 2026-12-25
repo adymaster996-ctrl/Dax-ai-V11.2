@@ -106,7 +106,6 @@ app.get("/api/capabilities", (_req, res) => {
       videoUnderstanding: { available: gemini, formats: ["video/mp4", "video/webm", "video/quicktime", "video/mpeg"] },
       webResearch: { available: gemini && grounding, provider: "Google Search grounding" },
       websiteReading: { available: true, note: "Public HTML/text pages only" },
-      imageGeneration: { available: gemini, model: process.env.GEMINI_IMAGE_MODEL || "gemini-3.1-flash-image", note: "Requires this model to be enabled and have quota; image generation may require a paid tier." },
       liveVoice: { available: gemini, model: process.env.GEMINI_LIVE_MODEL || "gemini-3.8-live" },
       backupTextModel: { available: backup },
       offlineKnowledge: { available: true, provider: "Bundled browser-side data; coverage depends on installed datasets" },
@@ -157,7 +156,7 @@ QUALITY ENGINE:
 function runtimeFacts(style) {
   const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
   const grounding = (process.env.GEMINI_GROUNDING || "true").toLowerCase() === "true";
-  return `RUNTIME FACTS (true right now): app = Dax AI V12.2; model = ${model}; Google Search grounding = ${grounding ? "on" : "off"}; storage = ${pool ? "postgres" : "files"}; current response style = ${style}; primary AI = Gemini; backup AI = ${process.env.DAX_FALLBACK_API_KEY ? (process.env.DAX_FALLBACK_MODEL || "configured model") : "not configured"}; built-in tools = personal tutor, offline encyclopedia and dictionary, website reader, image creation, voice chat, AI studio assistants.`;
+  return `RUNTIME FACTS (true right now): app = Dax AI V12.2; model = ${model}; Google Search grounding = ${grounding ? "on" : "off"}; storage = ${pool ? "postgres" : "files"}; current response style = ${style}; primary AI = Gemini; backup AI = ${process.env.DAX_FALLBACK_API_KEY ? (process.env.DAX_FALLBACK_MODEL || "configured model") : "not configured"}; built-in tools = personal tutor, offline encyclopedia and dictionary, website reader, voice chat, AI studio assistants.`;
 }
 const LEARN_RE = /\b(teach me|learn(ing)? (how )?to|i want to (learn|get good)|tutor|in 4 hours|crash course|train me|how do i get good at)\b/i;
 
@@ -399,7 +398,6 @@ app.get("/api/health", (_req, res) => {
     configured: {
       gemini: Boolean(process.env.GEMINI_API_KEY),
       backupAI: Boolean(process.env.DAX_FALLBACK_API_KEY && process.env.DAX_FALLBACK_MODEL),
-      imageGeneration: Boolean(process.env.GEMINI_API_KEY),
     },
     storage: pool ? "postgres" : "files"
   });
@@ -506,47 +504,6 @@ app.post("/api/chat", async (req, res) => {
     res.status(quota ? 429 : 502).json({
       error: quota ? error.message : `The AI didn’t answer. Check your primary/backup provider settings. (${error.message})`
     });
-  }
-});
-
-// ---------- V10 AI Image Creator ----------
-// Uses the Gemini API key already configured on the server. Set GEMINI_IMAGE_MODEL
-// to an image-generation-capable Gemini model enabled for the project.
-app.post("/api/images", async (req, res) => {
-  const prompt = String(req.body?.prompt || "").trim();
-  const style = String(req.body?.style || "").trim().slice(0, 100);
-  const aspect = String(req.body?.aspect || "1:1");
-  if (!prompt) return res.status(400).json({ error: "Describe the image you want to create." });
-  if (prompt.length > 4000) return res.status(400).json({ error: "Image descriptions must be 4,000 characters or fewer." });
-  if (!process.env.GEMINI_API_KEY) return res.status(503).json({ error: "Image creation isn't configured yet. Add a Gemini API key on the server." });
-  const allowedAspects = new Set(["1:1", "3:2", "2:3", "16:9", "9:16"]);
-  const chosenAspect = allowedAspects.has(aspect) ? aspect : "1:1";
-  const model = process.env.GEMINI_IMAGE_MODEL || "gemini-3.1-flash-image";
-  const fullPrompt = `Create an original image. Composition: ${chosenAspect} aspect ratio. ${style ? `Visual style: ${style}. ` : ""}${prompt}`;
-  try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`;
-    const response = await fetch(url, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: fullPrompt }] }],
-        generationConfig: { responseModalities: ["TEXT", "IMAGE"], imageConfig: { aspectRatio: chosenAspect } }
-      }),
-      signal: AbortSignal.timeout(120000)
-    });
-    const data = await response.json();
-    if (!response.ok) {
-      const detail = String(data.error?.message || `Image service returned ${response.status}`).slice(0, 500);
-      return res.status(response.status === 429 ? 429 : 502).json({ error: `Image creation failed: ${detail}` });
-    }
-    const parts = data.candidates?.[0]?.content?.parts || [];
-    const imagePart = parts.find(part => part.inlineData?.data && /^image\//.test(part.inlineData.mimeType || ""));
-    if (!imagePart) {
-      const note = parts.map(part => part.text || "").filter(Boolean).join(" ").slice(0, 500);
-      return res.status(502).json({ error: note || `The configured model (${model}) did not return an image. Set GEMINI_IMAGE_MODEL to an image-generation model available to your API key.` });
-    }
-    res.json({ image: imagePart.inlineData.data, mimeType: imagePart.inlineData.mimeType || "image/png", text: parts.map(part => part.text || "").filter(Boolean).join(" ").slice(0, 500) });
-  } catch (error) {
-    res.status(502).json({ error: `Couldn't reach the image service: ${String(error.message || error).slice(0, 300)}` });
   }
 });
 
