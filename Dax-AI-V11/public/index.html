@@ -13,7 +13,25 @@
   <meta name="apple-mobile-web-app-title" content="Dax AI">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="/styles.css">
-  <script src="/auto-backup.js"></script>
+  <script>
+  // Surface JavaScript failures instead of leaving the chat composer silently inactive.
+  (() => {
+    const show = message => {
+      let bar = document.getElementById("daxRuntimeError");
+      if (!bar) {
+        bar = document.createElement("div");
+        bar.id = "daxRuntimeError";
+        bar.setAttribute("role", "alert");
+        bar.style.cssText = "position:fixed;z-index:99999;top:8px;left:8px;right:8px;padding:12px 14px;border-radius:10px;background:#7f1d1d;color:#fff;font:14px/1.45 system-ui;box-shadow:0 4px 24px #0008";
+        document.body.appendChild(bar);
+      }
+      bar.textContent = "Dax encountered a JavaScript error: " + String(message || "Unknown error").slice(0, 240) + " — refresh the page. If it continues, send this message to support.";
+    };
+    window.addEventListener("error", event => show(event.message || event.error?.message));
+    window.addEventListener("unhandledrejection", event => show(event.reason?.message || event.reason));
+  })();
+</script>
+<script src="/auto-backup.js?v=20261225-chatfix1"></script>
 </head>
 <body>
   <button id="v11ToolsBtn" type="button" class="v11-launch">✨ Legacy V11 Workflows</button>
@@ -556,7 +574,7 @@
   <script src="/image-creator.js"></script><script src="/face-tracker.js"></script>
   <script src="/v114-features.js"></script>
   <script src="/file-editor.js"></script>
-  <script src="/app.js"></script>
+  <script src="/app.js?v=20261225-chatfix1"></script>
   <script src="/capability-center.js"></script>
   <script src="/v10-custom-theme.js"></script>
   <script src="/chat-colours.js"></script>
