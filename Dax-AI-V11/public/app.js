@@ -1109,6 +1109,7 @@ form.addEventListener("submit", async e => {
 input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 180) + "px"; });
 input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !/Mobi|Android/i.test(navigator.userAgent)) { e.preventDefault(); form.requestSubmit(); } });
 document.querySelectorAll("[data-prompt]").forEach(btn => btn.addEventListener("click", () => {
+  if (btn.dataset.webResearch === "true") { $("style").value = "research"; toast("Web browsing mode on. Dax will search current web sources when online."); }
   input.value = btn.dataset.prompt; input.focus(); input.setSelectionRange(input.value.length, input.value.length);
 }));
 
