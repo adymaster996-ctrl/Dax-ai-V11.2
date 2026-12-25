@@ -332,6 +332,7 @@
 .sentence-idea strong{display:block;font-size:14px;font-weight:600}.sentence-idea small{display:block;margin-top:4px;opacity:.65;font-size:12px}
 .sentence-idea button,.sentence-browser-page button{border:1px solid var(--line,#555);border-radius:9px;padding:8px 12px;background:var(--brand,#5865e8);color:white;cursor:pointer}
 .sentence-browser-page{display:flex;align-items:center;justify-content:space-between;gap:10px}.sentence-browser-page button:disabled{opacity:.4;cursor:not-allowed}
+.sentence-page-numbers{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}.sentence-page-numbers button{min-width:34px;padding:7px 9px}.sentence-page-numbers button[aria-current="page"]{outline:2px solid var(--brand,#5865e8);font-weight:800}#sentenceBrowserPageSize{padding:6px 9px;border-radius:8px;border:1px solid var(--line,#444);background:var(--panel2,#202635);color:inherit}
 .sentence-empty{padding:22px;text-align:center;opacity:.7}
 @media(max-width:560px){.sentence-browser-tools{grid-template-columns:1fr}.sentence-browser-inner{padding:14px}.sentence-idea{align-items:flex-start}.sentence-idea button{flex-shrink:0}}
 </style>
@@ -340,9 +341,9 @@
   <div class="dialog-head"><div><span class="eyebrow">DAX AI · IDEA LIBRARY</span><h2 id="sentenceBrowserTitle">Browse 10,000 sentence ideas</h2></div><button id="closeSentenceBrowser" class="close" type="button" aria-label="Close">×</button></div>
   <p class="who">Search by keyword, filter by topic, or pick a random idea. Press Use to put a sentence into your chat box.</p>
   <div class="sentence-browser-tools"><input id="sentenceBrowserSearch" type="search" placeholder="Search sentences or topics…" aria-label="Search sentence ideas"><select id="sentenceBrowserTopic" aria-label="Filter by topic"><option value="">All topics</option></select></div>
-  <div class="row" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong id="sentenceBrowserCount">Loading…</strong><button class="settings-btn" id="sentenceBrowserRandom" type="button">🎲 Random idea</button></div>
+  <div class="row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong id="sentenceBrowserCount">Loading…</strong><label class="who" for="sentenceBrowserPageSize">Show <select id="sentenceBrowserPageSize" aria-label="Sentences per page"><option value="10">10</option><option value="25" selected>25</option><option value="50">50</option><option value="100">100</option></select> per page</label><button class="settings-btn" id="sentenceBrowserRandom" type="button">🎲 Random idea</button></div>
   <div id="sentenceBrowserList" aria-live="polite"></div>
-  <div class="sentence-browser-page"><button id="sentenceBrowserPrev" type="button" disabled>← Previous</button><span id="sentenceBrowserPage" class="who">Page 1</span><button id="sentenceBrowserNext" type="button" disabled>Next →</button></div>
+  <div class="sentence-browser-page"><button id="sentenceBrowserPrev" type="button" disabled>← Previous</button><div id="sentenceBrowserPageNumbers" class="sentence-page-numbers" aria-label="Sentence pages"></div><span id="sentenceBrowserPage" class="who">Page 1</span><button id="sentenceBrowserNext" type="button" disabled>Next →</button></div>
  </div>
 </dialog>
 <script src="/sentence-browser.js"></script>
