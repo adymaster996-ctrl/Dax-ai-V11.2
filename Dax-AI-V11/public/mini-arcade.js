@@ -245,7 +245,7 @@
   }
 
   function menu() {
-    return `<div class="arcade-hero"><div style="font-size:12px;letter-spacing:2px;color:#b9a9ff;font-weight:800">DAX ARCADE · OFFLINE PLAY</div><h3>🎮 Choose your game</h3><p>15 games, quick rounds and local play — no Wi-Fi required.</p></div>
+    return `<div class="arcade-hero"><div style="font-size:12px;letter-spacing:2px;color:#b9a9ff;font-weight:800">DAX ARCADE · OFFLINE PLAY</div><h3>🎮 Choose your game</h3><p>16 games, quick rounds and local play — no Wi-Fi required.</p></div>
       <div class="hub-row">
         <button type="button" data-game="guess"><b>Guess the Number</b><br><small>Guess the secret number.</small></button>
         <button type="button" data-game="ttt"><b>Tic-Tac-Toe</b><br><small>Play against Dax.</small></button>
@@ -435,7 +435,7 @@
     panel.dataset.arcadeInstalled = '1';
     const grid = panel.querySelector('.offline-tool-grid'); if (!grid) return;
     const b = document.createElement('button'); b.type = 'button'; b.dataset.arcade = '1';
-    b.innerHTML = '🎮<b>Mini Arcade</b><small>Twelve games, no Wi-Fi needed</small>';
+    b.innerHTML = '🎮<b>Mini Arcade</b><small>16 games, no Wi-Fi needed</small>';
     grid.append(b);
     grid.addEventListener('click', e => { if (e.target.closest('[data-arcade]')) setTimeout(() => { const w = $('offlineToolWorkspace'); if (w) { arcadeStyle(); w.classList.add('dax-arcade'); w.innerHTML = menu(); bind(); } }, 0); });
   }
