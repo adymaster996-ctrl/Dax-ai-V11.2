@@ -47,7 +47,7 @@
     const w=workspace();
     const wrap=(title,body)=>{w.innerHTML=`<h3>${title}</h3>${body}`;};
     if(tool==='dict') wrap('Full offline dictionary',`<p>Browse the words alphabetically or search by word or meaning. The list shows 50 entries at a time.</p><input id="fullDictQuery" type="search" placeholder="Search words or meanings"><div class="browse-controls"><label>Letter <select id="dictLetter"><option value="">All letters</option>${'abcdefghijklmnopqrstuvwxyz'.split('').map(x=>`<option>${x.toUpperCase()}</option>`).join('')}</select></label><span id="dictCount"></span></div><div id="fullDictResults" class="tool-result browse-list">Loading full dictionary…</div><div class="browse-pages"><button id="dictPrev" type="button">Previous</button><span id="dictPage"></span><button id="dictNext" type="button">Next</button></div>`);
-    if(tool==='ency') wrap('Full offline encyclopedia',`<p>Browse every saved topic A–Z, or search titles and explanations. 50 topics are shown per page to keep phones and computers responsive.</p><input id="fullEncyQuery" type="search" placeholder="Search topics or explanations"><div class="sentence-ask-panel"><label for="encyQuestion"><b>Ask a full question</b></label><input id="encyQuestion" type="search" placeholder="Example: Why did the Roman Empire fall?"><button id="encyAsk" type="button">Find one answer</button><div id="encyAnswer" class="tool-result" aria-live="polite">Ask naturally. Dax generates 12 question sentence patterns for each base topic as you use the library, then answers from that topic’s saved information.</div></div><div class="browse-controls"><label>Letter <select id="encyLetter"><option value="">All letters</option>${'abcdefghijklmnopqrstuvwxyz'.split('').map(x=>`<option>${x.toUpperCase()}</option>`).join('')}</select></label><label>Subject <select id="encySubject"><option value="">All subjects</option><option value="Mathematics">Mathematics</option><option value="Human History">Human History</option></select></label><label>Explanation <select id="encyExplanationMode"><option value="short">Overview</option><option value="long">More explanation</option><option value="detailed">Full explanation</option></select></label><span id="encyCount"></span></div><div id="fullEncyResults" class="tool-result browse-list">Loading encyclopedia topics…</div><div class="browse-pages"><button id="encyPrev" type="button">Previous</button><span id="encyPage"></span><button id="encyNext" type="button">Next</button></div>`);
+    if(tool==='ency') wrap('Full offline encyclopedia',`<p>Browse every saved topic A–Z, or search titles and explanations. 50 topics are shown per page to keep phones and computers responsive.</p><input id="fullEncyQuery" type="search" placeholder="Search topics or explanations"><div class="sentence-ask-panel"><label for="encyQuestion"><b>Ask a full question</b></label><input id="encyQuestion" type="search" placeholder="Example: Why did the Roman Empire fall?"><button id="encyAsk" type="button">Find one answer</button><div id="encyAnswer" class="tool-result" aria-live="polite">Ask naturally. Dax generates question sentence patterns for each base topic and answers from that topic’s saved information.</div></div><details class="sentence-bank-browser"><summary><b>Browse offline sentence questions and answers</b></summary><p>Search the generated question-and-answer sentences. Entries use the facts saved for each topic.</p><input id="sentenceBrowseQuery" type="search" placeholder="Search sentence questions or answers"><span id="sentenceBrowseCount"></span><div id="sentenceBrowseResults" class="tool-result browse-list">Load the A–Z library to browse generated sentences.</div><div class="browse-pages"><button id="sentencePrev" type="button">Previous</button><span id="sentencePage"></span><button id="sentenceNext" type="button">Next</button></div></details><div class="browse-controls"><label>Letter <select id="encyLetter"><option value="">All letters</option>${'abcdefghijklmnopqrstuvwxyz'.split('').map(x=>`<option>${x.toUpperCase()}</option>`).join('')}</select></label><label>Subject <select id="encySubject"><option value="">All subjects</option><option value="Mathematics">Mathematics</option><option value="Human History">Human History</option></select></label><label>Explanation <select id="encyExplanationMode"><option value="short">Overview</option><option value="long">More explanation</option><option value="detailed">Full explanation</option></select></label><span id="encyCount"></span></div><div id="fullEncyResults" class="tool-result browse-list">Loading encyclopedia topics…</div><div class="browse-pages"><button id="encyPrev" type="button">Previous</button><span id="encyPage"></span><button id="encyNext" type="button">Next</button></div>`);
     if(tool==='docs') wrap('Offline document intelligence',`<p>Import TXT, Markdown or CSV files. Their text is saved locally so you can search and ask simple questions. Scanned PDFs and DOCX/PDF extraction need a bundled parser that this build does not include.</p><input id="docUpload" type="file" accept=".txt,.md,.csv,text/plain,text/markdown,text/csv"><div id="docList"></div><input id="docQuestion" placeholder="Search or ask about saved documents"><button id="askDoc">Search documents</button><div id="docAnswer" class="tool-result"></div>`);
     if(tool==='notes') wrap('Study notes generator',`<p>Creates a short outline from a saved text document. Choose a saved document.</p><select id="noteDoc"></select><button id="makeNotes">Generate notes</button><div id="notesResult" class="tool-result"></div>`);
     if(tool==='quiz') wrap('Practice test creator',`<p>Creates revision prompts from a saved document. It uses the text itself, not an AI model.</p><select id="quizDoc"></select><button id="makeQuiz">Create 5 questions</button><div id="quizResult" class="tool-result"></div>`);
@@ -153,8 +153,51 @@
         out.innerHTML=html;
       };
       $('encyQuestion').addEventListener('keydown',e=>{if(e.key==='Enter')$('encyAsk').click();});
+      const sentencePairsFor=t=>{
+        const title=String(t.title||'').trim();
+        if(!title||title.includes(':'))return [];
+        const base=String(t.answer||t.definition||t.text||t.description||'').trim();
+        const pairs=[],add=(question,answer)=>{const a=String(answer||'').trim();if(a)pairs.push({question,answer:a,title});};
+        add(`What is ${title}?`,base);
+        add(`Explain ${title}.`,base);
+        add(`Tell me about ${title}.`,base);
+        add(`Describe ${title}.`,base);
+        add(`What are the main facts about ${title}?`,base);
+        add(`What are the key features of ${title}?`,t.characteristics);
+        add(`Why is ${title} important?`,t.importance);
+        add(`How does ${title} work?`,t.howItWorks||t.how_it_works);
+        add(`What causes ${title}?`,t.causes||t.origins);
+        add(`Where is ${title} found?`,t.location||t.habitat||t.distribution);
+        add(`When did ${title} happen?`,t.timeline||t.history);
+        add(`What are examples of ${title}?`,t.examples);
+        add(`What effects does ${title} have?`,t.effects||t.results);
+        return pairs;
+      };
+      let sentencePage=0;
+      const sentencePageSize=30;
+      const drawSentenceBank=()=>{
+        const q=normalise($('sentenceBrowseQuery').value),start=sentencePage*sentencePageSize;
+        let total=0;const visible=[];
+        for(const topic of topics){
+          for(const pair of sentencePairsFor(topic)){
+            if(q&&!normalise(pair.question+' '+pair.answer+' '+pair.title).includes(q))continue;
+            if(total>=start&&visible.length<sentencePageSize)visible.push(pair);
+            total++;
+          }
+        }
+        const pages=Math.max(1,Math.ceil(total/sentencePageSize));
+        sentencePage=Math.min(sentencePage,pages-1);
+        $('sentenceBrowseCount').textContent=`${total.toLocaleString()} matching offline sentence pairs`;
+        $('sentencePage').textContent=`Page ${sentencePage+1} of ${pages}`;
+        $('sentenceBrowseResults').innerHTML=visible.map(pair=>`<details class="browse-entry"><summary>${esc(pair.question)}</summary><p>${esc(pair.answer)}</p><small>Topic: ${esc(pair.title)}</small></details>`).join('')||'No matching offline sentence pairs.';
+        $('sentencePrev').disabled=sentencePage===0;
+        $('sentenceNext').disabled=sentencePage>=pages-1;
+      };
+      $('sentenceBrowseQuery').oninput=()=>{sentencePage=0;drawSentenceBank();};
+      $('sentencePrev').onclick=()=>{sentencePage--;drawSentenceBank();};
+      $('sentenceNext').onclick=()=>{sentencePage++;drawSentenceBank();};
       results.textContent='Loading all A–Z topics. Keep this page open until the count appears; files are cached for offline use as they download.';
-      loadFullEncyclopedia().then(a=>{topics=a.sort((x,y)=>String(x.title).localeCompare(String(y.title)));draw();}).catch(()=>{results.textContent='Some encyclopedia files could not load. Reconnect and open this tool again to finish downloading them.';});
+      loadFullEncyclopedia().then(a=>{topics=a.sort((x,y)=>String(x.title).localeCompare(String(y.title)));draw();drawSentenceBank();}).catch(()=>{results.textContent='Some encyclopedia files could not load. Reconnect and open this tool again to finish downloading them.';});
     }
     if(tool==='docs'){
       const list=()=>{$('docList').innerHTML=getDocs().map(d=>`<p>📄 ${esc(d.name)} · ${d.text.length.toLocaleString()} characters</p>`).join('')||'<p>No documents saved yet.</p>';};list();
