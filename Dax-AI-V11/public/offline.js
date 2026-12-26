@@ -4,14 +4,18 @@
   const clean = s => String(s || "").replace(/\s+/g, " ").trim();
   // Smart local memory: backwards-compatible string facts, explicit saving, conservative
   // preference/project extraction, duplicate merging, and relevance-ranked recall.
-  const getFacts = () => { try { const v=JSON.parse(localStorage.getItem(FACTS_KEY) || "[]"); return Array.isArray(v)?v.filter(x=>typeof x==="string"&&x.trim()).slice(0,100):[]; } catch { return []; } };
-  const saveFacts = a => { try { const seen=new Set(), out=[]; for(const raw of a){const f=clean(raw).slice(0,220), k=f.toLowerCase();if(f&&!seen.has(k)){seen.add(k);out.push(f);}if(out.length>=100)break;} localStorage.setItem(FACTS_KEY, JSON.stringify(out)); return true; } catch { return false; } };
+  const getFacts = () => { try { const v=JSON.parse(localStorage.getItem(FACTS_KEY) || "[]"); return Array.isArray(v)?v.filter(x=>typeof x==="string"&&x.trim()).slice(0,300):[]; } catch { return []; } };
+  const saveFacts = a => { try { const seen=new Set(), out=[]; for(const raw of a){const f=clean(raw).slice(0,220), k=f.toLowerCase();if(f&&!seen.has(k)){seen.add(k);out.push(f);}if(out.length>=300)break;} localStorage.setItem(FACTS_KEY, JSON.stringify(out)); return true; } catch { return false; } };
   function remember(text) {
     const t = clean(text); let fact = "", m;
     if ((m=t.match(/^remember(?: that)?\s+(.{3,220})$/i))) fact=m[1];
     else if ((m=t.match(/^(?:my name is|call me)\s+(.{2,60})$/i))) fact="User's name: "+m[1];
     else if ((m=t.match(/^(?:i am|i'm) working on\s+(.{3,140})$/i))) fact="Current project: "+m[1];
     else if ((m=t.match(/^i prefer\s+(.{3,140})$/i))) fact="Preference: "+m[1];
+    else if ((m=t.match(/^i like\s+(.{3,140})$/i))) fact="Likes: "+m[1];
+    else if ((m=t.match(/^i dislike\s+(.{3,140})$/i))) fact="Dislikes: "+m[1];
+    else if ((m=t.match(/^i am interested in\s+(.{3,140})$/i))) fact="Interest: "+m[1];
+    else if ((m=t.match(/^my project is\s+(.{3,140})$/i))) fact="Project: "+m[1];
     else if ((m=t.match(/^please (?:always )?(?:use|keep|make)\s+(.{5,140})$/i))) fact="Preference: "+m[1];
     else if ((m=t.match(/^(?:my goal is|i want to learn)\s+(.{4,140})$/i))) fact="Goal: "+m[1];
     if (fact) { const a=getFacts().filter(x=>x.toLowerCase()!==fact.toLowerCase()); a.unshift(fact); saveFacts(a); return fact; }
@@ -20,7 +24,7 @@
   function recall(query="") {
     const facts=getFacts(), words=clean(query).toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2);
     return facts.map((fact,index)=>({fact,index,score:words.reduce((n,w)=>n+(fact.toLowerCase().includes(w)?1:0),0)}))
-      .sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,12).map(x=>x.fact);
+      .sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,16).map(x=>x.fact);
   }
   function math(raw) {
     let s = raw.toLowerCase().replace(/\b(what is|what's|whats|calculate|calc|compute|solve|please)\b/g, " ").replace(/\bplus\b/g, "+").replace(/\bminus\b/g, "-").replace(/\b(times|multiplied by)\b/g, "*").replace(/\b(divided by|over)\b/g, "/").replace(/[×]/g, "*").replace(/[÷]/g, "/").replace(/[?=]/g, " ").trim().replace(/\s/g, "");
