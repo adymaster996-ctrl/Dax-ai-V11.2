@@ -118,7 +118,7 @@ function configuredAIProviders() {
   return {
     gemini: Boolean(process.env.GEMINI_API_KEY),
     openai: Boolean(process.env.OPENAI_API_KEY),
-    anthropic: Boolean(process.env.ANTHROPIC_API_KEY)
+    anthropic: Boolean(process.env.ANTHROPIC_API_KEY && process.env.ANTHROPIC_MODEL)
   };
 }
 app.get("/api/options", (_req, res) => res.json({ guest: ALLOW_GUEST, signup: ALLOW_SIGNUP, unlimited: true, providers: configuredAIProviders(), defaultProvider: process.env.AI_PROVIDER || "gemini" }));
@@ -198,7 +198,7 @@ app.use(express.static(path.join(__dirname, "public"), {
   }
 }));
 
-const SYSTEM = `You are Dax AI, a friendly and capable assistant powered by Google Gemini.
+const SYSTEM = `You are Dax AI, a friendly and capable AI assistant. The active AI provider is selected by the app.
 Be clear, honest, and useful. Never claim certainty when you are unsure. For math, show steps and verify arithmetic.
 
 SMART THINKING: Work out what the user really needs before answering. Answer the question first, then add only what helps. For hard problems, reason step by step and check your own answer once before replying; if you find an error, correct it openly. Adapt your vocabulary, depth and pace to the user's level, judged from how they write and what they say they know.
@@ -211,10 +211,10 @@ SPEED: Lead with the answer. No filler openings, no restating the question, no n
 
 
 // Runtime facts the AI may state about itself (kept truthful: built only from real config).
-function runtimeFacts(style) {
-  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
-  const grounding = (process.env.GEMINI_GROUNDING || "true").toLowerCase() === "true";
-  return `RUNTIME FACTS (true right now): app = Dax AI V11.9.1; model = ${model}; Google Search grounding = ${grounding ? "on" : "off"}; storage = ${pool ? "postgres" : "files"}; current response style = ${style}; built-in tools = personal tutor, offline encyclopedia and dictionary, website reader, image creation, voice chat, AI studio assistants.`;
+function runtimeFacts(style, provider = "gemini") {
+  const models = { gemini: process.env.GEMINI_MODEL || "gemini-3.8-flash", openai: process.env.OPENAI_MODEL || "gpt-6-luna", anthropic: process.env.ANTHROPIC_MODEL || "not configured" };
+  const grounding = provider === "gemini" && (process.env.GEMINI_GROUNDING || "true").toLowerCase() === "true";
+  return `RUNTIME FACTS (true right now): app = Dax AI V11.2; active provider = ${provider}; model = ${models[provider] || "unknown"}; Google Search grounding = ${grounding ? "on" : "off"}; storage = ${pool ? "postgres" : "files"}; current response style = ${style}; built-in tools = personal tutor, offline encyclopedia and dictionary, website reader, image creation, voice chat, AI studio assistants.`;
 }
 const LEARN_RE = /\b(teach me|learn(ing)? (how )?to|i want to (learn|get good)|tutor|in 4 hours|crash course|train me|how do i get good at)\b/i;
 const FAST_STYLES = new Set(["fast", "quick", "simple"]);
@@ -561,7 +561,7 @@ app.post("/api/chat", async (req, res) => {
   } catch (error) {
     const quota = error instanceof QuotaError;
     res.status(quota ? 429 : 502).json({
-      error: quota ? error.message : `The AI didn’t answer. Check your Gemini API key and model name. (${error.message})`
+      error: quota ? error.message : `The AI didn’t answer. Check the selected provider, its server API key and model settings. (${error.message})`
     });
   }
 });
