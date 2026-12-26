@@ -80,12 +80,15 @@
       const section=(title,value)=>`<h4>${title}</h4><p>${esc(value)}</p>`;
       const draw=()=>{const q=$('fullEncyQuery').value.trim().toLowerCase(),letter=$('encyLetter').value.toLowerCase(),subject=$('encySubject').value,mode=$('encyExplanationMode').value;filtered=topics.filter(t=>{const title=String(t.title||'').toLowerCase();return (!letter||title.startsWith(letter))&&(!subject||t.subject===subject)&&(!q||[title,t.subject,t.description,t.definition,t.text,t.characteristics,t.history,t.background,t.longText,t.detailedText,t.keywords,t.whatHappens,t.howItWorks,t.causes,t.effects,t.examples,t.importance,t.interestingFacts,t.timeline].join(' ').toLowerCase().includes(q));});const pages=Math.max(1,Math.ceil(filtered.length/size));page=Math.min(page,pages-1);$('encyCount').textContent=`${filtered.length.toLocaleString()} topics · ${topics.filter(t=>!String(t.title||'').includes(':')).length.toLocaleString()} base topics · generated question patterns`;$('encyPage').textContent=`Page ${page+1} of ${pages}`;results.innerHTML=filtered.slice(page*size,(page+1)*size).map(t=>`<details class="browse-entry"><summary>${esc(t.title)}</summary><div class="ency-topic-detail">${t.subject?`<p class="ency-subject-label"><b>Subject:</b> ${esc(t.subject)}</p>`:'' }${section('Answer',detail(t,['answer','text','definition','description'],'No saved answer is available in this entry.'))}${section('Key characteristics',detail(t,['characteristics']))}${section('History & background',detail(t,['history','background']))}${section('What happens',detail(t,['whatHappens','what_happens']))}${section('How it works',detail(t,['howItWorks','how_it_works']))}${section('Causes and origins',detail(t,['causes','origins']))}${section('Effects and results',detail(t,['effects','results']))}${section('Examples',detail(t,['examples']))}${section('Importance',detail(t,['importance']))}${section('Interesting facts',detail(t,['interestingFacts','facts']))}${section('Timeline',detail(t,['timeline']))}${mode!=='short'?`<h4>${mode==='long'?'More explanation':'Full explanation'}</h4><p>${esc(explain(t,mode)).replace(/\n\n/g,'</p><p>')}</p>`:''}<p class="tool-help-note">Offline reference note: sections appear only when supported by information saved in this topic record. Missing facts and dates are not guessed.</p></div></details>`).join('')||'No matching encyclopedia topics.';$('encyPrev').disabled=page===0;$('encyNext').disabled=page>=pages-1;};
       $('fullEncyQuery').oninput=()=>{page=0;draw();};$('encyLetter').onchange=()=>{page=0;draw();};$('encySubject').onchange=()=>{page=0;draw();};$('encyExplanationMode').onchange=draw;$('encyPrev').onclick=()=>{page--;draw();};$('encyNext').onclick=()=>{page++;draw();};
-      const stopWords=new Set(['the','and','for','from','with','that','this','what','why','how','does','did','was','were','are','is','in','on','of','to','a','an','it','its','do','can','could','would','when','where','who','which','explain','tell','me','about','please','happen','happens','work','works','mean','means','give','show','describe']);
+      const stopWords=new Set(['the','and','for','from','with','that','this','what','why','how','does','did','was','were','are','is','in','on','of','to','a','an','it','its','do','can','could','would','when','where','who','which','between','explain','tell','me','about','please','happen','happens','work','works','mean','means','give','show','describe']);
       const normalise=v=>String(v||'').toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\\s+/g,' ').trim();
       const expand={
         aeroplane:['airplane','aircraft','plane','flight'],airplane:['aeroplane','aircraft','plane','flight'],plane:['aircraft','aeroplane','airplane'],
         rome:['roman','empire'],roman:['rome','empire'],african:['africa','continent'],earthquake:['quake','tremor','seismic'],
         plants:['plant'],animals:['animal'],people:['human'],kids:['children'],cars:['vehicle'],oceans:['ocean','sea'],
+        usa:['united','states','america','american'],us:['united','states','america','american'],
+        america:['usa','united','states'],american:['usa','united','states'],
+        uk:['united','kingdom','britain','british'],britain:['uk','united','kingdom','british'],british:['uk','united','kingdom','britain'],
         fall:['fell','fallen','collapse','collapsed','decline','declined','end','ended'],fell:['fall','fallen','collapse','collapsed'],
         collapsed:['collapse','fall','fell'],decline:['declined','fall','fell'],empire:['imperial']
       };
@@ -94,6 +97,9 @@
         const raw=$('encyQuestion').value.trim(), q=normalise(raw), words=questionWords(raw), out=$('encyAnswer');
         if(!words.length){out.textContent='Type a little more detail so the offline library can find a useful answer.';return;}
         const searchWords=[...new Set(words.flatMap(w=>[w,...(expand[w]||[])]))];
+        const asksAboutUS=words.some(w=>['usa','us','america','american','united','states'].includes(w));
+        const asksAboutUK=words.some(w=>['uk','britain','british','kingdom'].includes(w));
+        const isCountryRelationship=asksAboutUS&&asksAboutUK&&words.some(w=>['between','relationship','relations','relation','happened','history','war','wars','fight','fought'].includes(w));
         const ranked=topics.filter(t=>!String(t.title||'').includes(':')).map(t=>{
           const title=normalise(t.title), titleWords=title.split(' ').filter(Boolean);
           const fieldValues=[
@@ -115,6 +121,7 @@
           if(title&&q.includes(title))score+=18;
           if(words.some(w=>['fall','fell','fallen','collapse','collapsed','decline','declined'].includes(w)) &&
              titleWords.some(w=>['fall','fell','collapse','decline'].includes(w))) score+=20;
+          if(isCountryRelationship&&title.includes('united states')&&title.includes('united kingdom')) score+=100;
           return {t,score,matched,titleMatched,title,titleWords,body};
         }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||b.titleMatched-a.titleMatched||a.title.length-b.title.length);
         const best=ranked[0];
