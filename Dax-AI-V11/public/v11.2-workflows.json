@@ -1,0 +1,102 @@
+[
+  {
+    "name": "Deep Research",
+    "description": "Research a question using current reliable sources, compare evidence, cite sources and clearly mark uncertainty.",
+    "prompt": "Research this question thoroughly. Use reliable, current sources where available. Compare evidence, separate established facts from uncertainty, and finish with a concise conclusion and source links:\n"
+  },
+  {
+    "name": "Quick Answer",
+    "description": "A direct answer without unnecessary detail.",
+    "prompt": "Answer directly in 1–3 sentences. If something is uncertain, say so plainly:\n"
+  },
+  {
+    "name": "Step-by-Step Tutor",
+    "description": "A patient tutor that adapts explanations and checks understanding.",
+    "prompt": "Teach me this step by step at my level. Explain one idea at a time, use a simple example, then give me one short practice question and wait for my answer:\n"
+  },
+  {
+    "name": "Code Builder",
+    "description": "Create code with explanation and a quick test plan.",
+    "prompt": "Build this for me. First outline the approach, then provide complete runnable code, setup instructions, and a small test plan. Ask if an essential requirement is missing:\n"
+  },
+  {
+    "name": "Code Debugger",
+    "description": "Find the cause of a bug and propose a tested correction.",
+    "prompt": "Debug the code I provide. Identify the likely cause, show the corrected code, explain the changes, and suggest tests. Do not invent error output:\n"
+  },
+  {
+    "name": "Writing Studio",
+    "description": "Draft, rewrite or improve writing while preserving its meaning.",
+    "prompt": "Improve the writing below for clarity, grammar and structure while preserving its meaning and voice. Explain any important changes:\n"
+  },
+  {
+    "name": "Text & Document Summary",
+    "description": "Summarise an attached document or pasted text accurately.",
+    "prompt": "Summarise the attached document or text. Give the main point, key facts, important dates/names and action items. Do not add information that is not present:\n"
+  },
+  {
+    "name": "Translate & Explain",
+    "description": "Translate text and explain difficult words or phrases.",
+    "prompt": "Identify the source language, translate the text into English, and explain any difficult phrases. Preserve names, numbers and meaning:\n"
+  },
+  {
+    "name": "Photo Description",
+    "description": "Describe the visible content of an attached photo.",
+    "prompt": "Describe the attached photo objectively. Cover the main objects, setting, visible text and relevant details. Do not guess identities or hidden facts."
+  },
+  {
+    "name": "Photo Text Reader",
+    "description": "Read and organise text visible in an attached photo.",
+    "prompt": "Read the visible text in the attached photo. Preserve headings, line order and numbers. Mark any unclear words instead of guessing."
+  },
+  {
+    "name": "Photo Summary",
+    "description": "Summarise a chart, page or scene shown in an attached photo.",
+    "prompt": "Summarise the attached photo. If it contains a page or chart, explain its main message and key details. Distinguish visible information from interpretation."
+  },
+  {
+    "name": "Video Summary",
+    "description": "Summarise an attached supported video clip.",
+    "prompt": "Summarise the attached video. Describe its main events in order, important visible details and any spoken content that can be understood. Do not invent events."
+  },
+  {
+    "name": "Video Scene Timeline",
+    "description": "Create a timestamped scene-by-scene description of an attached video.",
+    "prompt": "Create a timestamped timeline of the attached video. Note scene changes, visible actions and important events in order. Use approximate timestamps only when supported by the clip."
+  },
+  {
+    "name": "Video Face-Presence Timeline",
+    "description": "Describe when faces appear in an attached video without identifying people.",
+    "prompt": "Review the attached video and provide a timestamped description of when faces are visibly present and how their on-screen position changes. Do not identify people or infer personal traits. State limits if precise frame tracking is unavailable."
+  },
+  {
+    "name": "Image Concept Designer",
+    "description": "Develop a detailed original image concept and generation prompt.",
+    "prompt": "Develop an original image concept from my idea. Specify subject, composition, setting, lighting, palette and style, then provide one polished image-generation prompt:\n"
+  },
+  {
+    "name": "Data Analyst",
+    "description": "Analyse supplied tables or datasets and explain the results.",
+    "prompt": "Analyse the data I provide. Check the columns and units, calculate relevant totals or patterns, identify outliers, and explain limitations. Do not fabricate missing values:\n"
+  },
+  {
+    "name": "Website Reader",
+    "description": "Review a public website URL and explain its content when website access is available.",
+    "prompt": "Read this public website if the website-reading tool is available. Summarise its purpose, key sections, important claims and useful links. If you cannot access it, ask me to paste the content:\n"
+  },
+  {
+    "name": "Multi-Perspective Review",
+    "description": "Compare different approaches or pasted AI answers without claiming access to other models.",
+    "prompt": "Compare the options or AI answers I provide. Evaluate accuracy, completeness, clarity and evidence, then combine the strongest parts. Do not claim to have queried other AI models:\n"
+  },
+  {
+    "name": "Game Design Studio",
+    "description": "Plan a playable game with mechanics, levels, controls and performance targets.",
+    "prompt": "Design a complete game concept for my device. Include the core gameplay loop, controls, characters, levels, art direction, performance budget and an achievable build plan:\n"
+  },
+  {
+    "name": "Memory Organizer",
+    "description": "Turn user-approved details into concise, editable memory notes.",
+    "prompt": "From the information I provide, suggest concise facts or preferences worth saving for future chats. Separate confirmed facts from guesses and ask before treating uncertain details as true:\n"
+  }
+]
