@@ -1,13 +1,13 @@
 // Dax AI V10 service worker. Keep the app shell small and cache knowledge files
 // individually as the encyclopedia/dictionary are opened, avoiding one huge
 // addAll() operation that can fail on mobile browsers' cache quotas.
-const CACHE = 'dax-ai-v11-9-tutor-2026-12-10';
+const CACHE = 'dax-ai-v11-2-workflows-2026-12-27';
 const SHELL = [
   '/', '/styles.css', '/offline.js', '/offline-tools.js', '/extra-tools.js',
   '/offline-hub.js', '/offline-language.js', '/packs/german.json',
   '/offline-study.js', '/online-advanced.js', '/mini-arcade.js',
   '/offline-live.js', '/thesaurus.json', '/formulas.json', '/app.js',
-  '/v9-features.js', '/v11-features.json', '/dax-self-awareness.json', '/v11-tools.js', '/tutor.js', '/ai-studio.js', '/image-creator.js', '/v114-features.js', '/file-editor.js', '/voice.js', '/manifest.webmanifest',
+  '/v9-features.js', '/v11-features.json', '/v11.2-workflows.json', '/dax-self-awareness.json', '/v11-tools.js', '/tutor.js', '/ai-studio.js', '/image-creator.js', '/v114-features.js', '/file-editor.js', '/voice.js', '/manifest.webmanifest',
   '/icons/icon-192.png', '/icons/icon-512.png', '/encyclopedia-extra.json'
 ];
 self.addEventListener('install', event => {
