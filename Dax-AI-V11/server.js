@@ -114,7 +114,14 @@ const noteAttempt = (ip) => attempts.get(ip)?.push(Date.now());
 // V10: no Dax-imposed daily message quotas. Provider-side availability and billing rules still apply.
 const remaining = (_req) => null;
 
-app.get("/api/options", (_req, res) => res.json({ guest: ALLOW_GUEST, signup: ALLOW_SIGNUP, unlimited: true }));
+function configuredAIProviders() {
+  return {
+    gemini: Boolean(process.env.GEMINI_API_KEY),
+    openai: Boolean(process.env.OPENAI_API_KEY),
+    anthropic: Boolean(process.env.ANTHROPIC_API_KEY)
+  };
+}
+app.get("/api/options", (_req, res) => res.json({ guest: ALLOW_GUEST, signup: ALLOW_SIGNUP, unlimited: true, providers: configuredAIProviders(), defaultProvider: process.env.AI_PROVIDER || "gemini" }));
 
 app.post("/api/signup", async (req, res) => {
   if (!ALLOW_SIGNUP) return res.status(403).json({ error: "Sign-ups are turned off." });
@@ -323,6 +330,46 @@ async function geminiAnswer(prompt, photo, doc, video = null, opts = {}) {
 }
 
 
+async function openAIAnswer(prompt, photo, doc, opts = {}) {
+  if (!process.env.OPENAI_API_KEY) throw new Error("OpenAI is not configured on this server. Add OPENAI_API_KEY.");
+  if (doc?.data || opts.video) throw new Error("This provider supports text and photos here. Use Gemini for PDFs and videos.");
+  const content = [{ type: "text", text: prompt }];
+  if (photo) content.push({ type: "image_url", image_url: { url: `data:${photo.mimeType};base64,${photo.data}` } });
+  const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+    body: JSON.stringify({ model: process.env.OPENAI_MODEL || "gpt-4.1-mini", messages: [{ role: "user", content }], max_tokens: opts.maxTokens || 1800 }),
+    signal: AbortSignal.timeout(90000)
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error?.message || `OpenAI request failed (${response.status})`);
+  const text = data.choices?.[0]?.message?.content;
+  if (typeof text !== "string" || !text.trim()) throw new Error("OpenAI returned an empty answer.");
+  return { text, sources: [] };
+}
+async function anthropicAnswer(prompt, photo, doc, opts = {}) {
+  if (!process.env.ANTHROPIC_API_KEY) throw new Error("Anthropic is not configured on this server. Add ANTHROPIC_API_KEY.");
+  if (doc?.data || opts.video) throw new Error("This provider supports text and photos here. Use Gemini for PDFs and videos.");
+  const content = [{ type: "text", text: prompt }];
+  if (photo) content.push({ type: "image", source: { type: "base64", media_type: photo.mimeType, data: photo.data } });
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST", headers: { "Content-Type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+    body: JSON.stringify({ model: process.env.ANTHROPIC_MODEL || "claude-3-5-haiku-latest", max_tokens: opts.maxTokens || 1800, system: SYSTEM, messages: [{ role: "user", content }] }),
+    signal: AbortSignal.timeout(90000)
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error?.message || `Anthropic request failed (${response.status})`);
+  const text = (data.content || []).filter(x => x.type === "text").map(x => x.text).join("\n");
+  if (!text.trim()) throw new Error("Anthropic returned an empty answer.");
+  return { text, sources: [] };
+}
+async function answerWithProvider(provider, prompt, photo, doc, video, opts = {}) {
+  if (video || (doc?.data && doc.mimeType === "application/pdf")) provider = "gemini";
+  if (provider === "openai") return openAIAnswer(prompt, photo, doc, { ...opts, video });
+  if (provider === "anthropic") return anthropicAnswer(prompt, photo, doc, { ...opts, video });
+  if (provider !== "gemini") throw new Error("Choose Gemini, OpenAI or Anthropic.");
+  return geminiAnswer(prompt, photo, doc, video, opts);
+}
+
 // ---------- Saved chats (accounts) ----------
 const CHATS_DIR = path.join(DATA_DIR, "chats");
 if (!pool) fs.mkdirSync(CHATS_DIR, { recursive: true });
@@ -427,7 +474,7 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.post("/api/chat", async (req, res) => {
-  const { message, style = "all-around", history = [], image, file, personality = "friendly", responseDetail = "adaptive", assistant = null } = req.body || {};
+  const { message, style = "all-around", history = [], image, file, personality = "friendly", responseDetail = "adaptive", assistant = null, provider = process.env.AI_PROVIDER || "gemini" } = req.body || {};
   if (typeof message !== "string" || !message.trim()) {
     return res.status(400).json({ error: "Type a message first." });
   }
@@ -505,7 +552,7 @@ app.post("/api/chat", async (req, res) => {
   const prompt = `${facts}${assistantInstruction}${styleInstruction}\n${personalityInstruction}\n${detailInstruction}\n\n${context}${fileNote}${videoNote}${websiteNote}${photo ? "The user attached a photo. Look at it carefully, describe what is in it, read out any text you can see, then answer their request.\n\n" : ""}User question:\n${message.trim()}`;
 
   try {
-    const answer = await geminiAnswer(prompt, photo, doc, video, FAST_STYLES.has(style) ? { maxTokens: 700 } : {});
+    const answer = await answerWithProvider(provider, prompt, photo, doc, video, FAST_STYLES.has(style) ? { maxTokens: 700 } : {});
     let combined = answer.text;
     const allSources = [...(answer.sources || []), ...websitePages.filter(p => !p.error).map(p => ({ title: p.title, uri: p.url }))];
     const uniqueSources = allSources.filter((source, i, all) => all.findIndex(x => x.uri === source.uri) === i).slice(0, 10);
