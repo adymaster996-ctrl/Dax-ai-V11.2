@@ -179,6 +179,8 @@
         <button type="button" data-game="scramble"><b>Word Scramble</b><br><small>Unscramble letters.</small></button>
         <button type="button" data-game="maths"><b>Math Sprint</b><br><small>Solve quick maths questions.</small></button>
         <button type="button" data-game="sequence"><b>Sequence Memory</b><br><small>Remember the number pattern.</small></button>
+        <button type="button" data-game="connect4"><b>Connect Four</b><br><small>Get four in a row against Dax.</small></button>
+        <button type="button" data-game="dodge"><b>Meteor Dodge</b><br><small>Move through the falling meteor field.</small></button>
       </div>`;
   }
   function openGame(name) {
@@ -270,6 +272,18 @@
         $('agHide').onclick=()=>{hidden=true;$('agPattern').textContent='? '.repeat(sequence.length).trim();$('agPlay').innerHTML=`<p>Type the numbers in order:</p><input id="agSeq" inputmode="numeric" placeholder="Example: 123"><button id="agCheck" type="button">Check</button><div id="agOut" class="tool-result"></div>`;$('agCheck').onclick=()=>{if($('agSeq').value.replace(/\D/g,'')===sequence.join('')){$('agOut').innerHTML=`Correct! <button type="button" id="agNextLevel">Next level</button>`;$('agNextLevel').onclick=()=>{level++;draw();};}else{$('agOut').textContent=`Not quite. The sequence was ${sequence.join(' ')}. Try this level again.`;}};};
       }; draw();
     }
+    if (name === 'connect4') {
+      const R=6,C=7;let b=Array.from({length:R},()=>Array(C).fill(0)),over=false;
+      const win=(g,p)=>{for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(g[r][c]===p)for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){let ok=true;for(let k=1;k<4;k++){let y=r+dr*k,x=c+dc*k;if(y<0||y>=R||x<0||x>=C||g[y][x]!==p){ok=false;break;}}if(ok)return true;}return false;};
+      const put=(g,c,p)=>{const n=g.map(row=>row.slice());for(let r=R-1;r>=0;r--)if(!n[r][c]){n[r][c]=p;return n;}return null;};
+      const ai=()=>{const opts=Array.from({length:C},(_,c)=>c).filter(c=>!b[0][c]);for(const c of opts)if(win(put(b,c,2),2))return c;for(const c of opts)if(win(put(b,c,1),1))return c;return opts.sort((x,y)=>Math.abs(x-3)-Math.abs(y-3))[0];};
+      const draw=msg=>{const cells=b.flatMap(row=>row.map(v=>'<div style="aspect-ratio:1;border-radius:50%;background:'+(v===1?'#4da3ff':v===2?'#ed5353':'#e9edf5')+';border:2px solid #173d79"></div>')).join('');w.innerHTML='<h3>Connect Four vs Dax</h3><p>You are blue. Dax is red. Get four in a row.</p><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:350px;background:#2455a4;padding:7px;border-radius:12px;margin-bottom:8px">'+Array.from({length:C},(_,c)=>'<button type="button" data-c4="'+c+'">'+(c+1)+'</button>').join('')+cells+'</div><div class="tool-result">'+esc(msg||'Choose a column.')+'</div><button type="button" id="agNew">New game</button>'+back;w.querySelectorAll('[data-c4]').forEach(btn=>btn.onclick=()=>{if(over)return;const c=Number(btn.dataset.c4),n=put(b,c,1);if(!n)return;b=n;if(win(b,1)){over=true;draw('You win! Four in a row.');return;}if(b[0].every(Boolean)){over=true;draw('It is a draw.');return;}const c2=ai();if(c2!==undefined)b=put(b,c2,2);if(win(b,2)){over=true;draw('Dax wins this round.');return;}if(b[0].every(Boolean)){over=true;draw('It is a draw.');return;}draw('Your turn.');});$('agNew').onclick=()=>{b=Array.from({length:R},()=>Array(C).fill(0));over=false;draw();};};draw();
+    }
+    if (name === 'dodge') {
+      let player=2,score=0,rocks=[],over=false;
+      const step=dir=>{if(over)return;player=Math.max(0,Math.min(4,player+dir));rocks=rocks.map(x=>({r:x.r+1,c:x.c})).filter(x=>x.r<6);if(Math.random()<0.72)rocks.push({r:0,c:Math.floor(Math.random()*5)});score++;if(rocks.some(x=>x.r===5&&x.c===player)){over=true;draw('A meteor reached your lane. Final score: '+score+'.');return;}draw('Keep moving.');};
+      const draw=msg=>{let cells='';for(let r=0;r<6;r++)for(let c=0;c<5;c++){const playerCell=r===5&&c===player,rock=rocks.some(x=>x.r===r&&x.c===c);cells+='<div style="aspect-ratio:1;border-radius:8px;background:'+(playerCell?'#4da3ff':rock?'#ef795c':'var(--surface-2,#343746)')+'"></div>';}w.innerHTML='<h3>Meteor Dodge</h3><p>Move left or right and avoid the falling meteors.</p><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-width:300px">'+cells+'</div><p>Score: '+score+'</p><div class="hub-row"><button type="button" id="agLeft" '+(player===0?'disabled':'')+'>← Left</button><button type="button" id="agRight" '+(player===4?'disabled':'')+'>Right →</button><button type="button" id="agStep">Wait</button></div><div class="tool-result">'+esc(msg||'Choose a move.')+'</div><button type="button" id="agNew">Restart</button>'+back;$('agLeft').onclick=()=>step(-1);$('agRight').onclick=()=>step(1);$('agStep').onclick=()=>step(0);$('agNew').onclick=()=>{player=2;score=0;rocks=[];over=false;draw();};};draw();
+    }
     if (name === 'chess') chessGame(w, back);
     if (name === 'checkers') checkersGame(w, back);
     if (name === 'memory') {
@@ -307,7 +321,7 @@
     panel.dataset.arcadeInstalled = '1';
     const grid = panel.querySelector('.offline-tool-grid'); if (!grid) return;
     const b = document.createElement('button'); b.type = 'button'; b.dataset.arcade = '1';
-    b.innerHTML = '🎮<b>Mini Arcade</b><small>Twelve games, no Wi-Fi needed</small>';
+    b.innerHTML = '🎮<b>Mini Arcade</b><small>Fourteen games, no Wi-Fi needed</small>';
     grid.append(b);
     grid.addEventListener('click', e => { if (e.target.closest('[data-arcade]')) setTimeout(() => { const w = $('offlineToolWorkspace'); if (w) { w.innerHTML = menu(); bind(); } }, 0); });
   }
