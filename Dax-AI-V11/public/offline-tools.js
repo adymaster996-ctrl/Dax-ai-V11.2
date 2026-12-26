@@ -157,12 +157,35 @@
         const title=String(t.title||'').trim();
         if(!title||title.includes(':'))return [];
         const base=String(t.answer||t.definition||t.text||t.description||'').trim();
-        const pairs=[],add=(question,answer)=>{const a=String(answer||'').trim();if(a)pairs.push({question,answer:a,title});};
-        add(`What is ${title}?`,base);
-        add(`Explain ${title}.`,base);
-        add(`Tell me about ${title}.`,base);
-        add(`Describe ${title}.`,base);
-        add(`What are the main facts about ${title}?`,base);
+        const pairs=[],seen=new Set();
+        const add=(question,answer)=>{
+          const a=String(answer||'').trim(),key=normalise(question);
+          if(a&&key&&!seen.has(key)){seen.add(key);pairs.push({question,answer:a,title});}
+        };
+        // Multiple natural-language ways to ask about the same saved topic.
+        // These are generated from the existing topic records; no topic file is overwritten.
+        [
+          `What is ${title}?`,
+          `Explain ${title}.`,
+          `Tell me about ${title}.`,
+          `Describe ${title}.`,
+          `Give me an overview of ${title}.`,
+          `What should I know about ${title}?`,
+          `Can you explain ${title}?`,
+          `I want to learn about ${title}.`,
+          `Give me information about ${title}.`,
+          `What are the main facts about ${title}?`,
+          `What does ${title} mean?`,
+          `Can you describe what ${title} is?`,
+          `Tell me the basics of ${title}.`,
+          `Summarise ${title}.`,
+          `Help me understand ${title}.`,
+          `What is meant by ${title}?`,
+          `Can you give a simple explanation of ${title}?`,
+          `What is important to understand about ${title}?`,
+          `Give me a short explanation of ${title}.`,
+          `What do we know about ${title}?`
+        ].forEach(question=>add(question,base));
         add(`What are the key features of ${title}?`,t.characteristics);
         add(`Why is ${title} important?`,t.importance);
         add(`How does ${title} work?`,t.howItWorks||t.how_it_works);
@@ -171,6 +194,15 @@
         add(`When did ${title} happen?`,t.timeline||t.history);
         add(`What are examples of ${title}?`,t.examples);
         add(`What effects does ${title} have?`,t.effects||t.results);
+        add(`What is the history of ${title}?`,t.history||t.background);
+        add(`What is the background of ${title}?`,t.background||t.history);
+        add(`What happens in ${title}?`,t.whatHappens||t.what_happens);
+        add(`What are the origins of ${title}?`,t.origins||t.causes);
+        add(`Why does ${title} happen?`,t.causes||t.origins||t.whatHappens);
+        add(`How is ${title} used?`,t.uses||t.applications);
+        add(`Who is connected with ${title}?`,t.people||t.founders||t.leaders);
+        add(`What are the results of ${title}?`,t.results||t.effects);
+        add(`What are some interesting facts about ${title}?`,t.interestingFacts||t.facts);
         return pairs;
       };
       let sentencePage=0;
