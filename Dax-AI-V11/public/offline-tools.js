@@ -88,66 +88,65 @@
         plants:['plant'],animals:['animal'],people:['human'],kids:['children'],cars:['vehicle'],oceans:['ocean','sea']
       };
       const questionWords=q=>normalise(q).split(' ').filter(x=>x.length>2&&!stopWords.has(x));
-      const direct=(curated,query)=>curated.find(x=>x.keys.some(k=>normalise(query).includes(normalise(k))));
+      const expand={
+        aeroplane:['airplane','aircraft','plane','flight'],airplane:['aeroplane','aircraft','plane','flight'],plane:['aircraft','aeroplane','airplane'],
+        rome:['roman','empire'],roman:['rome','empire'],african:['africa','continent'],earthquake:['quake','tremor','seismic'],
+        plants:['plant'],animals:['animal'],people:['human'],kids:['children'],cars:['vehicle'],oceans:['ocean','sea'],
+        fall:['fell','fallen','collapse','collapsed','decline','declined','end','ended'],fell:['fall','fallen','collapse','collapsed'],
+        collapsed:['collapse','fall','fell'],decline:['declined','fall','fell'],empire:['imperial']
+      };
+      const questionWords=q=>normalise(q).split(' ').filter(x=>x.length>2&&!stopWords.has(x));
       $('encyAsk').onclick=()=>{
         const raw=$('encyQuestion').value.trim(), q=normalise(raw), words=questionWords(raw), out=$('encyAnswer');
         if(!words.length){out.textContent='Type a little more detail so the offline library can find a useful answer.';return;}
-        const exact=direct(curated,raw);
-        if(exact){out.innerHTML='<b>'+esc(exact.title)+'</b><p>'+esc(exact.answer)+'</p><small>Curated offline answer. It is a saved reference, not a live AI response.</small>';return;}
         const searchWords=[...new Set(words.flatMap(w=>[w,...(expand[w]||[])]))];
         const ranked=topics.filter(t=>!String(t.title||'').includes(':')).map(t=>{
-          const title=normalise(t.title), fields=[t.answer,t.text,t.definition,t.description,t.keywords,t.characteristics,t.history,t.background,t.whatHappens,t.howItWorks,t.causes,t.effects,t.examples,t.importance,t.interestingFacts,t.timeline].filter(v=>typeof v==='string').join(' ');
-          const body=normalise(fields), titleWords=title.split(' '), bodyWords=body.split(' ');
-          let score=0, matched=0;
+          const title=normalise(t.title), titleWords=title.split(' ').filter(Boolean);
+          const fieldValues=[
+            t.answer,t.text,t.definition,t.description,t.keywords,t.characteristics,t.history,t.background,
+            t.whatHappens,t.what_happens,t.howItWorks,t.how_it_works,t.causes,t.origins,t.effects,t.results,
+            t.examples,t.importance,t.interestingFacts,t.interesting_facts,t.facts,t.timeline,t.location,t.habitat,
+            t.distribution,t.people,t.founder,t.founders,t.leaders,t.uses,t.applications
+          ].filter(v=>typeof v==='string');
+          const body=normalise(fieldValues.join(' ')), bodyWords=body.split(' ');
+          let score=0, matched=0, titleMatched=0;
           for(const word of searchWords){
-            if(titleWords.includes(word)){score+=12;matched++;}
-            else if(title.includes(word)){score+=7;matched++;}
+            if(titleWords.includes(word)){score+=16;matched++;titleMatched++;}
+            else if(title.includes(word)){score+=8;matched++;}
             if(bodyWords.includes(word))score+=2;
           }
-          // Generate question phrasings on demand for every base topic.
-          // This avoids storing hundreds of thousands of duplicate prompt objects on tablets.
-          const topicName=String(t.title||'').trim();
-          const forms=[
-            `What is ${topicName}?`,
-            `Explain ${topicName}.`,
-            `Tell me about ${topicName}.`,
-            `Describe ${topicName}.`,
-            `Give me an overview of ${topicName}.`,
-            `What are the main facts about ${topicName}?`,
-            `What are the key features of ${topicName}?`,
-            `Why is ${topicName} important?`,
-            `How does ${topicName} work?`,
-            `What causes ${topicName}?`,
-            `Where is ${topicName} found?`,
-            `What happened in ${topicName}?`
-          ];
-          if(forms.some(form=>normalise(form)===q))score+=60;
-          if(title===q)score+=40;
-          if(title&&q.includes(title))score+=24;
-          if(words.length>1&&words.every(w=>titleWords.includes(w)))score+=18;
-          return {t,score,matched,title};
-        }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||b.matched-a.matched||a.title.length-b.title.length);
+          const originalHits=words.filter(w=>titleWords.includes(w)).length;
+          if(originalHits===words.length)score+=24;
+          if(title===q)score+=50;
+          if(title&&q.includes(title))score+=18;
+          // Prefer a topic whose title includes the event/action, e.g. "Fall of the Roman Empire".
+          if(words.some(w=>['fall','fell','fallen','collapse','collapsed','decline','declined'].includes(w)) &&
+             titleWords.some(w=>['fall','fell','collapse','decline'].includes(w))) score+=20;
+          return {t,score,matched,titleMatched,title,titleWords,body};
+        }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||b.titleMatched-a.titleMatched||a.title.length-b.title.length);
         const best=ranked[0];
-        if(!best||best.score<5||(!best.matched&&best.score<10)){
-          out.textContent='No close saved answer was found for that question. Try asking with the topic name, or use a form such as “Explain [topic]”, “What are the key features of [topic]?”, or “Why is [topic] important?”.';
+        if(!best||best.score<8||best.matched===0){
+          out.textContent='No close saved answer was found for that question. Try the exact topic name or ask “Explain [topic]”.';
           return;
         }
-        const t=best.t;
-        const base=String(t.answer||t.definition||t.text||t.description||'').trim();
-        const lower=q;
-        const preferred=lower.startsWith('why ')?['causes','origins','whatHappens','effects','history','background','howItWorks']:
-          lower.startsWith('how ')?['howItWorks','whatHappens','characteristics','causes','effects']:
+        const t=best.t, lower=q;
+        const isFall=words.some(w=>['fall','fell','fallen','collapse','collapsed','decline','declined'].includes(w));
+        const preferred=isFall?['causes','origins','history','background','timeline','whatHappens','what_happens','effects','results','answer','text','description']:
+          lower.startsWith('why ')?['causes','origins','whatHappens','what_happens','effects','history','background','importance']:
+          lower.startsWith('how ')?['howItWorks','how_it_works','whatHappens','what_happens','characteristics','causes','effects','history','background']:
           lower.startsWith('when ')?['timeline','history','background']:
           lower.startsWith('where ')?['location','habitat','distribution','background','description']:
-          lower.startsWith('who ')?['people','founder','leaders','history','background']:
-          ['definition','description','characteristics','history','howItWorks','causes','effects','examples','importance'];
+          lower.startsWith('who ')?['people','founder','founders','leaders','history','background']:
+          ['answer','definition','description','text','characteristics','history','howItWorks','how_it_works','causes','effects','examples','importance'];
+        const base=String(t.answer||t.definition||t.text||t.description||'').trim();
         const extras=[];
         for(const key of preferred){
           const value=t[key];
           if(typeof value==='string'&&value.trim()&&normalise(value)!==normalise(base)&&!extras.some(x=>normalise(x)===normalise(value)))extras.push(value.trim());
           if(extras.length===2)break;
         }
-        let html='<b>'+esc(t.title)+'</b><p>'+esc(base||'This topic is listed, but the saved entry does not contain a written explanation yet.')+'</p>';
+        const answer=base||extras.shift()||'This topic is listed, but its saved offline entry does not contain a written explanation yet.';
+        let html='<b>'+esc(t.title)+'</b><p>'+esc(answer)+'</p>';
         if(extras.length)html+=extras.map(v=>'<p>'+esc(v)+'</p>').join('');
         html+='<small>Answer assembled only from this topic’s saved offline information. No missing facts are guessed.</small>';
         out.innerHTML=html;
