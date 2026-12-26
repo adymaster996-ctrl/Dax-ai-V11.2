@@ -554,7 +554,7 @@ async function sendMessage(raw, photo, file) {
     return true;
   }
   // Inline image creation: /imagine <description> uses the same protected server image endpoint.
-  const imagine = text.match(/^(?:\/imagine|create image:|generate image:)\\s+([\\s\\S]+)/i);
+  const imagine = text.match(/^(?:\/imagine|create image:|generate image:)\s+([\s\S]+)/i);
   if (imagine) {
     if (!isOnline()) return offlineTurn(turn, text, photo, file, uid, aid);
     const loading = el("div", "loading"); loading.textContent = "Creating your image…";
