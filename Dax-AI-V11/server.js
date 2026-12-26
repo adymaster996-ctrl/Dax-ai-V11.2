@@ -335,14 +335,14 @@ async function openAIAnswer(prompt, photo, doc, opts = {}) {
   if (doc?.data || opts.video) throw new Error("This provider supports text and photos here. Use Gemini for PDFs and videos.");
   const content = [{ type: "text", text: prompt }];
   if (photo) content.push({ type: "image_url", image_url: { url: `data:${photo.mimeType};base64,${photo.data}` } });
-  const response = await fetch("https://api.openai.com/v1/chat/completions", {
+  const response = await fetch("https://api.openai.com/v1/responses", {
     method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
     body: JSON.stringify({ model: process.env.OPENAI_MODEL || "gpt-4.1-mini", messages: [{ role: "user", content }], max_tokens: opts.maxTokens || 1800 }),
     signal: AbortSignal.timeout(90000)
   });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error?.message || `OpenAI request failed (${response.status})`);
-  const text = data.choices?.[0]?.message?.content;
+  const text = data.output_text || (data.output || []).flatMap(x => x.content || []).filter(x => x.type === "output_text").map(x => x.text).join("\n");
   if (typeof text !== "string" || !text.trim()) throw new Error("OpenAI returned an empty answer.");
   return { text, sources: [] };
 }
