@@ -1,7 +1,7 @@
 // Dax AI V10 service worker. Keep the app shell small and cache knowledge files
 // individually as the encyclopedia/dictionary are opened, avoiding one huge
 // addAll() operation that can fail on mobile browsers' cache quotas.
-const CACHE = 'dax-ai-v11-2-feature-pack-v3-2026-12-27';
+const CACHE = 'dax-ai-v11-2-sentence-answers-v4-2026-12-27';
 const SHELL = [
   '/', '/styles.css', '/offline.js', '/offline-tools.js', '/extra-tools.js',
   '/offline-hub.js', '/offline-language.js', '/packs/german.json',
