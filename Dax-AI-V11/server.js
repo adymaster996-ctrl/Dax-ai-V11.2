@@ -216,6 +216,16 @@ function runtimeFacts(style, provider = "gemini") {
   const grounding = provider === "gemini" && (process.env.GEMINI_GROUNDING || "true").toLowerCase() === "true";
   return `RUNTIME FACTS (true right now): app = Dax AI V11.2; active provider = ${provider}; model = ${models[provider] || "unknown"}; Google Search grounding = ${grounding ? "on" : "off"}; storage = ${pool ? "postgres" : "files"}; current response style = ${style}; built-in tools = personal tutor, offline encyclopedia and dictionary, website reader, image creation, voice chat, AI studio assistants.`;
 }
+function communicationStyleHint(message) {
+  const text = String(message || "").trim();
+  const words = text.split(/\s+/).filter(Boolean);
+  const casual = /\b(yeah|nah|bro|lol|idk|ngl|pls|plz|wanna|gonna)\b/i.test(text);
+  const formal = /\b(therefore|however|furthermore|regarding|consequently|please advise)\b/i.test(text);
+  const asksSteps = /\b(step by step|in steps|how do i|how can i|show me how)\b/i.test(text);
+  const detail = words.length > 55 ? "The message is detailed; a structured, thorough response may help." : words.length < 10 ? "The message is brief; start with a concise answer." : "Use a moderate amount of detail.";
+  const tone = formal ? "Use a more formal tone." : casual ? "Use a relaxed, friendly tone without copying slang or profanity." : "Use a natural, clear tone.";
+  return "TEMPORARY COMMUNICATION STYLE CUES (do not infer identity or permanent traits): " + detail + " " + tone + (asksSteps ? " The user appears to want practical steps." : "");
+}
 const LEARN_RE = /\b(teach me|learn(ing)? (how )?to|i want to (learn|get good)|tutor|in 4 hours|crash course|train me|how do i get good at)\b/i;
 const FAST_STYLES = new Set(["fast", "quick", "simple"]);
 
