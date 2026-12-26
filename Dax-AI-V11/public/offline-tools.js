@@ -83,7 +83,7 @@
       const stopWords=new Set(['the','and','for','from','with','that','this','what','why','how','does','did','was','were','are','is','in','on','of','to','a','an','it','its','do','can','could','would','when','where','who','which','between','explain','tell','me','about','please','happen','happens','work','works','mean','means','give','show','describe']);
       const normalise=v=>String(v||'').toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\\s+/g,' ').trim();
       const expand={
-        aeroplane:['airplane','aircraft','plane','flight'],airplane:['aeroplane','aircraft','plane','flight'],plane:['aircraft','aeroplane','airplane'],
+        aeroplane:['aeroplanes','airplane','aircraft','plane','flight'],aeroplanes:['aeroplane','airplane','aircraft','plane','flight'],airplane:['aeroplane','aeroplanes','aircraft','plane','flight'],plane:['aircraft','aeroplane','aeroplanes','airplane'],
         rome:['roman','empire'],roman:['rome','empire'],african:['africa','continent'],earthquake:['quake','tremor','seismic'],
         plants:['plant'],animals:['animal'],people:['human'],kids:['children'],cars:['vehicle'],oceans:['ocean','sea'],
         usa:['united','states','america','american'],us:['united','states','america','american'],
@@ -92,7 +92,7 @@
         fall:['fell','fallen','collapse','collapsed','decline','declined','end','ended'],fell:['fall','fallen','collapse','collapsed'],
         collapsed:['collapse','fall','fell'],decline:['declined','fall','fell'],empire:['imperial']
       };
-      const questionWords=q=>normalise(q).split(' ').filter(x=>x.length>2&&!stopWords.has(x));
+      const questionWords=q=>normalise(q).split(' ').filter(x=>(x.length>2||x==='us'||x==='uk')&&!stopWords.has(x));
       $('encyAsk').onclick=()=>{
         const raw=$('encyQuestion').value.trim(), q=normalise(raw), words=questionWords(raw), out=$('encyAnswer');
         if(!words.length){out.textContent='Type a little more detail so the offline library can find a useful answer.';return;}
@@ -100,6 +100,7 @@
         const asksAboutUS=words.some(w=>['usa','us','america','american','united','states'].includes(w));
         const asksAboutUK=words.some(w=>['uk','britain','british','kingdom'].includes(w));
         const isCountryRelationship=asksAboutUS&&asksAboutUK&&words.some(w=>['between','relationship','relations','relation','happened','history','war','wars','fight','fought'].includes(w));
+        const asksAircraftFlight=words.some(w=>['aeroplane','aeroplanes','airplane','aircraft','plane','flight'].includes(w))&&words.some(w=>['gravity','stay','stays','fly','flies','flying','lift','up','air'].includes(w));
         const ranked=topics.filter(t=>!String(t.title||'').includes(':')).map(t=>{
           const title=normalise(t.title), titleWords=title.split(' ').filter(Boolean);
           const fieldValues=[
@@ -122,6 +123,7 @@
           if(words.some(w=>['fall','fell','fallen','collapse','collapsed','decline','declined'].includes(w)) &&
              titleWords.some(w=>['fall','fell','collapse','decline'].includes(w))) score+=20;
           if(isCountryRelationship&&title.includes('united states')&&title.includes('united kingdom')) score+=100;
+          if(asksAircraftFlight&&title==='aeroplane') score+=120;
           return {t,score,matched,titleMatched,title,titleWords,body};
         }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||b.titleMatched-a.titleMatched||a.title.length-b.title.length);
         const best=ranked[0];
@@ -138,7 +140,9 @@
           lower.startsWith('where ')?['location','habitat','distribution','background','description']:
           lower.startsWith('who ')?['people','founder','founders','leaders','history','background']:
           ['answer','definition','description','text','characteristics','history','howItWorks','how_it_works','causes','effects','examples','importance'];
-        const base=String(t.answer||t.definition||t.text||t.description||'').trim();
+        const genericBase=String(t.answer||t.definition||t.text||t.description||'').trim();
+        const specificAnswer=preferred.map(key=>t[key]).find(value=>typeof value==='string'&&value.trim());
+        const base=String(specificAnswer||genericBase).trim();
         const extras=[];
         for(const key of preferred){
           const value=t[key];
@@ -185,7 +189,12 @@
           `Give me a short explanation of ${title}.`,
           `What do we know about ${title}?`
         ].forEach(question=>add(question,base));
-        add(`What are the key features of ${title}?`,t.characteristics);
+        if(/^(aeroplane|airplane|aircraft|plane)$/i.test(title)&&t.howItWorks){
+          add(`Why do aeroplanes stay up when gravity pulls them down?`,t.howItWorks);
+          add(`How do aeroplanes stay in the air?`,t.howItWorks);
+          add(`Why do airplanes not fall out of the sky?`,t.howItWorks);
+        }
+                add(`What are the key features of ${title}?`,t.characteristics);
         add(`Why is ${title} important?`,t.importance);
         add(`How does ${title} work?`,t.howItWorks||t.how_it_works);
         add(`What causes ${title}?`,t.causes||t.origins);
