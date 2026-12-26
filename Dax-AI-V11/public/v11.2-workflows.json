@@ -70,9 +70,9 @@
     "prompt": "Review the attached video and provide a timestamped description of when faces are visibly present and how their on-screen position changes. Do not identify people or infer personal traits. State limits if precise frame tracking is unavailable."
   },
   {
-    "name": "Image Concept Designer",
-    "description": "Develop a detailed original image concept and generation prompt.",
-    "prompt": "Develop an original image concept from my idea. Specify subject, composition, setting, lighting, palette and style, then provide one polished image-generation prompt:\n"
+    "name": "Image Creator (in chat)",
+    "description": "Generate an original image inline in the conversation.",
+    "prompt": "/imagine "
   },
   {
     "name": "Data Analyst",
