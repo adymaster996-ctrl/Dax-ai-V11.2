@@ -30,7 +30,7 @@
  grid.addEventListener('click',e=>{
   const b=e.target.closest('[data-name]');if(!b)return;
   const item=features.find(x=>x.name===b.dataset.name),input=$('message');
-  if(input&&item){input.value=item.prompt+(item.prompt.endsWith(':\n')?'':'\n\n')+'My request: ';input.focus();input.dispatchEvent(new Event('input',{bubbles:true}));dialog.close();}
+  if(input&&item){input.value=item.prompt==='/imagine '?'/imagine ':item.prompt+(item.prompt.endsWith(':\n')?'':'\n\n')+'My request: ';input.focus();input.dispatchEvent(new Event('input',{bubbles:true}));dialog.close();}
  });
  window.daxV11FeatureCount=()=>features.length;
 })();
