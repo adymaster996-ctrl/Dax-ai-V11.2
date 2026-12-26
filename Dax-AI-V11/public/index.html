@@ -477,6 +477,15 @@
   <script src="/v114-features.js"></script>
   <script src="/file-editor.js"></script>
   <script src="/app.js"></script>
+  <script>
+    fetch('/api/options').then(r=>r.ok?r.json():null).then(data=>{
+      const select=document.getElementById('aiProvider');if(!select||!data?.providers)return;
+      [...select.options].forEach(option=>{if(['gemini','openai','anthropic'].includes(option.value)){option.disabled=!data.providers[option.value];option.title=option.disabled?'Add the matching API key to the server to enable this provider.':'';}});
+      if(data.defaultProvider&&data.providers[data.defaultProvider])select.value=data.defaultProvider;
+      if(!Object.values(data.providers).some(Boolean))select.disabled=true;
+    }).catch(()=>{});
+  </script>
+
   <script src="/v10-custom-theme.js"></script>
   <script src="/chat-colours.js"></script>
   <script src="/voice.js"></script>
