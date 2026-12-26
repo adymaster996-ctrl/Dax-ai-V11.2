@@ -80,34 +80,59 @@
       const section=(title,value)=>`<h4>${title}</h4><p>${esc(value)}</p>`;
       const draw=()=>{const q=$('fullEncyQuery').value.trim().toLowerCase(),letter=$('encyLetter').value.toLowerCase(),subject=$('encySubject').value,mode=$('encyExplanationMode').value;filtered=topics.filter(t=>{const title=String(t.title||'').toLowerCase();return (!letter||title.startsWith(letter))&&(!subject||t.subject===subject)&&(!q||[title,t.subject,t.description,t.definition,t.text,t.characteristics,t.history,t.background,t.longText,t.detailedText,t.keywords,t.whatHappens,t.howItWorks,t.causes,t.effects,t.examples,t.importance,t.interestingFacts,t.timeline].join(' ').toLowerCase().includes(q));});const pages=Math.max(1,Math.ceil(filtered.length/size));page=Math.min(page,pages-1);$('encyCount').textContent=`${filtered.length.toLocaleString()} topics`;$('encyPage').textContent=`Page ${page+1} of ${pages}`;results.innerHTML=filtered.slice(page*size,(page+1)*size).map(t=>`<details class="browse-entry"><summary>${esc(t.title)}</summary><div class="ency-topic-detail">${t.subject?`<p class="ency-subject-label"><b>Subject:</b> ${esc(t.subject)}</p>`:'' }${section('Answer',detail(t,['answer','text','definition','description'],'No saved answer is available in this entry.'))}${section('Key characteristics',detail(t,['characteristics']))}${section('History & background',detail(t,['history','background']))}${section('What happens',detail(t,['whatHappens','what_happens']))}${section('How it works',detail(t,['howItWorks','how_it_works']))}${section('Causes and origins',detail(t,['causes','origins']))}${section('Effects and results',detail(t,['effects','results']))}${section('Examples',detail(t,['examples']))}${section('Importance',detail(t,['importance']))}${section('Interesting facts',detail(t,['interestingFacts','facts']))}${section('Timeline',detail(t,['timeline']))}${mode!=='short'?`<h4>${mode==='long'?'More explanation':'Full explanation'}</h4><p>${esc(explain(t,mode)).replace(/\n\n/g,'</p><p>')}</p>`:''}<p class="tool-help-note">Offline reference note: sections appear only when supported by information saved in this topic record. Missing facts and dates are not guessed.</p></div></details>`).join('')||'No matching encyclopedia topics.';$('encyPrev').disabled=page===0;$('encyNext').disabled=page>=pages-1;};
       $('fullEncyQuery').oninput=()=>{page=0;draw();};$('encyLetter').onchange=()=>{page=0;draw();};$('encySubject').onchange=()=>{page=0;draw();};$('encyExplanationMode').onchange=draw;$('encyPrev').onclick=()=>{page--;draw();};$('encyNext').onclick=()=>{page++;draw();};
-      const stopWords=new Set(['the','and','for','from','with','that','this','what','why','how','does','did','was','were','are','is','in','on','of','to','a','an','it','its','do','can','could','would','when','where','who','which','explain','tell','me','about','please']);
-      const normalise=v=>String(v||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+      const stopWords=new Set(['the','and','for','from','with','that','this','what','why','how','does','did','was','were','are','is','in','on','of','to','a','an','it','its','do','can','could','would','when','where','who','which','explain','tell','me','about','please','happen','happens','work','works','mean','means','give','show','describe']);
+      const normalise=v=>String(v||'').toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\\s+/g,' ').trim();
+      const expand={
+        aeroplane:['airplane','aircraft','plane','flight'],airplane:['aeroplane','aircraft','plane','flight'],plane:['aircraft','aeroplane','airplane'],
+        rome:['roman','empire'],roman:['rome','empire'],african:['africa','continent'],earthquake:['quake','tremor','seismic'],
+        plants:['plant'],animals:['animal'],people:['human'],kids:['children'],cars:['vehicle'],oceans:['ocean','sea']
+      };
+      const questionWords=q=>normalise(q).split(' ').filter(x=>x.length>2&&!stopWords.has(x));
+      const direct=curated=>curated.find(x=>x.keys.some(k=>normalise(q).includes(normalise(k))));
       $('encyAsk').onclick=()=>{
-        const raw=$('encyQuestion').value.trim(), q=normalise(raw), words=q.split(' ').filter(x=>x.length>2&&!stopWords.has(x));
-        const out=$('encyAnswer'); if(!words.length){out.textContent='Type a little more detail so the offline library can find a useful answer.';return;}
-        const curated=[
-          {keys:['aeroplane','airplane','aircraft','stay in the air','stays up'],title:'Why aeroplanes stay in the air',answer:'An aeroplane stays in the air because its wings generate lift as they move through the air. The wing shape and its angle to the airflow help create a pressure difference and push air downward. The engines provide thrust to keep the aircraft moving, while the wings provide enough lift to balance its weight.'},
-          {keys:['roman empire','fall of rome','roman empire fall'],title:'Why the Western Roman Empire fell',answer:'The Western Roman Empire did not fall for one single reason. It weakened over time through political instability, economic and administrative pressures, struggles to defend its borders, and invasions and migrations by outside groups. The last western emperor was removed in 476 CE. The Eastern Roman Empire continued for many centuries afterward.'},
-          {keys:['africa','african continent'],title:'What Africa is',answer:'Africa is a continent, not a country. It is the world’s second-largest continent by both area and population and contains many countries, languages, environments and cultures, including deserts, tropical forests, grasslands and high mountains.'},
-          {keys:['photosynthesis','how plants make food'],title:'How photosynthesis works',answer:'Photosynthesis is the process plants use to make glucose. Chlorophyll in leaves absorbs light energy, which helps the plant use water and carbon dioxide to make glucose. Oxygen is released as a by-product.'},
-          {keys:['earthquake','why earthquakes happen'],title:'Why earthquakes happen',answer:'Earthquakes happen when stress builds up in rocks in Earth’s crust and is suddenly released, often as rocks move along a fault. The released energy travels through the ground as seismic waves, causing shaking.'}
-        ];
-        const direct=curated.find(x=>x.keys.some(k=>q.includes(normalise(k))));
-        if(direct){out.innerHTML='<b>'+esc(direct.title)+'</b><p>'+esc(direct.answer)+'</p><small>Curated offline answer. It is a concise reference, not a live AI response.</small>';return;}
-        const aliases={aeroplane:['aircraft','airplane','flight','lift','aerodynamics'],airplane:['aircraft','aeroplane','flight','lift'],rome:['roman','empire'],african:['africa','continent']};
-        const searchWords=[...words,...words.flatMap(w=>aliases[w]||[])];
+        const raw=$('encyQuestion').value.trim(), q=normalise(raw), words=questionWords(raw), out=$('encyAnswer');
+        if(!words.length){out.textContent='Type a little more detail so the offline library can find a useful answer.';return;}
+        const exact=direct(curated);
+        if(exact){out.innerHTML='<b>'+esc(exact.title)+'</b><p>'+esc(exact.answer)+'</p><small>Curated offline answer. It is a saved reference, not a live AI response.</small>';return;}
+        const searchWords=[...new Set(words.flatMap(w=>[w,...(expand[w]||[])]))];
         const ranked=topics.filter(t=>!String(t.title||'').includes(':')).map(t=>{
-          const title=normalise(t.title), body=normalise([t.text,t.definition,t.description,t.keywords,t.characteristics].join(' '));
-          let score=0;
-          for(const word of searchWords){if(title.split(' ').includes(word))score+=8;else if(title.includes(word))score+=5;if(body.split(' ').includes(word))score+=2;}
-          if(title===q)score+=30;
-          if(title&&q.includes(title))score+=18;
-          return {t,score};
-        }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||String(a.t.title).length-String(b.t.title).length);
+          const title=normalise(t.title), fields=[t.answer,t.text,t.definition,t.description,t.keywords,t.characteristics,t.history,t.background,t.whatHappens,t.howItWorks,t.causes,t.effects,t.examples,t.importance,t.interestingFacts,t.timeline].filter(v=>typeof v==='string').join(' ');
+          const body=normalise(fields), titleWords=title.split(' '), bodyWords=body.split(' ');
+          let score=0, matched=0;
+          for(const word of searchWords){
+            if(titleWords.includes(word)){score+=12;matched++;}
+            else if(title.includes(word)){score+=7;matched++;}
+            if(bodyWords.includes(word))score+=2;
+          }
+          if(title===q)score+=40;
+          if(title&&q.includes(title))score+=24;
+          if(words.length>1&&words.every(w=>titleWords.includes(w)))score+=18;
+          return {t,score,matched,title};
+        }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||b.matched-a.matched||a.title.length-b.title.length);
         const best=ranked[0];
-        if(!best||best.score<2){out.textContent='No close saved answer was found. Try a shorter question using the main topic name.';return;}
-        const t=best.t, answer=String(t.definition||t.text||t.description||'This entry has no saved answer yet.');
-        out.innerHTML='<b>'+esc(t.title)+'</b><p>'+esc(answer)+'</p><small>One best match from the offline reference library. This is a saved reference answer, not a live AI-generated explanation.</small>';
+        if(!best||best.score<5||(!best.matched&&best.score<10)){
+          out.textContent='No close saved answer was found for that question. Try using the main topic name from the A–Z list.';
+          return;
+        }
+        const t=best.t;
+        const base=String(t.answer||t.definition||t.text||t.description||'').trim();
+        const lower=q;
+        const preferred=lower.startsWith('why ')?['causes','origins','whatHappens','effects','history','background','howItWorks']:
+          lower.startsWith('how ')?['howItWorks','whatHappens','characteristics','causes','effects']:
+          lower.startsWith('when ')?['timeline','history','background']:
+          lower.startsWith('where ')?['location','habitat','distribution','background','description']:
+          lower.startsWith('who ')?['people','founder','leaders','history','background']:
+          ['definition','description','characteristics','history','howItWorks','causes','effects','examples','importance'];
+        const extras=[];
+        for(const key of preferred){
+          const value=t[key];
+          if(typeof value==='string'&&value.trim()&&normalise(value)!==normalise(base)&&!extras.some(x=>normalise(x)===normalise(value)))extras.push(value.trim());
+          if(extras.length===2)break;
+        }
+        let html='<b>'+esc(t.title)+'</b><p>'+esc(base||'This topic is listed, but the saved entry does not contain a written explanation yet.')+'</p>';
+        if(extras.length)html+=extras.map(v=>'<p>'+esc(v)+'</p>').join('');
+        html+='<small>Answer assembled only from this topic’s saved offline information. No missing facts are guessed.</small>';
+        out.innerHTML=html;
       };
       $('encyQuestion').addEventListener('keydown',e=>{if(e.key==='Enter')$('encyAsk').click();});
       results.textContent='Loading all A–Z topics. Keep this page open until the count appears; files are cached for offline use as they download.';
