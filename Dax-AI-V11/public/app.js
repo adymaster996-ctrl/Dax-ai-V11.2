@@ -522,7 +522,7 @@ function chatBody(text, history, photo, file) {
   window.daxFeaturePrefix = "";
   const activeAssistant = window.daxStudio?.getActiveAssistant?.() || null;
   return JSON.stringify({
-    message: featurePrefix + "If the user message is too unclear to answer reliably, ask one concise clarification question instead of guessing.\\n\\n" + text + (window.daxCustomInstructions ? "\\n\\nUser response preferences: " + window.daxCustomInstructions : "") + (window.daxLearningLevel ? "\\n\\nExplain at this learning level: " + window.daxLearningLevel : ""), style: $("style").value, history, personality: preferences.personality, responseDetail: preferences.responseDetail, assistant: activeAssistant,
+    message: featurePrefix + "If the user message is too unclear to answer reliably, ask one concise clarification question instead of guessing.\\n\\n" + text + (window.daxCustomInstructions ? "\\n\\nUser response preferences: " + window.daxCustomInstructions : "") + (window.daxLearningLevel ? "\\n\\nExplain at this learning level: " + window.daxLearningLevel : ""), style: $("style").value, provider: $("aiProvider")?.value || "gemini", history, personality: preferences.personality, responseDetail: preferences.responseDetail, assistant: activeAssistant,
     image: photo ? { mimeType: "image/jpeg", data: photo.data } : undefined,
     file: file ? (file.text !== undefined ? { name: file.name, text: file.text } : { name: file.name, mimeType: file.mimeType, data: file.data }) : undefined
   });
