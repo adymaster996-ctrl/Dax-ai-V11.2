@@ -1,11 +1,11 @@
 // Dax AI V12 service worker. The A-Z encyclopedia packs are cached during install
 // so the offline knowledge base is ready without needing a first online lookup.
-const CACHE = 'dax-ai-v12-2027-01-01-sentence-pages-20k';
+const CACHE = 'dax-ai-v12-2027-01-01-sentence-pages-50k';
 const SHELL = [
   '/', '/styles.css', '/offline.js', '/offline-tools.js', '/extra-tools.js',
   '/offline-hub.js', '/offline-language.js', 
   '/offline-study.js', '/online-advanced.js', '/mini-arcade.js',
-'/thesaurus.json', '/formulas.json', '/sentence-ideas.json', '/app.js',
+'/thesaurus.json', '/formulas.json', '/sentence-ideas.json', '/sentence-browser.js', '/app.js',
   '/v9-features.js', '/v11-features.json', '/dax-self-awareness.json', '/v11-tools.js', '/tutor.js', '/language-teacher.js', '/ai-studio.js', '/face-tracker.js', '/v114-features.js', '/file-editor.js', '/voice.js', '/manifest.webmanifest',
   '/icons/dax-icon.svg', '/encyclopedia-extra.json', '/v12-standalone-tools.js','/v12-feature-hub.js','/v12-upgrade-pack.js','/v10-custom-theme.js','/chat-colours.js','/encyclopedia.json',
   '/encyclopedia-a.json', '/encyclopedia-b.json', '/encyclopedia-c.json', '/encyclopedia-d.json', '/encyclopedia-e.json', '/encyclopedia-f.json', '/encyclopedia-g.json', '/encyclopedia-h.json', '/encyclopedia-i.json', '/encyclopedia-j.json', '/encyclopedia-k.json', '/encyclopedia-l.json', '/encyclopedia-m.json', '/encyclopedia-n.json', '/encyclopedia-o.json', '/encyclopedia-p.json', '/encyclopedia-q.json', '/encyclopedia-r.json', '/encyclopedia-s.json', '/encyclopedia-t.json', '/encyclopedia-u.json', '/encyclopedia-v.json', '/encyclopedia-w.json', '/encyclopedia-x.json', '/encyclopedia-y.json', '/encyclopedia-z.json'
