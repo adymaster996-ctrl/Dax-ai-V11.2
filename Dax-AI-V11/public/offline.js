@@ -259,4 +259,6 @@
     if (/\b(help|what can you do)\b/.test(t)) return "Offline I can do maths, time/date, simple explanations, study help, common spelling checks, chat summaries and saved facts. No Render or API is needed.";
     return "I can answer using my built-in offline tools and saved knowledge. I don't have a verified answer for that request in the offline library, so I won't invent one. Try a calculation, a saved topic, a spelling check, or a note search.";
   };
+  // Preload source-backed Q&A while online so it is ready for later offline use.
+  if (navigator.onLine) loadStoredSentenceAnswers();
 })();
