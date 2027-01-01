@@ -9,7 +9,8 @@
     "dev": "node --watch server.js",
     "encyclopedia:build": "node scripts/build-encyclopedia.mjs",
     "sentence-ideas:build": "node scripts/build-sentence-ideas.mjs",
-    "offline-data:build": "npm run encyclopedia:build && npm run sentence-ideas:build"
+    "sentence-answers:build": "node scripts/build-sentence-answers.mjs",
+    "offline-data:build": "npm run encyclopedia:build && npm run sentence-ideas:build && npm run sentence-answers:build"
   },
   "engines": {
     "node": ">=20"
