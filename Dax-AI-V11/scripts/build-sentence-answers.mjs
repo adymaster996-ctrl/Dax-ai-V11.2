@@ -41,14 +41,19 @@ for (const letter of "abcdefghijklmnopqrstuvwxyz") {
 }
 const pairs = [];
 const allEntries = [...entries.values()];
-if (allEntries.length < TARGET) {
-  throw new Error(`Only ${allEntries.length} real source topics are available; ${TARGET} are required for offline answers.`);
+const questionsPerTopic = templates.length;
+const requiredTopics = Math.ceil(TARGET / questionsPerTopic);
+if (allEntries.length < requiredTopics) {
+  throw new Error(`Only ${allEntries.length} real source topics are available; at least ${requiredTopics} are required to build ${TARGET} stored question-and-answer pairs using ${questionsPerTopic} distinct question phrasings per topic.`);
 }
-// Sample evenly across A–Z so the answer set is not limited to early alphabetic entries.
-const stride = allEntries.length / TARGET;
+// Four differently worded questions can use the same verified source answer.
+// Spread selected source topics across the full alphabetic list, rather than
+// requiring 10,000 separate articles (which would discard valid source facts).
+const stride = allEntries.length / requiredTopics;
 for (let i = 0; i < TARGET; i++) {
-  const item = allEntries[Math.floor(i * stride)];
-  const question = templates[i % templates.length](item.title);
+  const topicIndex = Math.min(requiredTopics - 1, Math.floor(i / questionsPerTopic));
+  const item = allEntries[Math.floor(topicIndex * stride)];
+  const question = templates[i % questionsPerTopic](item.title);
   pairs.push({ question, answer: item.answer, topic: item.title });
 }
 if (pairs.length !== TARGET) {
