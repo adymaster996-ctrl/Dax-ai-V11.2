@@ -14,6 +14,8 @@ const app = express();
 const server = http.createServer(app);
 const port = Number(process.env.PORT || 3000);
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
 // ---------- Offline sentence library search (prompt ideas, not factual answers) ----------
 const SENTENCE_IDEAS_FILE = path.join(__dirname, "public", "sentence-ideas.json");
 let sentenceIdeasCache = null;
@@ -42,7 +44,6 @@ function searchSentenceIdeas(query, limit = 8) {
     .map(({ question, topic }) => ({ question, topic }));
 }
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 app.set("trust proxy", 1);
 app.use(express.json({ limit: "24mb" }));
@@ -520,7 +521,7 @@ app.post("/api/chat", async (req, res) => {
     ? searchSentenceIdeas(message, 8) : [];
   const sentenceLibraryNote = sentenceIdeas.length
     ? `MATCHING OFFLINE SENTENCE IDEAS (local library; these are question prompts, NOT factual answers or evidence):
-${sentenceIdeas.map((item, i) => `${i + 1}. ${item.question} [Topic: ${item.topic}]`).join("\\n")}
+${sentenceIdeas.map((item, i) => `${i + 1}. ${item.question} [Topic: ${item.topic}]`).join("\n")}
 Use these only to discover useful sub-questions or related topics. Answer using reliable retrieved website material and your knowledge; never treat a prompt as proof or claim the offline idea list contains the answer. If a matching idea is useful, mention it briefly.
 
 `
