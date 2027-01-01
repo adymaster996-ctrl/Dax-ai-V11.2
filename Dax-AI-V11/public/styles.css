@@ -577,3 +577,62 @@ body[data-custom-theme="true"] .status-card{border-radius:var(--dax-corner,14px)
 .workflow-tool-open{margin-top:auto;padding-top:5px;font-size:11px;font-weight:700;color:var(--accent)}
 .workflow-tool-card:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
 @media(max-width:560px){.workflow-tools-grid{grid-template-columns:1fr 1fr;gap:8px}.workflow-tool-card{min-height:165px;padding:12px}.workflow-tools-toolbar{align-items:flex-start;flex-direction:column}}
+
+/* Dax workspace refresh: clean sidebar, compact header and focused chat canvas. */
+.brand{padding:4px 7px 8px;margin-bottom:2px}
+.brand-mark{flex:none;box-shadow:0 5px 18px #9b86ff30}
+.brand strong{font-size:16px;letter-spacing:-.35px}
+.brand small{font-size:10px;color:#9296aa}
+.sidebar{gap:15px;padding:20px 14px;background:#12131c}
+.new-chat{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;background:#211f30;border-color:#39334f;border-radius:13px;font-size:13px;font-weight:650}
+.new-chat .ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.new-chat .plus{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;margin-left:auto;opacity:.7}
+.side-row{min-height:39px;border-radius:10px}
+.side-row:hover{background:#20212e}
+.history-panel{min-height:0}
+.chat-search{border:1px solid #303244;background:#191b27;border-radius:11px}
+.chat-search input{min-width:0}
+.main{max-width:none;padding-left:clamp(20px,5vw,76px);padding-right:clamp(20px,5vw,76px);padding-bottom:18px}
+.topbar{position:sticky;top:0;z-index:3;min-height:54px;padding:7px 0 12px;background:linear-gradient(var(--bg) 82%,transparent);align-items:center}
+.topbar .eyebrow{font-size:9px;letter-spacing:1.3px}
+.topbar h1{font-size:17px;font-weight:700;letter-spacing:-.45px;margin-top:3px}
+.top-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;margin-left:auto}
+.beta-pill{margin-left:0;border:1px solid #343548;background:#181a25;color:#c8c0e9;padding:7px 10px;font-size:10px;letter-spacing:0;border-radius:10px}
+.beta-pill:hover{border-color:#75669f;background:#211f30}
+#browseSentenceIdeasBtn{display:none}
+.conversation{width:min(850px,100%);padding-bottom:8px}
+.turn{margin:26px 0 34px}
+.user-bubble{background:#29283b;border-color:#3b3852;border-radius:19px 19px 6px 19px;padding:13px 17px;font-size:14px}
+.answer{background:#171923;border:1px solid #292c3b;border-radius:17px;padding:14px 16px}
+.answer-label{margin-top:4px}
+.answer-content{font-size:14px;line-height:1.8}
+.composer-wrap{width:min(850px,100%);padding-top:20px}
+.composer{background:#171923;border:1px solid #4a4564;border-radius:22px;padding:11px 12px 9px;box-shadow:0 10px 34px #0003}
+.composer:focus-within{border-color:#8976cf;box-shadow:0 0 0 2px #8976cf20,0 10px 34px #0003}
+.composer-row{gap:11px}
+.plus-btn{width:40px;height:40px}
+.voice-btn,.send,.stop-btn{width:40px;height:40px;border-radius:50%}
+.send{background:linear-gradient(145deg,#b7a3ff,#8062f4);color:#171323}
+.composer-mode{display:flex;justify-content:flex-end;padding-top:5px}
+.disclaimer{margin-top:9px}
+@media(max-width:760px){
+  .sidebar{gap:13px;padding:16px 13px calc(16px + env(safe-area-inset-bottom))}
+  .brand{padding-top:calc(4px + env(safe-area-inset-top))}
+  .main{padding-left:14px;padding-right:14px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .topbar{min-height:48px;padding:5px 0 10px;gap:9px}
+  .topbar h1{font-size:16px}
+  .topbar .eyebrow{font-size:8px}
+  .top-actions{gap:5px}
+  .conversation{padding-bottom:6px}
+  .turn{margin:20px 0 27px}
+  .answer{padding:12px}
+  .composer-wrap{padding-top:12px}
+  .composer{border-radius:21px;padding:9px 10px 8px}
+  .composer-row{gap:8px}
+  .plus-btn,.voice-btn,.send,.stop-btn{width:38px;height:38px}
+  .composer-row textarea{font-size:14px}
+}
+@media(max-width:420px){
+  .top-actions #aiStudioBtn,.top-actions #faceTrackerBtn,.top-actions #fileEditorBtn{display:none}
+  .top-actions #daxFeaturesBtn{padding:7px 9px}
+}
