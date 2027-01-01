@@ -153,53 +153,74 @@
     } catch { storedSentenceAnswers = []; }
     return storedSentenceAnswers;
   }
+  const VERIFIED_OFFLINE_TOPICS = {
+    "world war 1": {
+      topic:"World War I",
+      answer:"World War I (1914–1918) was a global conflict involving many countries, mainly organised into the Allied Powers and the Central Powers. It began after the assassination of Archduke Franz Ferdinand, amid existing rivalries, militarism, alliances and nationalism. Fighting took place in Europe, the Middle East, Africa and at sea. The war involved trench warfare, major battles, new military technologies and severe disruption to civilian life. The United States entered the war in 1917. An armistice ended the fighting on 11 November 1918, and the 1919 Treaty of Versailles was one of the peace settlements."
+    },
+    "world war 2": {
+      topic:"World War II",
+      answer:"World War II (1939–1945) was a global war fought mainly between the Allies and the Axis powers. In Europe, it began when Nazi Germany invaded Poland in September 1939, prompting Britain and France to declare war. The conflict spread across Europe, North Africa, Asia and the Pacific. Germany, Italy and Japan were the principal Axis powers; major Allied powers included Britain, the Soviet Union, the United States, China and France. The war ended in 1945 after Germany surrendered in May and Japan surrendered in August, with the formal surrender signed in September. The war caused immense destruction and led to the founding of the United Nations."
+    },
+    "united kingdom": {
+      topic:"United Kingdom",
+      answer:"The United Kingdom (UK), officially the United Kingdom of Great Britain and Northern Ireland, is a country in north-western Europe. It consists of England, Scotland, Wales and Northern Ireland. Great Britain is the island containing England, Scotland and Wales; Northern Ireland is on the island of Ireland. London is the capital. The UK is a constitutional monarchy with a parliamentary system of government."
+    },
+    "energy": {
+      topic:"Energy",
+      answer:"Energy is the capacity to cause change or do work. It exists in different forms, including kinetic energy (movement), gravitational and elastic potential energy, thermal energy, chemical energy, electrical energy, sound and radiant energy. Energy can be transferred and transformed from one form to another. In a closed system, the total amount of energy is conserved."
+    }
+  };
+  const canonicalOfflineTopic = value => {
+    let s=clean(value).toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9]+/g," ").trim();
+    s=s.replace(/\\b(world war) (one|i)\\b/g,"world war 1").replace(/\\b(world war) (two|ii)\\b/g,"world war 2");
+    s=s.replace(/\\bwwi\\b/g,"world war 1").replace(/\\bwwii\\b|\\bww2\\b/g,"world war 2").replace(/\\bww1\\b/g,"world war 1");
+    return s;
+  };
+  function extractQuestionTopic(value) {
+    return canonicalOfflineTopic(value)
+      .replace(/^(?:please )?(?:what happened in|what happened during|tell me about|explain|describe|define|what is|what are|who was|who is|where is|when was|why did|how did|how does|how do|give me information about) /,"")
+      .replace(/[?!.]+$/g,"").trim();
+  }
   async function findStoredSentenceAnswer(sentence) {
-    const query = clean(sentence).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-    if (!query) return null;
-    const pairs = await loadStoredSentenceAnswers();
-    const exact = pairs.find(item => item.question.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() === query);
-    if (exact) return exact;
-    const cleanedTopic = query.replace(/^(?:please\s+)?(?:what is|what are|tell me about|explain|define|describe|who was|who is|where is|when was|give me a short answer about)\s+/, "").replace(/[?.!]+$/g, "").trim();
-    if (!cleanedTopic) return null;
-    const match = pairs.find(item => {
-      const topic = item.topic.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-      return topic && (cleanedTopic === topic || cleanedTopic.includes(topic));
-    });
-    return match || null;
+    const query=canonicalOfflineTopic(sentence);
+    if(!query)return null;
+    const pairs=await loadStoredSentenceAnswers();
+    const exact=pairs.find(item=>canonicalOfflineTopic(item.question)===query);
+    if(exact)return exact;
+    const topic=extractQuestionTopic(sentence);
+    if(!topic)return null;
+    const verified=VERIFIED_OFFLINE_TOPICS[topic];
+    if(verified)return {topic:verified.topic,answer:verified.answer};
+    // Only accept a stored answer when the whole requested topic matches its title.
+    // Never use substring matching: "energy" must not become "Energy Bar".
+    const matches=pairs.filter(item=>canonicalOfflineTopic(item.topic)===topic);
+    return matches.length===1?matches[0]:null;
   }
   async function answerOfflineSentence(sentence) {
-    const q = clean(sentence);
-    if (!q) return { answer: "Please enter a sentence for Dax to answer.", topics: [] };
-    // Prefer a stored question-and-answer pair when the user's question matches.
-    // These answers are bundled locally and work without a network connection.
-    const storedAnswer = await findStoredSentenceAnswer(q);
-    if (storedAnswer) {
-      try { localStorage.setItem("dax_offline_last_topics", JSON.stringify([storedAnswer.topic])); } catch {}
-      return { answer: storedAnswer.answer, topics: [storedAnswer.topic] };
+    const q=clean(sentence);
+    if(!q)return {answer:"Please enter a sentence for Dax to answer.",topics:[]};
+    const storedAnswer=await findStoredSentenceAnswer(q);
+    if(storedAnswer){
+      try{localStorage.setItem("dax_offline_last_topics",JSON.stringify([storedAnswer.topic]));}catch{}
+      return {answer:storedAnswer.answer,topics:[storedAnswer.topic]};
     }
-    // Otherwise use the wider offline encyclopedia matcher.
-    const items = await findEncyclopediaTopics(q, 1);
-    if (!items.length) return {
-      answer: "I couldn't find a reliable match in the offline encyclopedia, so I won't guess.",
-      topics: []
+    // The general encyclopedia fallback must find an exact topic, not a single coincidental word.
+    const requested=extractQuestionTopic(q);
+    const items=await findEncyclopediaTopics(q,6);
+    const exact=items.filter(item=>canonicalOfflineTopic(item.title)===requested);
+    if(exact.length!==1)return {
+      answer:"I couldn't find a reliable exact match for that question in the offline library, so I won't give an unrelated answer. Try a more specific topic or use online mode.",
+      topics:[]
     };
-    const item = items[0];
-    const topicName = clean(item.title);
-    const sections = [
-      item.text ? clean(item.text) : "",
-      item.longText ? clean(item.longText) : "",
-      item.detailedText ? clean(item.detailedText) : "",
-      item.history ? "History: " + clean(item.history) : "",
-      item.characteristics ? "Characteristics: " + clean(item.characteristics) : "",
-      item.examples ? "Examples: " + clean(item.examples) : ""
-    ].filter(Boolean);
-    const uniqueSections = [...new Set(sections)];
-    const explanation = uniqueSections.join("\n\n").slice(0, 6000).trim();
-    const answer = explanation
-      ? "**" + topicName + "**\n\n" + explanation
-      : "I found " + topicName + " in the offline library, but its entry does not contain an explanation yet.";
-    try { localStorage.setItem("dax_offline_last_topics", JSON.stringify([topicName])); } catch {}
-    return { answer, topics: [topicName] };
+    const item=exact[0];
+    const sections=[item.text?clean(item.text):"",item.longText?clean(item.longText):"",item.detailedText?clean(item.detailedText):"",item.history?"History: "+clean(item.history):"",item.characteristics?"Characteristics: "+clean(item.characteristics):"",item.examples?"Examples: "+clean(item.examples):""].filter(Boolean);
+    const explanation=[...new Set(sections)].join("\n\n").slice(0,6000).trim();
+    if(!explanation||/basic topic that can be explored by learning its meaning|this entry explores|looking at this part/i.test(explanation)){
+      return {answer:"I found a possible topic, but its saved entry does not contain a reliable explanation yet. I won't fill in missing facts.",topics:[]};
+    }
+    try{localStorage.setItem("dax_offline_last_topics",JSON.stringify([clean(item.title)]));}catch{}
+    return {answer:"**"+clean(item.title)+"**\n\n"+explanation,topics:[clean(item.title)]};
   }
   async function findEncyclopediaTopic(query) {
     const result = await answerOfflineSentence(query);
