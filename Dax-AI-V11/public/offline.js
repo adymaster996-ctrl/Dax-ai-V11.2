@@ -159,7 +159,7 @@
     const pairs = await loadStoredSentenceAnswers();
     const exact = pairs.find(item => item.question.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() === query);
     if (exact) return exact;
-    const cleanedTopic = query.replace(/^(?:please\\s+)?(?:what is|what are|tell me about|explain|define|describe|who was|who is|where is|when was|give me a short answer about)\\s+/, "").replace(/[?.!]+$/g, "").trim();
+    const cleanedTopic = query.replace(/^(?:please\s+)?(?:what is|what are|tell me about|explain|define|describe|who was|who is|where is|when was|give me a short answer about)\s+/, "").replace(/[?.!]+$/g, "").trim();
     if (!cleanedTopic) return null;
     const match = pairs.find(item => {
       const topic = item.topic.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -236,7 +236,7 @@
     const studyQuery = t.replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
     const studyMatch = Object.entries(study).flatMap(([key, answer]) => (studyAliases[key] || [key]).map(alias => ({ key, alias, answer }))).filter(x => (" " + studyQuery + " ").includes(" " + x.alias + " ")).sort((a,b) => b.alias.length - a.alias.length)[0];
     if (studyMatch) return studyMatch.answer;
-    if (/^(explain|what is|what are|define)\\b/i.test(t) && !/^(what is|what's|whats) the date\\b/i.test(t) && !/\\d/.test(t.replace(/^(explain|what is|what are|define)\\s*/,"").replace(/\\b(fractions?|percentages?)\\b/g,"")) ) { const topic=t.replace(/^(explain|what is|what are|define)\\s*/,"").replace(/\\?$/,""); return `I don't have a verified encyclopedia entry for “${topic}” in the offline library yet. I won't guess; try a related keyword or use the online model when available.`; }
+    if (/^(explain|what is|what are|define)\\b/i.test(t) && !/^(what is|what's|whats) the date\\b/i.test(t) && !/\\d/.test(t.replace(/^(explain|what is|what are|define)\s*/,"").replace(/\\b(fractions?|percentages?)\\b/g,"")) ) { const topic=t.replace(/^(explain|what is|what are|define)\s*/,"").replace(/\\?$/,""); return `I don't have a verified encyclopedia entry for “${topic}” in the offline library yet. I won't guess; try a related keyword or use the online model when available.`; }
     const n=math(raw);if(n!==null)return `That's ${n}.`;
     if (/\b(what time|current time|time is it)\b/.test(t)) return `It's ${new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})} on your device.`;
     if (/\b(what date|what day|what is the date|what's the date|whats the date|today's date|todays date)\b/.test(t)) return `Today is ${new Date().toLocaleDateString([], {weekday:"long",year:"numeric",month:"long",day:"numeric"})}.`;
