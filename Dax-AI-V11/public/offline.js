@@ -131,12 +131,25 @@
   async function loadStoredSentenceAnswers() {
     if (storedSentenceAnswers) return storedSentenceAnswers;
     try {
-      const response = await fetch("/sentence-answers.json");
-      if (!response.ok) return [];
+      const saved = localStorage.getItem("dax_sentence_answers_v1");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length >= 10000) {
+          storedSentenceAnswers = parsed;
+          return storedSentenceAnswers;
+        }
+      }
+    } catch {}
+    try {
+      const response = await fetch("/sentence-answers.json", { cache: "force-cache" });
+      if (!response.ok) throw new Error("Offline answers file unavailable");
       const data = await response.json();
       storedSentenceAnswers = Array.isArray(data.pairs) ? data.pairs.filter(x =>
         x && typeof x.question === "string" && typeof x.answer === "string" && typeof x.topic === "string"
       ) : [];
+      if (storedSentenceAnswers.length >= 10000) {
+        try { localStorage.setItem("dax_sentence_answers_v1", JSON.stringify(storedSentenceAnswers)); } catch {}
+      }
     } catch { storedSentenceAnswers = []; }
     return storedSentenceAnswers;
   }
