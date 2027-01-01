@@ -49,13 +49,13 @@
     try {
       const [ideasResponse, answersResponse] = await Promise.all([
         fetch("/sentence-ideas.json", {cache:"force-cache"}),
-        fetch("/sentence-answers.json", {cache:"force-cache"})
+        fetch("/sentence-answers.json", {cache:"force-cache"}).catch(() => null)
       ]);
       if (!ideasResponse.ok) throw new Error("Sentence prompts HTTP " + ideasResponse.status);
       const data = await ideasResponse.json();
       ideas = Array.isArray(data.ideas) ? data.ideas.filter(x => x && typeof x.question === "string" && typeof x.topic === "string") : [];
       let pairs = [];
-      if (answersResponse.ok) {
+      if (answersResponse?.ok) {
         const answerData = await answersResponse.json();
         pairs = Array.isArray(answerData.pairs) ? answerData.pairs : [];
         if (pairs.length >= 10000) {
