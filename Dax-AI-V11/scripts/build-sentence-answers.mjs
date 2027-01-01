@@ -1,5 +1,6 @@
 // Build 10,000 individually matched offline questions and unique source-backed answers.
 // One distinct Wikipedia article supplies each pair; answers are never shared or rephrased.
+// The strict uniqueness checks below are intentionally a build gate, not a warning.
 import fs from "node:fs/promises";
 import path from "node:path";
 
