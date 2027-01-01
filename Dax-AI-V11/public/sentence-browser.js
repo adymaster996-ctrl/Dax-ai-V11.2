@@ -48,18 +48,24 @@
     count.textContent = "Loading the offline sentence library…";
     try {
       const [ideasResponse, answersResponse] = await Promise.all([
-        fetch("/sentence-ideas.json", {cache:"no-cache"}),
-        fetch("/sentence-answers.json", {cache:"no-cache"})
+        fetch("/sentence-ideas.json", {cache:"force-cache"}),
+        fetch("/sentence-answers.json", {cache:"force-cache"})
       ]);
       if (!ideasResponse.ok) throw new Error("Sentence prompts HTTP " + ideasResponse.status);
       const data = await ideasResponse.json();
       ideas = Array.isArray(data.ideas) ? data.ideas.filter(x => x && typeof x.question === "string" && typeof x.topic === "string") : [];
+      let pairs = [];
       if (answersResponse.ok) {
         const answerData = await answersResponse.json();
-        const pairs = Array.isArray(answerData.pairs) ? answerData.pairs : [];
-        answerCount = pairs.length;
-        for (const pair of pairs) if (pair && pair.topic && pair.answer && !answerByTopic.has(pair.topic)) answerByTopic.set(pair.topic, pair.answer);
+        pairs = Array.isArray(answerData.pairs) ? answerData.pairs : [];
+        if (pairs.length >= 10000) {
+          try { localStorage.setItem("dax_sentence_answers_v1", JSON.stringify(pairs)); } catch {}
+        }
+      } else {
+        try { const saved = JSON.parse(localStorage.getItem("dax_sentence_answers_v1") || "[]"); if (Array.isArray(saved)) pairs = saved; } catch {}
       }
+      answerCount = pairs.length;
+      for (const pair of pairs) if (pair && pair.topic && pair.answer && !answerByTopic.has(pair.topic)) answerByTopic.set(pair.topic, pair.answer);
       const topics = [...new Set(ideas.map(x => x.topic))].sort((a,b) => a.localeCompare(b));
       topic.innerHTML = '<option value="">All topics</option>' + topics.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join("");
       filter();
