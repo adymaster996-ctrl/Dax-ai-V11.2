@@ -15,7 +15,7 @@ permissions:
 
 concurrency:
   group: dax-offline-knowledge-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -53,6 +53,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Generated data is already up to date."
           else
-            git commit -m "Build 50K offline encyclopedia and 20K sentence ideas"
+            git commit -m "Build 50K offline encyclopedia and 50K sentence ideas"
             git push origin HEAD:v12-additive-merge
           fi
