@@ -8,7 +8,7 @@ import path from "node:path";
 const PUBLIC = path.resolve("public");
 const TARGET = 50000;
 const BATCH = 1000;
-const API = "https://query.wikidata.org/sparql";
+const APIS = ["https://query.wikidata.org/sparql", "https://qlever.cs.uni-freiburg.de/api/wikidata"];
 const templateSections = new Set([
   "connections", "everyday examples", "examples", "features", "history and development",
   "how it works", "importance", "key features", "key ideas", "overview and definition",
@@ -37,23 +37,27 @@ async function sparql(offset) {
           <http://schema.org/description> ?description .
     FILTER(LANG(?label) = "en" && LANG(?description) = "en")
   } ORDER BY ?item LIMIT ${BATCH} OFFSET ${offset}`;
-  const url = API + "?query=" + encodeURIComponent(query) + "&format=json";
   let last;
   for (let attempt = 0; attempt < 10; attempt++) {
-    try {
-      const response = await fetch(url, {
-        headers: { "Accept": "application/sparql-results+json", "User-Agent": "DaxAI-OfflineEncyclopedia/1.0 (educational project)" },
-        signal: AbortSignal.timeout(120000)
-      });
-      if (!response.ok) throw new Error(`Wikidata HTTP ${response.status}`);
-      const data = await response.json();
-      return data.results.bindings;
-    } catch (error) {
-      last = error;
-      const retryDelay = Math.min(45000, 5000 * (attempt + 1));
-      console.warn(`Wikidata request failed (${last?.message || "unknown error"}); retrying in ${retryDelay / 1000}s (${attempt + 1}/10).`);
-      await pause(retryDelay);
+    for (const api of APIS) {
+      try {
+        const url = api + "?query=" + encodeURIComponent(query) + "&format=json";
+        const response = await fetch(url, {
+          headers: { "Accept": "application/sparql-results+json", "User-Agent": "DaxAI-OfflineEncyclopedia/1.1 (educational project)" },
+          signal: AbortSignal.timeout(120000)
+        });
+        if (!response.ok) throw new Error(`${api} HTTP ${response.status}`);
+        const data = await response.json();
+        if (!Array.isArray(data?.results?.bindings)) throw new Error("Unexpected SPARQL response format");
+        return data.results.bindings;
+      } catch (error) {
+        last = error;
+        console.warn(`Knowledge-source request failed (${last?.message || "unknown error"}); trying the next endpoint.`);
+      }
     }
+    const retryDelay = Math.min(30000, 3000 * (attempt + 1));
+    console.warn(`Both knowledge endpoints failed; retrying in ${retryDelay / 1000}s (${attempt + 1}/10).`);
+    await pause(retryDelay);
   }
   throw last;
 }
