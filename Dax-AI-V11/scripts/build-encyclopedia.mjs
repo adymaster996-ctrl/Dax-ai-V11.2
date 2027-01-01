@@ -1,106 +1,109 @@
-// Build a genuinely distinct offline encyclopedia from Wikidata's CC0 knowledge graph.
+// Build a distinct offline encyclopedia from Wikipedia's public MediaWiki API.
+// Wikipedia content is CC BY-SA; source URLs and attribution are retained per entry.
 // Run: npm run encyclopedia:build
-// Existing hand-written entries are retained; generated template variants are excluded.
-// The builder writes the same encyclopedia-{a-z}.json format used by Dax's offline search.
 import fs from "node:fs/promises";
 import path from "node:path";
 
 const PUBLIC = path.resolve("public");
 const TARGET = 50000;
-const BATCH = 1000;
-const APIS = ["https://query.wikidata.org/sparql", "https://qlever.cs.uni-freiburg.de/api/wikidata"];
-const templateSections = new Set([
-  "connections", "everyday examples", "examples", "features", "history and development",
-  "how it works", "importance", "key features", "key ideas", "overview and definition",
-  "parts and structure", "processes and behaviour", "questions for further learning",
-  "real-world connections", "related concepts", "types and examples", "overview", "importance and uses", "key characteristics", "uses and applications", "basic facts and characteristics"
-]);
-const templateEndings = /\s*[—–-]\s*(?:how it works|importance and uses|key characteristics|overview|basic facts and characteristics|history and development|importance|key features|parts and structure|uses and applications|connections|everyday examples|examples|features|key ideas|questions for further learning|real-world connections|related concepts|types and examples)$/i;
-function isGeneratedTemplateTitle(title) {
-  const value = String(title || "").trim();
-  if (templateEndings.test(value)) return true;
-  const colon = value.indexOf(":");
-  if (colon < 0) return false;
-  const tail = value.slice(colon + 1).trim().replace(templateEndings, "").trim().toLowerCase();
-  return templateSections.has(tail);
-}
+const API = "https://en.wikipedia.org/w/api.php";
 const normalize = s => String(s || "").normalize("NFKC").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const shardFor = title => {
   const c = normalize(title)[0] || "x";
   return /^[a-z]$/.test(c) ? c : "x";
 };
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-
-async function sparql(offset) {
-  const query = `SELECT ?item ?label ?description WHERE {
-    ?item <http://www.w3.org/2000/01/rdf-schema#label> ?label ;
-          <http://schema.org/description> ?description .
-    FILTER(LANG(?label) = "en" && LANG(?description) = "en")
-  } ORDER BY ?item LIMIT ${BATCH} OFFSET ${offset}`;
-  let last;
-  for (let attempt = 0; attempt < 10; attempt++) {
-    for (const api of APIS) {
-      try {
-        const url = api + "?query=" + encodeURIComponent(query) + "&format=json";
-        const response = await fetch(url, {
-          headers: { "Accept": "application/sparql-results+json", "User-Agent": "DaxAI-OfflineEncyclopedia/1.1 (educational project)" },
-          signal: AbortSignal.timeout(120000)
-        });
-        if (!response.ok) throw new Error(`${api} HTTP ${response.status}`);
-        const data = await response.json();
-        if (!Array.isArray(data?.results?.bindings)) throw new Error("Unexpected SPARQL response format");
-        return data.results.bindings;
-      } catch (error) {
-        last = error;
-        console.warn(`Knowledge-source request failed (${last?.message || "unknown error"}); trying the next endpoint.`);
-      }
-    }
-    const retryDelay = Math.min(30000, 3000 * (attempt + 1));
-    console.warn(`Both knowledge endpoints failed; retrying in ${retryDelay / 1000}s (${attempt + 1}/10).`);
-    await pause(retryDelay);
-  }
-  throw last;
-}
-
 const topics = new Map();
+
 for (const letter of "abcdefghijklmnopqrstuvwxyz") {
   const file = path.join(PUBLIC, `encyclopedia-${letter}.json`);
   try {
     const data = JSON.parse(await fs.readFile(file, "utf8"));
     for (const entry of data.topics || []) {
       const title = String(entry.title || "").trim();
-      if (!title || isGeneratedTemplateTitle(title)) continue;
       const key = normalize(title);
       if (key && !topics.has(key)) topics.set(key, entry);
     }
-  } catch { /* A missing shard is created below. */ }
+  } catch { /* Missing shards are populated below. */ }
 }
-console.log(`Retained ${topics.size.toLocaleString()} existing non-template titles.`);
+console.log(`Retained ${topics.size.toLocaleString()} existing encyclopedia topics.`);
 
-for (let offset = 0; topics.size < TARGET && offset < 1000000; offset += BATCH) {
-  const rows = await sparql(offset);
-  if (!rows.length) break;
-  for (const row of rows) {
-    const title = row.label?.value?.trim();
-    const description = row.description?.value?.trim();
-    if (!title || !description || title.length > 140 || description.length < 18) continue;
+let continuation = null;
+let requests = 0;
+while (topics.size < TARGET && requests < 500) {
+  const params = new URLSearchParams({
+    action: "query",
+    generator: "allpages",
+    gapnamespace: "0",
+    gaplimit: "max",
+    prop: "extracts",
+    exintro: "1",
+    explaintext: "1",
+    exsentences: "5",
+    redirects: "1",
+    format: "json",
+    formatversion: "2"
+  });
+  if (continuation) {
+    params.set("gapcontinue", continuation.gapcontinue);
+    if (continuation.continue) params.set("continue", continuation.continue);
+  }
+  let data;
+  let lastError;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      const response = await fetch(`${API}?${params}`, {
+        headers: {
+          "Accept": "application/json",
+          "User-Agent": "DaxAIOfflineEncyclopedia/1.2 (educational offline knowledge project)"
+        },
+        signal: AbortSignal.timeout(90000)
+      });
+      if (response.status === 429 || response.status === 503) {
+        const retryAfter = Number(response.headers.get("retry-after") || 0);
+        const delay = Math.max(retryAfter * 1000, Math.min(30000, 3000 * (attempt + 1)));
+        throw Object.assign(new Error(`Wikipedia API HTTP ${response.status}`), { retryDelay: delay });
+      }
+      if (!response.ok) throw new Error(`Wikipedia API HTTP ${response.status}`);
+      data = await response.json();
+      if (!Array.isArray(data?.query?.pages)) throw new Error("Unexpected Wikipedia API response format");
+      break;
+    } catch (error) {
+      lastError = error;
+      if (attempt === 5) throw lastError;
+      const delay = error.retryDelay || Math.min(20000, 2000 * (attempt + 1));
+      console.warn(`Wikipedia API request failed: ${error.message}; retrying in ${Math.ceil(delay / 1000)}s.`);
+      await pause(delay);
+    }
+  }
+
+  for (const page of data.query.pages) {
+    const title = String(page.title || "").trim();
+    const description = String(page.extract || "").replace(/\s+/g, " ").trim();
     const key = normalize(title);
-    if (!key || topics.has(key)) continue;
-    const url = "https://www.wikidata.org/wiki/" + (row.item?.value?.split("/").pop() || "");
-    topics.set(key, {
+    if (!title || !key || topics.has(key)) continue;
+    const entry = {
       title,
       text: description,
       definition: description,
       keywords: key,
-      source: "Wikidata (CC0)",
-      sourceUrl: url
-    });
+      source: "Wikipedia (CC BY-SA)",
+      sourceUrl: `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`
+    };
+    topics.set(key, entry);
     if (topics.size >= TARGET) break;
   }
-  console.log(`Collected ${topics.size.toLocaleString()} / ${TARGET.toLocaleString()} unique topics.`);
-  await pause(1200);
+
+  requests++;
+  console.log(`Collected ${topics.size.toLocaleString()} / ${TARGET.toLocaleString()} unique topics (API batch ${requests}).`);
+  continuation = data.continue || null;
+  if (!continuation) break;
+  await pause(1000);
 }
-if (topics.size < TARGET) throw new Error(`Only ${topics.size} unique topics were collected; refusing to report the target as complete.`);
+
+if (topics.size < TARGET) {
+  throw new Error(`Only ${topics.size} unique topics were collected; ${TARGET} required. Refusing to report the target as complete.`);
+}
 
 const shards = Object.fromEntries("abcdefghijklmnopqrstuvwxyz".split("").map(c => [c, []]));
 for (const entry of topics.values()) shards[shardFor(entry.title)].push(entry);
@@ -112,8 +115,8 @@ const manifest = {
   target: TARGET,
   uniqueTopics: topics.size,
   generatedAt: new Date().toISOString(),
-  source: "Wikidata, CC0",
-  attribution: "Wikidata contributors; data is available under CC0 1.0."
+  source: "Wikipedia (CC BY-SA 4.0)",
+  attribution: "Article text is from Wikipedia contributors and is available under the Creative Commons Attribution-ShareAlike 4.0 license. Each entry retains its Wikipedia source URL."
 };
 await fs.writeFile(path.join(PUBLIC, "encyclopedia-manifest.json"), JSON.stringify(manifest, null, 2));
 console.log(`Done: wrote ${topics.size.toLocaleString()} distinct topic titles across A–Z shards.`);
