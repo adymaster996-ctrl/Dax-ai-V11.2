@@ -191,31 +191,7 @@
       <p class="who">Run HTML, CSS and JavaScript locally in a restricted preview. This preview is for testing your own code; it does not connect to your accounts or server.</p>
       <label class="setting-label" for="playgroundCode">Your code</label>
       <textarea id="playgroundCode" rows="12" spellcheck="false" style="width:100%;font-family:monospace" placeholder="Write HTML, CSS and JavaScript here…"><!doctype html>
-<html><body><h1>Hello from Dax AI!</h1><button onclick="document.querySelector('h1').textContent='It works!'">Test button</button><style>
-#sentenceBrowserDialog{width:min(760px,calc(100% - 24px));max-width:760px;max-height:88vh;border:1px solid var(--line,#333);border-radius:20px;padding:0;background:var(--panel,#151923);color:var(--text,#f5f5f5)}
-#sentenceBrowserDialog::backdrop{background:#05070bcc;backdrop-filter:blur(4px)}
-.sentence-browser-inner{padding:20px;display:grid;gap:14px}.sentence-browser-tools{display:grid;grid-template-columns:1fr minmax(130px,200px);gap:9px}
-.sentence-browser-tools input,.sentence-browser-tools select{min-width:0;width:100%;padding:12px;border-radius:11px;border:1px solid var(--line,#444);background:var(--panel2,#202635);color:inherit}
-#sentenceBrowserList{display:grid;gap:8px;max-height:48vh;overflow:auto;padding-right:3px}
-.sentence-idea{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line,#383e4c);border-radius:12px;background:var(--panel2,#202635)}
-.sentence-idea strong{display:block;font-size:14px;font-weight:600}.sentence-idea small{display:block;margin-top:4px;opacity:.65;font-size:12px}
-.sentence-answer{margin:7px 0 0;color:var(--muted,#aab2c5);font-size:.92em;line-height:1.45}.sentence-idea button,.sentence-browser-page button{border:1px solid var(--line,#555);border-radius:9px;padding:8px 12px;background:var(--brand,#5865e8);color:white;cursor:pointer}
-.sentence-browser-page{display:flex;align-items:center;justify-content:space-between;gap:10px}.sentence-browser-page button:disabled{opacity:.4;cursor:not-allowed}
-.sentence-page-numbers{display:flex;gap:5px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100%;padding:6px 2px;scrollbar-width:thin}.sentence-page-jump{display:flex;align-items:center;justify-content:flex-end;gap:8px}.sentence-page-jump input{width:88px;padding:8px;border:1px solid var(--line,#444);border-radius:8px;background:var(--panel2,#202635);color:inherit}.sentence-page-jump button{border:1px solid var(--line,#555);border-radius:9px;padding:8px 12px;background:var(--brand,#5865e8);color:white;cursor:pointer}.sentence-page-numbers button{min-width:34px;padding:7px 9px}.sentence-page-numbers button[aria-current="page"]{outline:2px solid var(--brand,#5865e8);font-weight:800}#sentenceBrowserPageSize{padding:6px 9px;border-radius:8px;border:1px solid var(--line,#444);background:var(--panel2,#202635);color:inherit}
-.sentence-empty{padding:22px;text-align:center;opacity:.7}
-@media(max-width:560px){.sentence-browser-tools{grid-template-columns:1fr}.sentence-browser-inner{padding:14px}.sentence-idea{align-items:flex-start}.sentence-idea button{flex-shrink:0}}
-</style>
-<dialog id="sentenceBrowserDialog" class="settings-dialog" aria-labelledby="sentenceBrowserTitle">
- <div class="sentence-browser-inner">
-  <div class="dialog-head"><div><span class="eyebrow">DAX AI · IDEA LIBRARY</span><h2 id="sentenceBrowserTitle">Browse offline sentences and answers</h2></div><button id="closeSentenceBrowser" class="close" type="button" aria-label="Close">×</button></div>
-  <p class="who">Search by keyword, filter by topic, or pick a random idea. Press Use to put a sentence into your chat box.</p>
-  <div class="sentence-browser-tools"><input id="sentenceBrowserSearch" type="search" placeholder="Search questions, topics or answers…" aria-label="Search sentence ideas"><select id="sentenceBrowserTopic" aria-label="Filter by topic"><option value="">All topics</option></select></div>
-  <div class="row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong id="sentenceBrowserCount">Loading…</strong><label class="who" for="sentenceBrowserPageSize">Show <select id="sentenceBrowserPageSize" aria-label="Sentences per page"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100" selected>100</option></select> per page</label><button class="settings-btn" id="sentenceBrowserRandom" type="button">🎲 Random idea</button></div>
-  <div id="sentenceBrowserList" aria-live="polite"></div>
-  <div class="sentence-browser-page"><button id="sentenceBrowserPrev" type="button" disabled>← Previous</button><span id="sentenceBrowserPage" class="who">Page 1</span><button id="sentenceBrowserNext" type="button" disabled>Next →</button></div><div class="sentence-page-jump"><label for="sentenceBrowserPageJump">Go to page</label><input id="sentenceBrowserPageJump" type="number" min="1" value="1" inputmode="numeric"><button id="sentenceBrowserPageGo" type="button">Go</button></div><div id="sentenceBrowserPageNumbers" class="sentence-page-numbers" aria-label="All sentence pages"></div>
- </div>
-</dialog>
-<script src="/sentence-browser.js"></script>
+<html><body><h1>Hello from Dax AI!</h1><button onclick="document.querySelector('h1').textContent='It works!'">Test button</button></style></body></html>
 <dialog id="v11ToolsDialog" class="settings-dialog"><div class="settings-inner">
 <div class="dialog-head"><div><span class="eyebrow">DAX AI V12.2</span><h2>Feature Catalogue</h2></div><button id="closeV11Tools" type="button" class="close" aria-label="Close">×</button></div>
 <p class="muted">This is the older prompt-based catalogue. Choose a workflow. It prepares a prompt in chat; review it before sending.</p>
@@ -442,5 +418,31 @@
 <input id="v11ToolSearch" type="search" placeholder="Search legacy workflows…" aria-label="Search V11 features">
 <div id="v11ToolsGrid" class="v11-tools-grid"></div></div></dialog>
 
+
+<style>
+#sentenceBrowserDialog{width:min(760px,calc(100% - 24px));max-width:760px;max-height:88vh;border:1px solid var(--line,#333);border-radius:20px;padding:0;background:var(--panel,#151923);color:var(--text,#f5f5f5)}
+#sentenceBrowserDialog::backdrop{background:#05070bcc;backdrop-filter:blur(4px)}
+.sentence-browser-inner{padding:20px;display:grid;gap:14px}.sentence-browser-tools{display:grid;grid-template-columns:1fr minmax(130px,200px);gap:9px}
+.sentence-browser-tools input,.sentence-browser-tools select{min-width:0;width:100%;padding:12px;border-radius:11px;border:1px solid var(--line,#444);background:var(--panel2,#202635);color:inherit}
+#sentenceBrowserList{display:grid;gap:8px;max-height:48vh;overflow:auto;padding-right:3px}
+.sentence-idea{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line,#383e4c);border-radius:12px;background:var(--panel2,#202635)}
+.sentence-idea strong{display:block;font-size:14px;font-weight:600}.sentence-idea small{display:block;margin-top:4px;opacity:.65;font-size:12px}
+.sentence-answer{margin:7px 0 0;color:var(--muted,#aab2c5);font-size:.92em;line-height:1.45}.sentence-idea button,.sentence-browser-page button{border:1px solid var(--line,#555);border-radius:9px;padding:8px 12px;background:var(--brand,#5865e8);color:white;cursor:pointer}
+.sentence-browser-page{display:flex;align-items:center;justify-content:space-between;gap:10px}.sentence-browser-page button:disabled{opacity:.4;cursor:not-allowed}
+.sentence-page-numbers{display:flex;gap:5px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100%;padding:6px 2px;scrollbar-width:thin}.sentence-page-jump{display:flex;align-items:center;justify-content:flex-end;gap:8px}.sentence-page-jump input{width:88px;padding:8px;border:1px solid var(--line,#444);border-radius:8px;background:var(--panel2,#202635);color:inherit}.sentence-page-jump button{border:1px solid var(--line,#555);border-radius:9px;padding:8px 12px;background:var(--brand,#5865e8);color:white;cursor:pointer}.sentence-page-numbers button{min-width:34px;padding:7px 9px}.sentence-page-numbers button[aria-current="page"]{outline:2px solid var(--brand,#5865e8);font-weight:800}#sentenceBrowserPageSize{padding:6px 9px;border-radius:8px;border:1px solid var(--line,#444);background:var(--panel2,#202635);color:inherit}
+.sentence-empty{padding:22px;text-align:center;opacity:.7}
+@media(max-width:560px){.sentence-browser-tools{grid-template-columns:1fr}.sentence-browser-inner{padding:14px}.sentence-idea{align-items:flex-start}.sentence-idea button{flex-shrink:0}}
+</style>
+<dialog id="sentenceBrowserDialog" class="settings-dialog" aria-labelledby="sentenceBrowserTitle">
+ <div class="sentence-browser-inner">
+  <div class="dialog-head"><div><span class="eyebrow">DAX AI · IDEA LIBRARY</span><h2 id="sentenceBrowserTitle">Browse offline sentences and answers</h2></div><button id="closeSentenceBrowser" class="close" type="button" aria-label="Close">×</button></div>
+  <p class="who">Search by keyword, filter by topic, or pick a random idea. Press Use to put a sentence into your chat box.</p>
+  <div class="sentence-browser-tools"><input id="sentenceBrowserSearch" type="search" placeholder="Search questions, topics or answers…" aria-label="Search sentence ideas"><select id="sentenceBrowserTopic" aria-label="Filter by topic"><option value="">All topics</option></select></div>
+  <div class="row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong id="sentenceBrowserCount">Loading…</strong><label class="who" for="sentenceBrowserPageSize">Show <select id="sentenceBrowserPageSize" aria-label="Sentences per page"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100" selected>100</option></select> per page</label><button class="settings-btn" id="sentenceBrowserRandom" type="button">🎲 Random idea</button></div>
+  <div id="sentenceBrowserList" aria-live="polite"></div>
+  <div class="sentence-browser-page"><button id="sentenceBrowserPrev" type="button" disabled>← Previous</button><span id="sentenceBrowserPage" class="who">Page 1</span><button id="sentenceBrowserNext" type="button" disabled>Next →</button></div><div class="sentence-page-jump"><label for="sentenceBrowserPageJump">Go to page</label><input id="sentenceBrowserPageJump" type="number" min="1" value="1" inputmode="numeric"><button id="sentenceBrowserPageGo" type="button">Go</button></div><div id="sentenceBrowserPageNumbers" class="sentence-page-numbers" aria-label="All sentence pages"></div>
+ </div>
+</dialog>
+<script src="/sentence-browser.js"></script>
 </body>
 </html>
