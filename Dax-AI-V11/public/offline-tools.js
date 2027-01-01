@@ -47,34 +47,39 @@
     const w=workspace();
     const wrap=(title,body)=>{w.innerHTML=`<h3>${title}</h3>${body}`;};
     if(tool==='sentences') {
-      w.innerHTML='<h3>Offline Sentence Lab</h3><p>Ask complete questions. Dax searches your on-device A–Z encyclopedia for several related topics and combines the information it finds. This tool does not call Gemini, Google or a remote AI service.</p><label for="offlineSentenceInput"><b>Your question</b></label><textarea id="offlineSentenceInput" rows="4" maxlength="1200" placeholder="Example: Why does an aeroplane stay up when gravity pulls it down?"></textarea><div class="hub-row"><button type="button" data-sentence-example="Why does an aeroplane stay up when gravity pulls it down?">Aeroplane and gravity</button><button type="button" data-sentence-example="How did the Roman Empire fall?">Fall of Rome</button><button type="button" data-sentence-example="What happened between the United States and the United Kingdom?">US and UK history</button></div><div class="hub-row"><button type="button" id="askOfflineSentence">🔎 Search offline knowledge</button><button type="button" id="sendOfflineSentence">Send question to chat</button><button type="button" id="browseSentenceIdeas">💡 Browse 10,000 sentence ideas</button></div><div id="offlineSentenceIdeas" class="hub-row" aria-live="polite"></div><p id="offlineSentenceStatus" role="status"></p><div id="offlineSentenceAnswer" class="tool-result" style="white-space:pre-wrap;padding:12px"></div><p class="tool-help-note">Honest limitation: this version retrieves and connects matching stored entries. A bundled local language model is still needed for fully fluent, open-ended reasoning. Missing facts are not invented.</p>';
+      w.innerHTML='<h3>Offline Sentence Lab</h3><p>Ask complete questions or browse the saved offline sentence library below. Search and page through sentences without leaving Offline Sentence Lab. This tool does not call Gemini, Google or a remote AI service.</p><label for="offlineSentenceInput"><b>Your question</b></label><textarea id="offlineSentenceInput" rows="4" maxlength="1200" placeholder="Example: Why does an aeroplane stay up when gravity pulls it down?"></textarea><div class="hub-row"><button type="button" data-sentence-example="Why does an aeroplane stay up when gravity pulls it down?">Aeroplane and gravity</button><button type="button" data-sentence-example="How did the Roman Empire fall?">Fall of Rome</button><button type="button" data-sentence-example="What happened between the United States and the United Kingdom?">US and UK history</button></div><div class="hub-row"><button type="button" id="askOfflineSentence">🔎 Search offline knowledge</button><button type="button" id="sendOfflineSentence">Send question to chat</button></div><section class="offline-sentence-browser"><h4>Browse offline sentences</h4><input id="offlineSentenceSearch" type="search" placeholder="Search sentences, topics or answers…" aria-label="Search offline sentences"><div class="hub-row"><label>Topic <select id="offlineSentenceTopic"><option value="">All topics</option></select></label><label>Show <select id="offlineSentencePageSize"><option>10</option><option selected>25</option><option>50</option><option>100</option></select></label><span id="offlineSentenceCount" role="status">Loading sentence library…</span></div><div id="offlineSentenceList" class="offline-sentence-list" aria-live="polite"></div><div class="hub-row"><button type="button" id="offlineSentencePrev" disabled>← Previous</button><span id="offlineSentencePage">Page 1</span><button type="button" id="offlineSentenceNext" disabled>Next →</button><label>Go to page <input id="offlineSentencePageJump" type="number" min="1" value="1" style="width:75px"></label><button type="button" id="offlineSentencePageGo">Go</button></div></section><p id="offlineSentenceStatus" role="status"></p><div id="offlineSentenceAnswer" class="tool-result" style="white-space:pre-wrap;padding:12px"></div><p class="tool-help-note">Honest limitation: this version retrieves and connects matching stored entries. A bundled local language model is still needed for fully fluent, open-ended reasoning. Missing facts are not invented.</p>';
       const input=$('offlineSentenceInput'), output=$('offlineSentenceAnswer'), status=$('offlineSentenceStatus');
       w.querySelectorAll('[data-sentence-example]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.sentenceExample;input.focus();}));
-      $('browseSentenceIdeas').onclick=async()=>{
-        const list=$('offlineSentenceIdeas');
-        list.replaceChildren();
-        status.textContent='Loading the offline sentence idea library…';
-        try {
-          const response=await fetch('/sentence-ideas.json');
-          if(!response.ok) throw new Error('Sentence ideas have not been built into this deployment yet.');
-          const data=await response.json();
-          const ideas=Array.isArray(data.ideas)?data.ideas:[];
-          const picked=[];
-          const used=new Set();
-          while(picked.length<5 && used.size<ideas.length) {
-            const index=Math.floor(Math.random()*ideas.length);
-            if(used.has(index)) continue;
-            used.add(index); picked.push(ideas[index]);
-          }
-          picked.forEach(item=>{
-            const button=document.createElement('button');
-            button.type='button'; button.textContent=item.question;
-            button.addEventListener('click',()=>{input.value=item.question;input.focus();});
-            list.append(button);
-          });
-          status.textContent='Showing 5 of '+ideas.length.toLocaleString()+' offline sentence ideas. Tap one to put it in the question box.';
-        } catch(error) { status.textContent=error.message||'Could not load sentence ideas.'; }
+      let ideas=[],answers=new Map(),filtered=[],page=0,pageSize=25;
+      const search=$('offlineSentenceSearch'),topic=$('offlineSentenceTopic'),list=$('offlineSentenceList'),count=$('offlineSentenceCount'),prev=$('offlineSentencePrev'),next=$('offlineSentenceNext'),pageLabel=$('offlineSentencePage'),jump=$('offlineSentencePageJump');
+      const escHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const draw=()=>{
+        const q=search.value.trim().toLowerCase(),selected=topic.value;
+        filtered=ideas.filter(item=>(!selected||item.topic===selected)&&(!q||item.question.toLowerCase().includes(q)||item.topic.toLowerCase().includes(q)||(answers.get(item.topic)||'').toLowerCase().includes(q)));
+        const pages=Math.max(1,Math.ceil(filtered.length/pageSize));page=Math.max(0,Math.min(page,pages-1));
+        const shown=filtered.slice(page*pageSize,(page+1)*pageSize);
+        count.textContent=filtered.length.toLocaleString()+' of '+ideas.length.toLocaleString()+' offline sentences';
+        pageLabel.textContent='Page '+(page+1)+' of '+pages;jump.max=String(pages);jump.value=String(page+1);
+        prev.disabled=page===0;next.disabled=page>=pages-1;
+        list.innerHTML=shown.map((item,index)=>'<article class="offline-sentence-item"><div><b>'+escHtml(item.question)+'</b><small>'+escHtml(item.topic)+'</small></div><button type="button" data-sentence-use="'+index+'">Use</button></article>').join('')||'<p>No matching sentences. Try another keyword or choose All topics.</p>';
+        list.querySelectorAll('[data-sentence-use]').forEach(button=>button.addEventListener('click',()=>{const item=shown[Number(button.dataset.sentenceUse)];if(item){input.value=item.question;input.focus();}}));
       };
+      (async()=>{
+        try{
+          const [ir,ar]=await Promise.all([fetch('/sentence-ideas.json'),fetch('/sentence-answers.json').catch(()=>null)]);
+          if(!ir.ok)throw new Error('Offline sentence file is not available in this deployment yet.');
+          const data=await ir.json();ideas=Array.isArray(data.ideas)?data.ideas.filter(x=>x&&typeof x.question==='string'&&typeof x.topic==='string'):[];
+          if(ar?.ok){const ad=await ar.json();for(const pair of ad.pairs||[])if(pair?.topic&&pair.answer&&!answers.has(pair.topic))answers.set(pair.topic,pair.answer);}
+          const topics=[...new Set(ideas.map(x=>x.topic))].sort((x,y)=>x.localeCompare(y));
+          topic.innerHTML='<option value="">All topics</option>'+topics.map(x=>'<option value="'+escHtml(x)+'">'+escHtml(x)+'</option>').join('');
+          draw();
+        }catch(error){count.textContent=error.message||'Could not load offline sentences.';list.textContent='Reconnect once if the sentence library has not been cached on this device.';}
+      })();
+      search.addEventListener('input',()=>{page=0;draw();});topic.addEventListener('change',()=>{page=0;draw();});
+      $('offlineSentencePageSize').addEventListener('change',e=>{pageSize=Number(e.target.value)||25;page=0;draw();});
+      prev.addEventListener('click',()=>{page--;draw();});next.addEventListener('click',()=>{page++;draw();});
+      $('offlineSentencePageGo').addEventListener('click',()=>{const n=Number(jump.value),pages=Math.max(1,Math.ceil(filtered.length/pageSize));if(Number.isInteger(n)&&n>=1&&n<=pages){page=n-1;draw();}});
+      jump.addEventListener('keydown',e=>{if(e.key==='Enter')$('offlineSentencePageGo').click();});
       $('askOfflineSentence').onclick=async()=>{const q=input.value.trim();if(!q){status.textContent='Type a question first.';return;}status.textContent='Searching the offline encyclopedia…';output.textContent='';const result=await window.daxAnswerOfflineSentence?.(q);if(!result){status.textContent='Offline sentence engine is unavailable in this build.';return;}output.textContent=result.answer;status.textContent=result.topics.length?'Matched topics: '+result.topics.join(' · '):'No matching encyclopedia topics found.';};
       $('sendOfflineSentence').onclick=()=>{const q=input.value.trim();if(!q){status.textContent='Type a question first.';return;}const message=$('message');if(!message){status.textContent='Chat message box is unavailable.';return;}message.value=q;message.dispatchEvent(new Event('input',{bubbles:true}));panel.hidden=true;message.focus();status.textContent='Question added to chat. Make sure Offline mode is switched on before sending.';};
       return;
