@@ -127,11 +127,44 @@
       return "**" + clean(item.title) + "**\n" + bits.join("\n");
     }).join("\n\n");
   }
+  let storedSentenceAnswers = null;
+  async function loadStoredSentenceAnswers() {
+    if (storedSentenceAnswers) return storedSentenceAnswers;
+    try {
+      const response = await fetch("/sentence-answers.json");
+      if (!response.ok) return [];
+      const data = await response.json();
+      storedSentenceAnswers = Array.isArray(data.pairs) ? data.pairs.filter(x =>
+        x && typeof x.question === "string" && typeof x.answer === "string" && typeof x.topic === "string"
+      ) : [];
+    } catch { storedSentenceAnswers = []; }
+    return storedSentenceAnswers;
+  }
+  async function findStoredSentenceAnswer(sentence) {
+    const query = clean(sentence).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    if (!query) return null;
+    const pairs = await loadStoredSentenceAnswers();
+    const exact = pairs.find(item => item.question.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() === query);
+    if (exact) return exact;
+    const cleanedTopic = query.replace(/^(?:please\\s+)?(?:what is|what are|tell me about|explain|define|describe|who was|who is|where is|when was|give me a short answer about)\\s+/, "").replace(/[?.!]+$/g, "").trim();
+    if (!cleanedTopic) return null;
+    const match = pairs.find(item => {
+      const topic = item.topic.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      return topic && (cleanedTopic === topic || cleanedTopic.includes(topic));
+    });
+    return match || null;
+  }
   async function answerOfflineSentence(sentence) {
     const q = clean(sentence);
     if (!q) return { answer: "Please enter a sentence for Dax to answer.", topics: [] };
-    // Select one primary subject only. Do not append other entries just because they
-    // mention a word from this entry's description.
+    // Prefer a stored question-and-answer pair when the user's question matches.
+    // These answers are bundled locally and work without a network connection.
+    const storedAnswer = await findStoredSentenceAnswer(q);
+    if (storedAnswer) {
+      try { localStorage.setItem("dax_offline_last_topics", JSON.stringify([storedAnswer.topic])); } catch {}
+      return { answer: storedAnswer.answer, topics: [storedAnswer.topic] };
+    }
+    // Otherwise use the wider offline encyclopedia matcher.
     const items = await findEncyclopediaTopics(q, 1);
     if (!items.length) return {
       answer: "I couldn't find a reliable match in the offline encyclopedia, so I won't guess.",
