@@ -1,11 +1,11 @@
-// Build 10,000 distinct offline question ideas from the real encyclopedia topic titles.
+// Build 20,000 distinct offline question ideas from the real encyclopedia topic titles.
 // Run after the encyclopedia has been built: npm run sentence-ideas:build
 // These are example questions, not extra facts or extra encyclopedia topics.
 import fs from "node:fs/promises";
 import path from "node:path";
 
 const PUBLIC = path.resolve("public");
-const TARGET = 10000;
+const TARGET = 20000;
 const templates = [
   title => `What is ${title}?`,
   title => `How does ${title} work?`,
@@ -16,7 +16,16 @@ const templates = [
   title => `How has ${title} changed over time?`,
   title => `What are some examples of ${title}?`,
   title => `How is ${title} connected to other subjects?`,
-  title => `What happens when ${title} is involved?`
+  title => `What happens when ${title} is involved?`,
+  title => `Where can ${title} be found or observed?`,
+  title => `When did ${title} first become known or important?`,
+  title => `Who are the important people or groups linked to ${title}?`,
+  title => `What problems or challenges are associated with ${title}?`,
+  title => `How can ${title} affect everyday life?`,
+  title => `What are the benefits and limitations of ${title}?`,
+  title => `How can ${title} be compared with related topics?`,
+  title => `What should a beginner know about ${title}?`,
+  title => `What are the main causes and effects related to ${title}?`
 ];
 const clean = value => String(value || "").replace(/\s+/g, " ").trim();
 const normalize = value => clean(value).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
