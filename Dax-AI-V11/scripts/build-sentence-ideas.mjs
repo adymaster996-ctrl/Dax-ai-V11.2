@@ -1,11 +1,11 @@
-// Build 20,000 distinct offline question ideas from the real encyclopedia topic titles.
+// Build 50,000 distinct offline question ideas from the real encyclopedia topic titles.
 // Run after the encyclopedia has been built: npm run sentence-ideas:build
 // These are example questions, not extra facts or extra encyclopedia topics.
 import fs from "node:fs/promises";
 import path from "node:path";
 
 const PUBLIC = path.resolve("public");
-const TARGET = 20000;
+const TARGET = 50000;
 const templates = [
   title => `What is ${title}?`,
   title => `How does ${title} work?`,
@@ -25,7 +25,26 @@ const templates = [
   title => `What are the benefits and limitations of ${title}?`,
   title => `How can ${title} be compared with related topics?`,
   title => `What should a beginner know about ${title}?`,
-  title => `What are the main causes and effects related to ${title}?`
+  title => `What are the main causes and effects related to ${title}?`,
+  title => `Can you explain ${title} in simple words?`,
+  title => `What are the key facts about ${title}?`,
+  title => `What are common misconceptions about ${title}?`,
+  title => `How do experts study or investigate ${title}?`,
+  title => `What tools or methods are used to understand ${title}?`,
+  title => `What are the different types of ${title}?`,
+  title => `What is a real-world example of ${title}?`,
+  title => `How does ${title} relate to science and technology?`,
+  title => `How does ${title} relate to people and society?`,
+  title => `What are the important dates or milestones for ${title}?`,
+  title => `What changed because of ${title}?`,
+  title => `What might happen if ${title} changes?`,
+  title => `How can someone learn more about ${title}?`,
+  title => `What vocabulary is useful when learning about ${title}?`,
+  title => `What are three things to remember about ${title}?`,
+  title => `How would you describe ${title} to a beginner?`,
+  title => `Which related topics should be explored after ${title}?`,
+  title => `What questions do people commonly ask about ${title}?`,
+  title => `What is still uncertain or debated about ${title}?`
 ];
 const clean = value => String(value || "").replace(/\s+/g, " ").trim();
 const normalize = value => clean(value).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
