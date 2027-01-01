@@ -40,17 +40,16 @@ for (const letter of "abcdefghijklmnopqrstuvwxyz") {
   } catch {}
 }
 const pairs = [];
-const seen = new Set();
-for (const makeQuestion of templates) {
-  for (const item of entries.values()) {
-    const question = makeQuestion(item.title);
-    const key = normalize(question);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    pairs.push({ question, answer: item.answer, topic: item.title });
-    if (pairs.length === TARGET) break;
-  }
-  if (pairs.length === TARGET) break;
+const allEntries = [...entries.values()];
+if (allEntries.length < TARGET) {
+  throw new Error(`Only ${allEntries.length} real source topics are available; ${TARGET} are required for offline answers.`);
+}
+// Sample evenly across A–Z so the answer set is not limited to early alphabetic entries.
+const stride = allEntries.length / TARGET;
+for (let i = 0; i < TARGET; i++) {
+  const item = allEntries[Math.floor(i * stride)];
+  const question = templates[i % templates.length](item.title);
+  pairs.push({ question, answer: item.answer, topic: item.title });
 }
 if (pairs.length !== TARGET) {
   throw new Error(`Only ${pairs.length} source-backed offline answers could be built from ${entries.size} real topics; ${TARGET} required. Refusing to publish an incomplete or invented dataset.`);
