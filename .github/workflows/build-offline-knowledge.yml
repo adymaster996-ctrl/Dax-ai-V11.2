@@ -46,7 +46,11 @@ jobs:
           if (manifest.uniqueTopics < 50000) throw new Error('Expected at least 50,000 unique encyclopedia topics; got ' + manifest.uniqueTopics);
           if (ideas.count !== 50000 || ideas.ideas.length !== 50000) throw new Error('Expected exactly 50,000 sentence ideas.');
           if (answers.count !== 10000 || answers.pairs.length !== 10000) throw new Error('Expected exactly 10,000 offline question-and-answer pairs.');
-          console.log('Verified:', manifest.uniqueTopics, 'topics,', ideas.count, 'sentence ideas, and', answers.count, 'offline Q&A pairs.');
+          if (answers.uniqueQuestions !== 10000 || answers.uniqueAnswers !== 10000) throw new Error('Every one of the 10,000 questions must have a unique individually matched answer.');
+          if (new Set(answers.pairs.map(p => p.question.trim().toLowerCase())).size !== 10000) throw new Error('Duplicate questions detected.');
+          if (new Set(answers.pairs.map(p => p.answer.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim())).size !== 10000) throw new Error('Duplicate answers detected.');
+          if (answers.pairs.some(p => !p.sourceUrl || !p.topic || p.answer.length < 80)) throw new Error('A Q&A pair is missing source-backed content.');
+          console.log('Verified:', manifest.uniqueTopics, 'genuine topics,', ideas.count, 'sentence ideas, and', answers.count, 'unique individually matched offline Q&A pairs.');
           NODE
       - name: Commit generated offline data
         run: |
