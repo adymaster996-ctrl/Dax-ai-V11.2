@@ -262,6 +262,24 @@
       #offlineToolWorkspace.dax-arcade [data-sq],#offlineToolWorkspace.dax-arcade [data-ck]{min-width:0;touch-action:manipulation}
       @media(prefers-reduced-motion:no-preference){#offlineToolWorkspace.dax-arcade .arcade-hero{animation:arcadeGlow 7s ease-in-out infinite alternate}@keyframes arcadeGlow{from{filter:saturate(1)}to{filter:saturate(1.18)}}}
       @media(max-width:420px){#offlineToolWorkspace.dax-arcade .hub-row>button{min-height:98px;padding:13px 10px 11px}#offlineToolWorkspace.dax-arcade .hub-row>button:before{font-size:21px;right:9px;top:7px}#offlineToolWorkspace.dax-arcade .arcade-hero:after{opacity:.45}}
+
+      /* V12 casual-game polish: vivid game tiles, clearer touch targets and playful feedback. */
+      #offlineToolWorkspace.dax-arcade .hub-row>button:nth-child(6n+1){background:linear-gradient(145deg,#6843b8,#34306f 70%,#25264b)}
+      #offlineToolWorkspace.dax-arcade .hub-row>button:nth-child(6n+2){background:linear-gradient(145deg,#087e8b,#174e70 70%,#1d3150)}
+      #offlineToolWorkspace.dax-arcade .hub-row>button:nth-child(6n+3){background:linear-gradient(145deg,#b44b83,#713b82 70%,#352b59)}
+      #offlineToolWorkspace.dax-arcade .hub-row>button:nth-child(6n+4){background:linear-gradient(145deg,#a65d25,#70442f 70%,#392d4c)}
+      #offlineToolWorkspace.dax-arcade .hub-row>button:nth-child(6n+5){background:linear-gradient(145deg,#287a55,#205b62 70%,#23334f)}
+      #offlineToolWorkspace.dax-arcade .hub-row>button:nth-child(6n){background:linear-gradient(145deg,#365eae,#344078 70%,#272c54)}
+      #offlineToolWorkspace.dax-arcade .hub-row>button:focus-visible{outline:3px solid #ffe08a;outline-offset:4px}
+      #offlineToolWorkspace.dax-arcade .hub-row>button:active{transform:translateY(5px) scale(.985);box-shadow:inset 0 2px 8px #0004,0 3px 0 #090d1b}
+      #offlineToolWorkspace.dax-arcade .arcade-hero p{max-width:620px;color:#f0eaff}
+      #offlineToolWorkspace.dax-arcade .arcade-score{background:linear-gradient(90deg,#ffe08a,#ff9ecb,#9ce9ff);background-clip:text;-webkit-background-clip:text;color:transparent}
+      #offlineToolWorkspace.dax-arcade .tool-result{box-shadow:inset 0 1px #ffffff12,0 7px 18px #0002}
+      #offlineToolWorkspace.dax-arcade .arcade-action:hover{filter:brightness(1.12);transform:translateY(-1px)}
+      #offlineToolWorkspace.dax-arcade .arcade-action:active{transform:translateY(2px);filter:brightness(.96)}
+      #offlineToolWorkspace.dax-arcade button{touch-action:manipulation}
+      @media(max-width:520px){#offlineToolWorkspace.dax-arcade .hub-row{grid-template-columns:repeat(2,minmax(0,1fr))}#offlineToolWorkspace.dax-arcade .hub-row>button{min-height:100px}}
+      @media(min-width:760px){#offlineToolWorkspace.dax-arcade .hub-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
     `;
     document.head.appendChild(style);
   }
