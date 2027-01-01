@@ -696,19 +696,9 @@ function daxFindCachedAnswer(question) {
   if (!key) return null;
   try {
     const items = JSON.parse(localStorage.getItem(DAX_LOCAL_ANSWER_CACHE) || "[]");
-    const exact = items.find(x => x?.key === key);
-    if (exact) return exact;
-    const words = new Set(key.split(" ").filter(w => w.length > 2));
-    if (words.size < 4) return null;
-    let best = null, bestScore = 0;
-    for (const item of items) {
-      const other = new Set(String(item?.key || "").split(" ").filter(w => w.length > 2));
-      if (!other.size) continue;
-      let overlap = 0; for (const word of words) if (other.has(word)) overlap++;
-      const score = overlap / (words.size + other.size - overlap);
-      if (score > bestScore) { bestScore = score; best = item; }
-    }
-    return bestScore >= 0.82 ? best : null;
+    // Only an exact normalized question may use a cached answer.
+    // Similarity matching caused unrelated answers to be returned for different questions.
+    return items.find(x => x?.key === key) || null;
   } catch { return null; }
 }
 
