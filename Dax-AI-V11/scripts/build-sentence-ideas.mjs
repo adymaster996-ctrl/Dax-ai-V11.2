@@ -70,8 +70,13 @@ if (topics.size < 1000) {
 
 const ideas = [];
 const seen = new Set();
-for (const title of topics.values()) {
-  for (const makeQuestion of templates) {
+const allTitles = [...topics.values()];
+
+// Spread prompts across the complete A–Z topic list before creating second
+// questions for any topic. This avoids filling all 50,000 slots with only
+// the earliest alphabetic topics when the encyclopedia already has 50,000.
+for (const makeQuestion of templates) {
+  for (const title of allTitles) {
     const question = makeQuestion(title);
     const key = normalize(question);
     if (!seen.has(key)) {
