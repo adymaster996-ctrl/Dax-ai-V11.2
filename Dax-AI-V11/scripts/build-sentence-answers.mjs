@@ -6,8 +6,8 @@ import path from "node:path";
 const PUBLIC = path.resolve("public");
 const TARGET = 10000;
 const normalize = value => String(value || "").normalize("NFKC").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-const clean = value => String(value || "").replace(/\\s+/g, " ").trim();
-const templateEndings = /\\s*[—–-]\\s*(?:how it works|importance and uses|key characteristics|overview|basic facts and characteristics|history and development|importance|key features|parts and structure|uses and applications|connections|everyday examples|examples|features|key ideas|questions for further learning|real-world connections|related concepts|types and examples)$/i;
+const clean = value => String(value || "").replace(/\s+/g, " ").trim();
+const templateEndings = /\s*[—–-]\s*(?:how it works|importance and uses|key characteristics|overview|basic facts and characteristics|history and development|importance|key features|parts and structure|uses and applications|connections|everyday examples|examples|features|key ideas|questions for further learning|real-world connections|related concepts|types and examples)$/i;
 const templateSections = new Set(["connections","everyday examples","examples","features","history and development","how it works","importance","key features","key ideas","overview and definition","parts and structure","processes and behaviour","questions for further learning","real-world connections","related concepts","types and examples","overview","importance and uses","key characteristics","uses and applications","basic facts and characteristics"]);
 function generatedTitle(title) {
   const value = clean(title);
