@@ -6,7 +6,7 @@
   const list = $("sentenceBrowserList"), count = $("sentenceBrowserCount"), pageLabel = $("sentenceBrowserPage");
   const prev = $("sentenceBrowserPrev"), next = $("sentenceBrowserNext"), random = $("sentenceBrowserRandom");
   const pageNumbers = $("sentenceBrowserPageNumbers"), pageSizeSelect = $("sentenceBrowserPageSize"), pageJump = $("sentenceBrowserPageJump"), pageGo = $("sentenceBrowserPageGo");
-  let ideas = [], filtered = [], page = 0, PAGE_SIZE = 25;
+  let ideas = [], filtered = [], page = 0, PAGE_SIZE = 100;
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function filter() {
     const q = search.value.trim().toLowerCase(), selected = topic.value;
@@ -25,7 +25,7 @@
     const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
     page = Math.min(page, totalPages - 1);
     const start = page * PAGE_SIZE, shown = filtered.slice(start, start + PAGE_SIZE);
-    count.textContent = filtered.length.toLocaleString() + " sentence ideas";
+    count.textContent = filtered.length.toLocaleString() + " of " + ideas.length.toLocaleString() + " sentence ideas";
     pageLabel.textContent = "Page " + (page + 1) + " of " + totalPages;
     prev.disabled = page === 0; next.disabled = page >= totalPages - 1;
     pageNumbers.innerHTML = Array.from({length: totalPages}, (_, n) =>
@@ -45,7 +45,7 @@
   async function openBrowser() {
     dialog.showModal();
     if (ideas.length) return;
-    count.textContent = "Loading the 10,000 sentence ideas…";
+    count.textContent = "Loading the offline sentence library…";
     try {
       const response = await fetch("/sentence-ideas.json", {cache:"no-cache"});
       if (!response.ok) throw new Error("HTTP " + response.status);
