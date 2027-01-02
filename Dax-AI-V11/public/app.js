@@ -953,6 +953,8 @@ $("askDaxPlayground")?.addEventListener("click", () => { $("codePlaygroundDialog
 
 const settingsDialog = $("settingsDialog");
 $("settingsBtn").addEventListener("click", () => { closeSidebar(); renderWho(); settingsDialog.showModal(); });
+$("offlineChatBtn")?.addEventListener("click", () => { closeSidebar(); if (!forceOffline) $("offlineSwitch")?.click(); input.focus(); toast("Offline Chat is on. Dax will use the offline features available on this device."); });
+$("daxBrowserBtn")?.addEventListener("click", () => { closeSidebar(); const tab = window.open("https://dax-ai-browser-beta.onrender.com/", "_blank", "noopener,noreferrer"); if (!tab) toast("Allow pop-ups to open Dax Browser."); });
 $("closeSettings").addEventListener("click", () => settingsDialog.close());
 settingsDialog.addEventListener("click", e => { if (e.target === settingsDialog) settingsDialog.close(); });   // tap outside to close
 [ ["personalitySelect", "personality"], ["detailSelect", "responseDetail"], ["themeSelect", "theme"], ["textSizeSelect", "textSize"] ].forEach(([id, key]) => {
